@@ -92,17 +92,11 @@ The helper application runs on your Windows PC and uses automated ADB commands t
 
 ---
 
-## ✅ Recent Fixes & Improvements (v0.9.4)[.1]
+## ✅ Recent Fixes & Improvements (v0.9.5)
 
-- **Hotfix** (Smartphone Layout): Fixed side-by-side printer cards being clipped on narrow portrait smartphones by using dynamic responsive card widths while preserving TV and tablet layouts
-- **Hotfix** (Update Changelog): Fixed "What's New" dialog not appearing when upgrading from older versions without a stored version code
-
-- **Unified Focus & Tile Design:** Standardized focus borders across the main screen, input fields, and printer tiles (dark mode: green, light mode: dark gray) without white tile fills
-- **UI & TV Polish:** Rounded pill style for the settings button and more compact header logo height on Android TV
-- **Bugfix (Clean App Exit):** Fixed delayed offline sound alerts after closing the app via synchronous exit state handling and WorkManager cancellation
-- **Bugfix (Connection Stability):** Added retry tolerance and increased Moonraker polling timeouts to prevent false "Connection Lost" popups when starting a new print
-- **OSD Time & Progress:** Added live remaining print time calculation and improved progress accuracy to prevent stalling around 95%
-- **Active Print Preview:** Added a smooth, subtle breathing glow effect to the print preview thumbnail while actively printing
+- **OTA Updater (Version & Asset Fix):** Separated 8-digit date suffixes (e.g. 30112026) from semantic version segments (e.g. 0.9.4.1, 0.9.5, 1.0.1) so hotfix releases are reliably detected, and added targeted .apk asset selection
+- **OSD Remaining Print Time:** Added dynamic port fallback (active/saved port, 7125, 4408) with lightweight, capped startup retries to fetch slicer estimated_time without overloading low-resource Android TV boxes
+- **OSD Fan Animation:** Fixed reverse rotation on the auxiliary fan and capped maximum rotation step angles to prevent optical counter-rotation at high fan speeds (75–100%)
 
 ---
 
