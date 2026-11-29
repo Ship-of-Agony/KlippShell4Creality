@@ -543,9 +543,12 @@ class MainActivity : AppCompatActivity() {
             }
 
             val lastSeenVersionCode = prefs.getLong("last_seen_version_code", -1L)
+            val isExistingInstallation = prefs.getBoolean("has_shown_permissions", false) ||
+                    prefs.getBoolean("has_seen_welcome_tile", false) ||
+                    printerStorageHelper.getPrintersList().length() > 0
 
-            // Bei Erstinstallation nur Version merken, keinen Update-Dialog anzeigen
-            if (lastSeenVersionCode == -1L) {
+            // Bei echter Erstinstallation nur Version merken, keinen Update-Dialog anzeigen
+            if (lastSeenVersionCode == -1L && !isExistingInstallation) {
                 prefs.edit().putLong("last_seen_version_code", currentVersionCode).apply()
                 return false
             }
@@ -673,7 +676,10 @@ class MainActivity : AppCompatActivity() {
         }
 
         val isNightMode = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val isTvOrTablet = isAndroidTV() || (resources.configuration.screenLayout and Configuration.SCREENLAYOUT_SIZE_MASK) >= Configuration.SCREENLAYOUT_SIZE_LARGE
+        val isCompactPortraitPhone = !isTvOrTablet && resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
         val useHorizontalLayout = list.length() <= 2 && hasSeenWelcome
+
         containerPrinters.orientation = if (useHorizontalLayout) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
         containerPrinters.gravity = if (useHorizontalLayout) Gravity.CENTER else Gravity.NO_GRAVITY
 
@@ -685,8 +691,42 @@ class MainActivity : AppCompatActivity() {
                 isFocusable = true
                 background = background?.mutate()
             }
-            itemView.layoutParams = LinearLayout.LayoutParams(if (useHorizontalLayout) toPx(280) else ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(toPx(16), toPx(12), toPx(16), toPx(12)); if (useHorizontalLayout) gravity = Gravity.CENTER_VERTICAL }
-            if (useHorizontalLayout && itemView is LinearLayout) { itemView.orientation = LinearLayout.VERTICAL; itemView.gravity = Gravity.CENTER; itemView.setPadding(toPx(24), toPx(32), toPx(24), toPx(32)) }
+
+            itemView.layoutParams = when {
+                useHorizontalLayout && isCompactPortraitPhone && list.length() == 2 -> {
+                    LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        setMargins(toPx(6), toPx(12), toPx(6), toPx(12))
+                        gravity = Gravity.CENTER_VERTICAL
+                    }
+                }
+                useHorizontalLayout && isCompactPortraitPhone -> {
+                    LinearLayout.LayoutParams(toPx(220), ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                        setMargins(toPx(8), toPx(12), toPx(8), toPx(12))
+                        gravity = Gravity.CENTER_VERTICAL
+                    }
+                }
+                useHorizontalLayout -> {
+                    LinearLayout.LayoutParams(toPx(280), ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                        setMargins(toPx(16), toPx(12), toPx(16), toPx(12))
+                        gravity = Gravity.CENTER_VERTICAL
+                    }
+                }
+                else -> {
+                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                        setMargins(toPx(16), toPx(12), toPx(16), toPx(12))
+                    }
+                }
+            }
+
+            if (useHorizontalLayout && itemView is LinearLayout) {
+                itemView.orientation = LinearLayout.VERTICAL
+                itemView.gravity = Gravity.CENTER
+                if (isCompactPortraitPhone && list.length() == 2) {
+                    itemView.setPadding(toPx(12), toPx(20), toPx(12), toPx(20))
+                } else {
+                    itemView.setPadding(toPx(24), toPx(32), toPx(24), toPx(32))
+                }
+            }
 
             val tvName = itemView.findViewById<TextView>(R.id.tvPrinterNameAndAddress)
             itemView.onFocusChangeListener = View.OnFocusChangeListener { v, hF ->
@@ -704,8 +744,33 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
-            itemView.findViewById<ImageView>(R.id.ivPrinterIcon)?.let { icon -> icon.setImageResource(getPrinterImageResource(printer.optString("model", ""))); if (useHorizontalLayout) icon.layoutParams = LinearLayout.LayoutParams(toPx(90), toPx(90)).apply { gravity = Gravity.CENTER_HORIZONTAL; setMargins(0, 0, 0, toPx(16)) } }
-            tvName?.let { tv -> tv.text = printer.optString("name", getString(R.string.widget_printer_unknown)); tv.textSize = if (useHorizontalLayout) 20f else 18f; tv.setTypeface(null, android.graphics.Typeface.BOLD); tv.setTextColor(if (isNightMode) Color.WHITE else Color.BLACK); if (useHorizontalLayout) tv.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.CENTER_HORIZONTAL } }
+            itemView.findViewById<ImageView>(R.id.ivPrinterIcon)?.let { icon ->
+                icon.setImageResource(getPrinterImageResource(printer.optString("model", "")))
+                if (useHorizontalLayout) {
+                    val iconSize = if (isCompactPortraitPhone && list.length() == 2) toPx(72) else toPx(90)
+                    icon.layoutParams = LinearLayout.LayoutParams(iconSize, iconSize).apply {
+                        gravity = Gravity.CENTER_HORIZONTAL
+                        setMargins(0, 0, 0, toPx(12))
+                    }
+                }
+            }
+            tvName?.let { tv ->
+                tv.text = printer.optString("name", getString(R.string.widget_printer_unknown))
+                tv.textSize = when {
+                    useHorizontalLayout && isCompactPortraitPhone && list.length() == 2 -> 16f
+                    useHorizontalLayout -> 20f
+                    else -> 18f
+                }
+                tv.setTypeface(null, android.graphics.Typeface.BOLD)
+                tv.setTextColor(if (isNightMode) Color.WHITE else Color.BLACK)
+                if (useHorizontalLayout) {
+                    tv.gravity = Gravity.CENTER
+                    tv.maxLines = 2
+                    tv.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                        gravity = Gravity.CENTER_HORIZONTAL
+                    }
+                }
+            }
 
             itemView.setOnClickListener {
                 shouldRecreateOnReturn = true
