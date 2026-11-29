@@ -11,11 +11,11 @@ android {
         minSdk = 24
         targetSdk = 36
 
-        // Versionscode erhöht für den Hotfix Release Candidate (Upgrade-Sicherheit)
-        versionCode = 21
+        // Versionscode erhöht für den neuen Release Candidate (Upgrade-Sicherheit)
+        versionCode = 22
 
-        // Aktualisierte Hotfix-Versionsnummer vom 29. November 2026
-        versionName = "0.9.4.1.29112026-rc"
+        // Aktualisierte Release-Versionsnummer vom 30. November 2026
+        versionName = "0.9.5.30112026-rc"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
