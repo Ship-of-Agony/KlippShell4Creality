@@ -92,7 +92,10 @@ The helper application runs on your Windows PC and uses automated ADB commands t
 
 ---
 
-## ✅ Recent Fixes & Improvements (v0.9.4)
+## ✅ Recent Fixes & Improvements (v0.9.4)[.1]
+
+- **Hotfix** (Smartphone Layout): Fixed side-by-side printer cards being clipped on narrow portrait smartphones by using dynamic responsive card widths while preserving TV and tablet layouts
+- **Hotfix** (Update Changelog): Fixed "What's New" dialog not appearing when upgrading from older versions without a stored version code
 
 - **Unified Focus & Tile Design:** Standardized focus borders across the main screen, input fields, and printer tiles (dark mode: green, light mode: dark gray) without white tile fills
 - **UI & TV Polish:** Rounded pill style for the settings button and more compact header logo height on Android TV
