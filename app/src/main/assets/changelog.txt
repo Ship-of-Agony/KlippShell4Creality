@@ -1,3 +1,8 @@
+v0.9.4.1.29112026-rc
+
+• Hotfix (Smartphone Layout): Fixed side-by-side printer cards being clipped on narrow portrait smartphones by using dynamic responsive card widths while preserving TV and tablet layouts
+• Hotfix (Update Changelog): Fixed "What's New" dialog not appearing when upgrading from older versions without a stored version code
+
 v0.9.4.291126-rc
 
 • Unified Focus & Tile Design: Standardized focus borders across the main screen, input fields, and printer tiles (dark mode: green, light mode: dark gray) without white tile fills
