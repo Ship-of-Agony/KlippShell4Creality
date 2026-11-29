@@ -147,6 +147,9 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
     private var lastFanChamberSpeed = -1.0
     private var lastProgressPercent = -1.0
     private var estimatedPrintTimeSeconds = 0.0
+    private var estimatedTimeRetryCount = 0
+    private var lastEstimatedTimeAttemptMs = 0L
+    private var isFetchingEstimatedTime = false
     private var heartbeatTick = 0
 
     private var fanModelRotationAngle = 0f
@@ -260,23 +263,38 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
     private suspend fun fetchEstimatedPrintTime(filename: String): Double = withContext(Dispatchers.IO) {
         val ip = hostIp
         if (ip.isEmpty() || filename.isEmpty()) return@withContext 0.0
-        var conn: HttpURLConnection? = null
-        try {
-            val encodedFilename = Uri.encode(filename)
-            val url = URL("http://$ip:7125/server/files/metadata?filename=$encodedFilename")
-            conn = (url.openConnection() as HttpURLConnection).apply {
-                connectTimeout = 2500
-                readTimeout = 2500
-                useCaches = false
+
+        val activePort = Uri.parse(currentActiveUrl).port
+        val savedPort = prefs.getInt("saved_dashboard_port_$ip", if (activePort != -1 && activePort != 8080) activePort else 7125)
+        val candidatePorts = buildList {
+            if (savedPort > 0 && savedPort != 8080) add(savedPort)
+            if (activePort > 0 && activePort != 8080) add(activePort)
+            add(7125)
+            add(4408)
+        }.distinct()
+
+        val encodedFilename = Uri.encode(filename)
+        for (port in candidatePorts) {
+            var conn: HttpURLConnection? = null
+            try {
+                val url = URL("http://$ip:$port/server/files/metadata?filename=$encodedFilename")
+                conn = (url.openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 2000
+                    readTimeout = 2000
+                    useCaches = false
+                }
+                if (conn.responseCode == 200) {
+                    val body = conn.inputStream.bufferedReader().use { it.readText() }
+                    val result = JSONObject(body).optJSONObject("result")
+                    val est = result?.optDouble("estimated_time", 0.0) ?: 0.0
+                    if (est > 0.0) {
+                        return@withContext est
+                    }
+                }
+            } catch (_: Exception) {
+            } finally {
+                conn?.disconnect()
             }
-            if (conn.responseCode == 200) {
-                val body = conn.inputStream.bufferedReader().use { it.readText() }
-                val result = JSONObject(body).optJSONObject("result")
-                return@withContext result?.optDouble("estimated_time", 0.0) ?: 0.0
-            }
-        } catch (_: Exception) {
-        } finally {
-            conn?.disconnect()
         }
         0.0
     }
@@ -1044,7 +1062,12 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
     }
 
     private fun getProgressiveStepSpeed(speed: Double): Float {
-        return if (speed <= 0.0) 0f else when { speed <= 25.0 -> 3.5f; speed <= 50.0 -> 9.5f; speed <= 75.0 -> 22.0f; else -> 48.0f }
+        return if (speed <= 0.0) 0f else when {
+            speed <= 25.0 -> 5.0f
+            speed <= 50.0 -> 12.0f
+            speed <= 75.0 -> 22.0f
+            else -> 34.0f
+        }
     }
 
     private fun prepareRotatedFanIcon(context: Context, resId: Int, angle: Float, isNight: Boolean): Drawable? {
@@ -1099,6 +1122,9 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
         hasTrigFirstLayer = false; hasTrig50 = false; hasTrig75 = false; hasTrig90 = false; hasTrig100 = false; hasTrigOffline = false
         consecutiveOfflineCount = 0
         estimatedPrintTimeSeconds = 0.0
+        estimatedTimeRetryCount = 0
+        lastEstimatedTimeAttemptMs = 0L
+        isFetchingEstimatedTime = false
         lastPrintState = ""; lastExtruderTemp = -1.0; lastExtruderTarget = -1.0; lastBedTemp = -1.0; lastBedTarget = -1.0
         lastChamberTemp = -1.0; lastChamberHeaterTemp = -1.0; lastChamberHeaterTarget = -1.0; lastFanModelSpeed = -1.0; lastFanAuxSpeed = -1.0; lastFanChamberSpeed = -1.0
         lastProgressPercent = -1.0; heartbeatTick = 0
@@ -1347,10 +1373,17 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
             if (currentState == "printing" && filename.isNotEmpty() && filename != currentGCodeFilename) {
                 currentGCodeFilename = filename
                 estimatedPrintTimeSeconds = 0.0
+                estimatedTimeRetryCount = 1
+                lastEstimatedTimeAttemptMs = SystemClock.elapsedRealtime()
+                isFetchingEstimatedTime = true
                 lifecycleScope.launch {
-                    val estTime = fetchEstimatedPrintTime(filename)
-                    if (!this@WebViewActivity.isFinishing && !this@WebViewActivity.isDestroyed && currentGCodeFilename == filename) {
-                        estimatedPrintTimeSeconds = estTime
+                    try {
+                        val estTime = fetchEstimatedPrintTime(filename)
+                        if (!this@WebViewActivity.isFinishing && !this@WebViewActivity.isDestroyed && currentGCodeFilename == filename) {
+                            estimatedPrintTimeSeconds = estTime
+                        }
+                    } finally {
+                        isFetchingEstimatedTime = false
                     }
                     val bitmap = thumbnailRenderHelper.fetchGCodeThumbnailMetadata(filename)
                     if (!this@WebViewActivity.isFinishing && !this@WebViewActivity.isDestroyed) {
@@ -1358,6 +1391,28 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
                         setupProgressThumbnailDrawables(thumbnailBitmap)
                     } else {
                         bitmap?.let { if (!it.isRecycled) it.recycle() }
+                    }
+                }
+            } else if (
+                currentState == "printing" &&
+                filename.isNotEmpty() &&
+                filename == currentGCodeFilename &&
+                estimatedPrintTimeSeconds <= 0.0 &&
+                !isFetchingEstimatedTime &&
+                estimatedTimeRetryCount < 3 &&
+                (SystemClock.elapsedRealtime() - lastEstimatedTimeAttemptMs) >= 15000L
+            ) {
+                estimatedTimeRetryCount++
+                lastEstimatedTimeAttemptMs = SystemClock.elapsedRealtime()
+                isFetchingEstimatedTime = true
+                lifecycleScope.launch {
+                    try {
+                        val estTime = fetchEstimatedPrintTime(filename)
+                        if (!this@WebViewActivity.isFinishing && !this@WebViewActivity.isDestroyed && currentGCodeFilename == filename && estTime > 0.0) {
+                            estimatedPrintTimeSeconds = estTime
+                        }
+                    } finally {
+                        isFetchingEstimatedTime = false
                     }
                 }
             }
@@ -1399,6 +1454,9 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
             } else {
                 currentGCodeFilename = ""
                 estimatedPrintTimeSeconds = 0.0
+                estimatedTimeRetryCount = 0
+                lastEstimatedTimeAttemptMs = 0L
+                isFetchingEstimatedTime = false
                 if (thumbnailBitmap != null) { replaceThumbnailBitmap(null); setupProgressThumbnailDrawables(null) }
                 clipDrawable?.level = 10000
                 if (tView != null) tView.visibility = if (shouldShowThumb) View.VISIBLE else View.GONE
@@ -1413,7 +1471,7 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
                 val isNight = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
                 if (fanModelSpeed > 0.0) fanModelRotationAngle = (fanModelRotationAngle + getProgressiveStepSpeed(fanModelSpeed)) % 360f
-                if (fanAuxSpeed > 0.0) fanAuxRotationAngle = (fanAuxRotationAngle - getProgressiveStepSpeed(fanAuxSpeed)) % 360f
+                if (fanAuxSpeed > 0.0) fanAuxRotationAngle = (fanAuxRotationAngle + getProgressiveStepSpeed(fanAuxSpeed)) % 360f
                 if (fanChamberSpeed > 0.0) fanChamberRotationAngle = (fanChamberRotationAngle + getProgressiveStepSpeed(fanChamberSpeed)) % 360f
 
                 val extStr = getSafeString("osd_extruder", "Extruder: %.1f° / %.1f°")
@@ -1433,7 +1491,7 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
                     currentState == "printing" -> {
                         val remSeconds = when {
                             estimatedPrintTimeSeconds > 0.0 -> (estimatedPrintTimeSeconds - duration).toInt().coerceAtLeast(0)
-                            progress >= 0.02 && duration > 0 -> ((duration / progress).toInt() - duration).coerceAtLeast(0)
+                            progress >= 0.01 && duration > 0 -> ((duration / progress).toInt() - duration).coerceAtLeast(0)
                             else -> -1
                         }
                         if (remSeconds >= 0) "-${formatPrintTime(remSeconds)}" else "--:--"

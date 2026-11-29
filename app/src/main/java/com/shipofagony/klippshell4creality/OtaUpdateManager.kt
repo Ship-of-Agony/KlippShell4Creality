@@ -36,6 +36,11 @@ class OtaUpdateManager(
 
     private val mainHandler = Handler(Looper.getMainLooper())
 
+    private data class ParsedVersion(
+        val versionParts: List<Int>,
+        val dateSortable: Int
+    )
+
     private fun toPx(dp: Int): Int {
         return (dp * context.resources.displayMetrics.density).toInt()
     }
@@ -56,11 +61,28 @@ class OtaUpdateManager(
                 if (connection.responseCode == HttpURLConnection.HTTP_OK) {
                     val arr = JSONArray(connection.inputStream.bufferedReader().use { it.readText() })
                     if (arr.length() > 0) {
-                        val latestVersionTag = arr.getJSONObject(0).optString("tag_name", "").replace("v", "").trim()
-                        val assetsArray = arr.getJSONObject(0).optJSONArray("assets")
-                        val downloadUrl = if (assetsArray != null && assetsArray.length() > 0) assetsArray.getJSONObject(0).optString("browser_download_url", "") else ""
+                        val latestRelease = arr.getJSONObject(0)
+                        val latestVersionTag = latestRelease.optString("tag_name", "").replace("v", "", ignoreCase = true).trim()
+                        val assetsArray = latestRelease.optJSONArray("assets")
+                        var downloadUrl = ""
+
+                        if (assetsArray != null && assetsArray.length() > 0) {
+                            for (i in 0 until assetsArray.length()) {
+                                val asset = assetsArray.optJSONObject(i) ?: continue
+                                val assetName = asset.optString("name", "")
+                                val assetUrl = asset.optString("browser_download_url", "")
+                                if (assetName.endsWith(".apk", ignoreCase = true) || assetUrl.endsWith(".apk", ignoreCase = true)) {
+                                    downloadUrl = assetUrl
+                                    break
+                                }
+                            }
+                            if (downloadUrl.isEmpty()) {
+                                downloadUrl = assetsArray.getJSONObject(0).optString("browser_download_url", "")
+                            }
+                        }
+
                         val currentVersionName = try {
-                            context.packageManager.getPackageInfo(packageNameString, 0).versionName?.replace("v", "")?.trim() ?: "0.8.5"
+                            context.packageManager.getPackageInfo(packageNameString, 0).versionName?.replace("v", "", ignoreCase = true)?.trim() ?: "0.8.5"
                         } catch (e: Exception) { "0.8.5" }
 
                         if (isNewerVersion(latestVersionTag, currentVersionName) && downloadUrl.isNotEmpty()) {
@@ -72,17 +94,55 @@ class OtaUpdateManager(
         }
     }
 
+    private fun parseVersion(raw: String): ParsedVersion {
+        val rawSegments = raw
+            .replace(Regex("[^0-9.]"), "")
+            .split(".")
+            .filter { it.isNotEmpty() }
+
+        if (rawSegments.isEmpty()) return ParsedVersion(emptyList(), 0)
+
+        val mutableSegments = rawSegments.toMutableList()
+        var dateSortable = 0
+
+        if (mutableSegments.size > 1) {
+            val lastSeg = mutableSegments.last()
+            if (lastSeg.length == 8) {
+                val day = lastSeg.substring(0, 2).toIntOrNull() ?: 0
+                val month = lastSeg.substring(2, 4).toIntOrNull() ?: 0
+                val year = lastSeg.substring(4, 8).toIntOrNull() ?: 0
+                if (day in 1..31 && month in 1..12 && year in 2020..2099) {
+                    dateSortable = year * 10000 + month * 100 + day
+                    mutableSegments.removeAt(mutableSegments.lastIndex)
+                }
+            } else if (lastSeg.length == 6) {
+                val day = lastSeg.substring(0, 2).toIntOrNull() ?: 0
+                val month = lastSeg.substring(2, 4).toIntOrNull() ?: 0
+                val year = 2000 + (lastSeg.substring(4, 6).toIntOrNull() ?: 0)
+                if (day in 1..31 && month in 1..12 && year in 2020..2099) {
+                    dateSortable = year * 10000 + month * 100 + day
+                    mutableSegments.removeAt(mutableSegments.lastIndex)
+                }
+            }
+        }
+
+        val versionParts = mutableSegments.map { it.toIntOrNull() ?: 0 }
+        return ParsedVersion(versionParts, dateSortable)
+    }
+
     private fun isNewerVersion(latest: String, current: String): Boolean {
-        val cleanLatest = latest.replace(Regex("[^0-9.]"), "").split(".").map { it.toIntOrNull() ?: 0 }
-        val cleanCurrent = current.replace(Regex("[^0-9.]"), "").split(".").map { it.toIntOrNull() ?: 0 }
-        val maxLen = maxOf(cleanLatest.size, cleanCurrent.size)
+        val parsedLatest = parseVersion(latest)
+        val parsedCurrent = parseVersion(current)
+
+        val maxLen = maxOf(parsedLatest.versionParts.size, parsedCurrent.versionParts.size)
         for (i in 0 until maxLen) {
-            val l = cleanLatest.getOrElse(i) { 0 }
-            val c = cleanCurrent.getOrElse(i) { 0 }
+            val l = parsedLatest.versionParts.getOrElse(i) { 0 }
+            val c = parsedCurrent.versionParts.getOrElse(i) { 0 }
             if (l > c) return true
             if (l < c) return false
         }
-        return false
+
+        return parsedLatest.dateSortable > parsedCurrent.dateSortable
     }
 
     private fun showUpdateAvailableDialog(newVersion: String, downloadUrl: String) {

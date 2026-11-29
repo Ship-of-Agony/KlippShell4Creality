@@ -1,3 +1,9 @@
+v0.9.5.30112026-rc
+
+• OTA Updater (Version & Asset Fix): Separated 8-digit date suffixes (e.g. 30112026) from semantic version segments (e.g. 0.9.4.1, 0.9.5, 1.0.1) so hotfix releases are reliably detected, and added targeted .apk asset selection
+• OSD Remaining Print Time: Added dynamic port fallback (active/saved port, 7125, 4408) with lightweight, capped startup retries to fetch slicer estimated_time without overloading low-resource Android TV boxes
+• OSD Fan Animation: Fixed reverse rotation on the auxiliary fan and capped maximum rotation step angles to prevent optical counter-rotation at high fan speeds (75–100%)
+
 v0.9.4.1.29112026-rc
 
 • Hotfix (Smartphone Layout): Fixed side-by-side printer cards being clipped on narrow portrait smartphones by using dynamic responsive card widths while preserving TV and tablet layouts
