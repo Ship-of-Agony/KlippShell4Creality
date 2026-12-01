@@ -902,8 +902,7 @@ class PrinterInfoHelper(
 
     /**
      * Schnelle Live-Abfrage für das Home-Screen-Widget:
-     * Bei vorhandenem CFS 1 werden immer alle 4 Schächte (1A-1D) + Spulenhalter (5 Plätze) geliefert,
-     * ohne CFS nur der Spulenhalter.
+     * Der Spulenhalter steht immer an erster Position; bei vorhandenem CFS 1 folgen alle 4 Schächte (1A-1D).
      */
     fun fetchWidgetSummaryBlocking(ip: String, savedPort: String): WidgetLiveSummary {
         val cleanIp = ip.trim()
@@ -950,6 +949,17 @@ class PrinterInfoHelper(
                 val cfs1 = cfsBoxes.firstOrNull { it.boxNumber == 1 } ?: cfsBoxes.firstOrNull()
                 val items = mutableListOf<WidgetFilamentItem>()
 
+                // 1. Spulenhalter immer als allererstes Filament
+                items.add(
+                    WidgetFilamentItem(
+                        colorHex = spoolHolder.colorHex,
+                        material = if (!spoolHolder.isEmpty) spoolHolder.material.ifBlank { "/" } else "/",
+                        isLoaded = !spoolHolder.isEmpty,
+                        isSpoolHolder = true
+                    )
+                )
+
+                // 2. Danach bei vorhandenem CFS 1 die Schächte 1A–1D
                 if (cfs1 != null) {
                     cfs1.slots.take(4).forEach { slot ->
                         items.add(
@@ -962,15 +972,6 @@ class PrinterInfoHelper(
                         )
                     }
                 }
-
-                items.add(
-                    WidgetFilamentItem(
-                        colorHex = spoolHolder.colorHex,
-                        material = if (!spoolHolder.isEmpty) spoolHolder.material.ifBlank { "/" } else "/",
-                        isLoaded = !spoolHolder.isEmpty,
-                        isSpoolHolder = true
-                    )
-                )
 
                 return WidgetLiveSummary(
                     isOnline = true,

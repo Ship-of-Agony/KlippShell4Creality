@@ -361,7 +361,7 @@ Oder nutze einfach die KlippShellHelper Erweiterung:<br>
     <string name="printer_info_no_files">Keine lokalen G-Code-Dateien gefunden.</string>
     <string name="printer_info_start_title">Druck starten?</string>
     <string name="printer_info_start_confirm">Ja, Druckbett ist frei – Starten</string>
-    <string name="printer_info_start_success">Druck gestartet: %1\$s ✓</string>
+    <string name="printer_info_start_success">Druck gestartet: %1$s ✓</string>
     <string name="printer_info_start_failed">Druck konnte nicht gestartet werden</string>
     <string name="printer_info_refresh">↻ Aktualisieren</string>
     <string name="printer_info_spool_holder">Spulenhalter</string>

@@ -77,8 +77,8 @@ class PrinterWidgetFactory(
         // 1. G-Code-Endung entfernen
         name = name.replace(Regex("\\.(gcode|gco|g)$", RegexOption.IGNORE_CASE), "")
 
-        // 2. Falls .stl / .3mf / .obj im Namen vorkommt (z. B. Modell1.stl_pla), ab dort abschneiden
-        val meshExtMatch = Regex("\\.(stl|3mf|obj)\\b", RegexOption.IGNORE_CASE).find(name)
+        // 2. Falls .stl / .3mf / .obj im Namen vorkommt (auch vor Unterstrichen wie Modell1.stl_pla), ab dort abschneiden
+        val meshExtMatch = Regex("\\.(stl|3mf|obj)(?=$|[^a-zA-Z0-9]|_)", RegexOption.IGNORE_CASE).find(name)
         if (meshExtMatch != null && meshExtMatch.range.first > 0) {
             name = name.substring(0, meshExtMatch.range.first)
         }
@@ -98,6 +98,7 @@ class PrinterWidgetFactory(
         return name.ifEmpty {
             rawFilename.substringAfterLast('/').substringAfterLast('\\')
                 .replace(Regex("\\.(gcode|gco|g)$", RegexOption.IGNORE_CASE), "")
+                .replace(Regex("\\.(stl|3mf|obj)$", RegexOption.IGNORE_CASE), "")
                 .trim()
         }
     }
@@ -319,7 +320,7 @@ class PrinterWidgetFactory(
             val filaments = if (liveStatus.isOnline) liveStatus.loadedFilaments else emptyList()
             if (filaments.isNotEmpty()) {
                 val spoolLabel = context.getString(R.string.printer_info_spool_holder)
-                val headerText = if (liveStatus.hasCfs) "CFS 1  •  $spoolLabel" else spoolLabel
+                val headerText = if (liveStatus.hasCfs) "$spoolLabel  •  CFS 1" else spoolLabel
 
                 setViewVisibility(R.id.vWidgetHeaderDivider, View.VISIBLE)
                 setViewVisibility(R.id.tvWidgetFilamentHeader, View.VISIBLE)

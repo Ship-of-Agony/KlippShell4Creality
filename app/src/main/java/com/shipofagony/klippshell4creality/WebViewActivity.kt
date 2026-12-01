@@ -198,6 +198,39 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
     private var thumbPulseAnimator: AnimatorSet? = null
     private var isThumbPulseActive = false
 
+    private val thumbMarqueeIntervalMs = 30_000L
+    private var isThumbMarqueeScheduled = false
+    private val thumbMarqueeRunnable = object : Runnable {
+        override fun run() {
+            val tv = tvThumbPrintName
+            val isInPiP = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) isInPictureInPictureMode else false
+            if (tv == null ||
+                !isActivityInForeground ||
+                !isThumbnailEnabled ||
+                !isCameraMode ||
+                isInPiP ||
+                screensaverManager.isVisible() ||
+                tv.visibility != View.VISIBLE ||
+                tv.text.isNullOrEmpty()
+            ) {
+                isThumbMarqueeScheduled = false
+                tv?.isSelected = false
+                return
+            }
+
+            val availableWidth = tv.width - tv.compoundPaddingLeft - tv.compoundPaddingRight
+            val textWidth = tv.paint.measureText(tv.text.toString())
+            if (availableWidth > 0 && textWidth > availableWidth) {
+                tv.isSelected = false
+                tv.isSelected = true
+            } else {
+                tv.isSelected = false
+            }
+
+            uiHandler.postDelayed(this, thumbMarqueeIntervalMs)
+        }
+    }
+
     private lateinit var thumbnailRenderHelper: ThumbnailRenderHelper
     private lateinit var screensaverManager: ScreensaverManager
     private lateinit var moonrakerPollManager: MoonrakerPollManager
@@ -264,8 +297,8 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
         // 1. G-Code-Endung entfernen
         name = name.replace(Regex("\\.(gcode|gco|g)$", RegexOption.IGNORE_CASE), "")
 
-        // 2. Falls .stl / .3mf / .obj im Namen vorkommt (z. B. Modell1.stl_pla), ab dort abschneiden
-        val meshExtMatch = Regex("\\.(stl|3mf|obj)\\b", RegexOption.IGNORE_CASE).find(name)
+        // 2. Falls .stl / .3mf / .obj im Namen vorkommt (auch vor Unterstrichen wie Modell1.stl_pla), ab dort abschneiden
+        val meshExtMatch = Regex("\\.(stl|3mf|obj)(?=$|[^a-zA-Z0-9]|_)", RegexOption.IGNORE_CASE).find(name)
         if (meshExtMatch != null && meshExtMatch.range.first > 0) {
             name = name.substring(0, meshExtMatch.range.first)
         }
@@ -285,8 +318,34 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
         return name.ifEmpty {
             rawFilename.substringAfterLast('/').substringAfterLast('\\')
                 .replace(Regex("\\.(gcode|gco|g)$", RegexOption.IGNORE_CASE), "")
+                .replace(Regex("\\.(stl|3mf|obj)$", RegexOption.IGNORE_CASE), "")
                 .trim()
         }
+    }
+
+    private fun startThumbMarqueeCycle() {
+        val tv = tvThumbPrintName ?: return
+        val isInPiP = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) isInPictureInPictureMode else false
+        if (!isActivityInForeground ||
+            !isThumbnailEnabled ||
+            !isCameraMode ||
+            isInPiP ||
+            screensaverManager.isVisible() ||
+            tv.visibility != View.VISIBLE ||
+            tv.text.isNullOrEmpty()
+        ) {
+            stopThumbMarqueeCycle()
+            return
+        }
+        uiHandler.removeCallbacks(thumbMarqueeRunnable)
+        isThumbMarqueeScheduled = true
+        uiHandler.postDelayed(thumbMarqueeRunnable, 1200L)
+    }
+
+    private fun stopThumbMarqueeCycle() {
+        isThumbMarqueeScheduled = false
+        uiHandler.removeCallbacks(thumbMarqueeRunnable)
+        tvThumbPrintName?.isSelected = false
     }
 
     private fun updateThumbPrintName(filename: String, isActivePrint: Boolean) {
@@ -295,12 +354,23 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
         if (isActivePrint && filename.isNotBlank() && isThumbnailEnabled && isCameraMode && !isInPiP) {
             val cleaned = cleanPrintObjectName(filename)
             if (cleaned.isNotEmpty()) {
-                if (tv.text != cleaned) tv.text = cleaned
+                val textChanged = tv.text.toString() != cleaned
+                val wasHidden = tv.visibility != View.VISIBLE
+                if (textChanged) {
+                    tv.isSelected = false
+                    tv.text = cleaned
+                }
                 tv.visibility = View.VISIBLE
+                if (textChanged || wasHidden || !isThumbMarqueeScheduled) {
+                    startThumbMarqueeCycle()
+                }
             } else {
+                stopThumbMarqueeCycle()
+                tv.text = ""
                 tv.visibility = View.GONE
             }
         } else {
+            stopThumbMarqueeCycle()
             tv.text = ""
             tv.visibility = View.GONE
         }
@@ -657,8 +727,12 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
                 topMargin = toPx(3)
             }
             gravity = Gravity.CENTER
+            isSingleLine = true
             maxLines = 1
-            ellipsize = TextUtils.TruncateAt.END
+            ellipsize = TextUtils.TruncateAt.MARQUEE
+            marqueeRepeatLimit = 1
+            isHorizontalFadingEdgeEnabled = true
+            setFadingEdgeLength(toPx(8))
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, if (isPhone) 9.5f else 11f)
             setPadding(toPx(5), toPx(2), toPx(5), toPx(2))
@@ -1035,6 +1109,7 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
             uiHandler.removeCallbacks(hideUiRunnable)
             screensaverManager.stopTimer()
             stopThumbnailPulseAnimation()
+            stopThumbMarqueeCycle()
 
             layoutWebButtons.visibility = View.GONE; layoutOsd.visibility = View.GONE; layoutOsdBanner.visibility = View.GONE
             containerWebNotification?.visibility = View.GONE; layoutScreensaver.visibility = View.GONE; layoutScrollRight.visibility = View.GONE
@@ -1106,6 +1181,9 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
             showButtons()
             resetInactivityTimer()
             updateThumbnailPulseState()
+            if (tvThumbPrintName?.visibility == View.VISIBLE) {
+                startThumbMarqueeCycle()
+            }
             btnToggle.post { btnToggle.requestFocus() }
         }
     }
@@ -1113,12 +1191,14 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
     override fun onPause() {
         screensaverManager.stopTimer()
         stopThumbnailPulseAnimation()
+        stopThumbMarqueeCycle()
         super.onPause()
     }
 
     override fun onStop() {
         isActivityInForeground = false
         stopThumbnailPulseAnimation()
+        stopThumbMarqueeCycle()
         super.onStop()
     }
 
@@ -1138,6 +1218,7 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
         if (isInPiP) return
         screensaverManager.stopTimer(); uiHandler.removeCallbacks(hideUiRunnable)
         stopThumbnailPulseAnimation()
+        stopThumbMarqueeCycle()
 
         layoutWebButtons.visibility = View.GONE; layoutOsd.visibility = View.GONE; layoutOsdBanner.visibility = View.GONE
         layoutScrollRight.visibility = View.GONE; findViewById<View>(thumbContainerId)?.visibility = View.GONE
@@ -1255,6 +1336,7 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
 
     private fun resetPrintTriggers() {
         stopThumbnailPulseAnimation()
+        stopThumbMarqueeCycle()
         hasInitializedPrintState = false
         hasTrigFirstLayer = false; hasTrig50 = false; hasTrig75 = false; hasTrig90 = false; hasTrig100 = false; hasTrigOffline = false
         consecutiveOfflineCount = 0
@@ -1365,6 +1447,7 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
         } else {
             layoutOsd.visibility = View.GONE; layoutOsdBanner.visibility = View.GONE; moonrakerPollManager.stopPolling()
             stopThumbnailPulseAnimation()
+            stopThumbMarqueeCycle()
             findViewById<View>(thumbContainerId)?.visibility = View.GONE
             updateThumbPrintName("", false)
             btnMenu.text = "⚠"; btnMenu.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
@@ -2049,6 +2132,7 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
 
     override fun onDestroy() {
         stopThumbnailPulseAnimation()
+        stopThumbMarqueeCycle()
         moonrakerPollManager.stopPolling()
         screensaverManager.destroy()
         uiHandler.removeCallbacksAndMessages(null)

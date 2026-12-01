@@ -1,0 +1,393 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- BLOCK 1: ANWENDUNGS-BASIS & DIALOG-KONTROLLE -->
+    <string name="app_name">KlippShell</string>
+    <string name="studio_name">Ship of Agony LABs</string>
+    <string name="made_in_germany">Made with ❤️ in Germany</string>
+    <string name="btn_back">Takaisin</string>
+    <string name="cancel">Peruuta</string>
+    <string name="dialog_cancel">Peruuta</string>
+    <string name="yes_delete">Poista</string>
+    <string name="btn_later">Myöhemmin</string>
+    <string name="toast_saved">Tallennettu ✓</string>
+    <string name="toast_fullscreen_only">Käytettävissä vain koko näytön tilassa</string>
+    <string name="toast_system_menu_error">Järjestelmävalikkoa ei voitu avata.</string>
+
+    <!-- BLOCK 2: HAUPTMENÜ & DRUCKERVERWALTUNG -->
+    <string name="no_printers">Ei tallennettuja tulostimia</string>
+    <string name="saved_printers">Tallennetut tulostimet</string>
+    <string name="btn_add">Lisää</string>
+    <string name="btn_edit_printer">Muokkaa</string>
+    <string name="btn_save_changes">Tallenna</string>
+    <string name="btn_exit">Lopeta</string>
+    <string name="add_printer_up">Lisää tulostin ▲</string>
+    <string name="add_printer_down">Lisää tulostin ▼</string>
+    <string name="edit_printer_title">Muokkaa tulostinta ▲</string>
+    <string name="printer_name_hint">Tulostimen nimi</string>
+    <string name="printer_ip_hint">IP-osoite</string>
+    <string name="printer_port_hint">Portti (valinnainen)</string>
+    <string name="printer_model_hint">Valitse tulostinmalli</string>
+    <string name="search_model_hint">Hae... (esim. CR 10)</string>
+    <string name="printer_model_default">Oletustulostin</string>
+    <string name="printer_default_label">Tulostin</string>
+    <string name="printer_setup_success_format">%s määritetty onnistuneesti ✓</string>
+    <string name="toast_printer_updated">%s päivitetty ✓</string>
+    <string name="choose_port">Valitse portti</string>
+    <string name="system_creality">Creality OS (4408)</string>
+    <string name="system_standard">Klipper Vakio (7125)</string>
+    <string name="system_manual">Manuaalinen syöttö</string>
+    <string name="choose_default_view_title">Oletusnäkymä</string>
+    <string name="choose_default_view">Klipper OS</string>
+    <string name="view_option_camera">Live-striimi</string>
+    <string name="view_option_interface">Klipper OS</string>
+    <string name="toast_view_changed_success">Oletusnäkymä vaihdettu ✓</string>
+    <string name="reset_confirm_msg">Haluatko varmasti poistaa tämän tulostimen?</string>
+    <string name="btn_choose_printer_image">Oma kuva</string>
+    <string name="btn_reset_printer_image">Palauta kuva</string>
+    <string name="toast_image_load_error">Kuvaa ei voitu ladata</string>
+
+    <!-- BLOCK 3: NETZWERK-SCANNER -->
+    <string name="btn_search_network">Hae verkosta</string>
+    <string name="search_network">Skannaa verkko</string>
+    <string name="found_printers">Löydetyt tulostimet</string>
+    <string name="toast_no_connection">Ei yhteyttä tulostimeen</string>
+
+    <!-- BLOCK 4: GLOBALE EINSTELLUNGEN -->
+    <string name="settings_title">Asetukset</string>
+    <string name="settings_optimized_tv">Optimoitu Android TV:lle</string>
+    <string name="change_language">Vaihda kieli</string>
+    <string name="theme_title">Sovelluksen teema</string>
+    <string name="theme_light">Vaalea</string>
+    <string name="theme_dark">Tumma</string>
+    <string name="theme_system">Järjestelmän mukaan</string>
+    <string name="layout_mode_auto">Asettelu: AUTOMAATTINEN</string>
+    <string name="layout_mode_phone">Asettelu: ÄLYPUHELIN</string>
+    <string name="layout_mode_tablet">Asettelu: TABLETTI</string>
+    <string name="autostart_disabled">Suorakäynnistys: POIS</string>
+    <string name="autostart_enabled">Suorakäynnistys: PÄÄLLÄ</string>
+    <string name="toast_autostart_on">Suorakäynnistys käytössä</string>
+    <string name="toast_autostart_off">Suorakäynnistys pois käytöstä</string>
+    <string name="reset_app">Nollaa sovellus</string>
+    <string name="reset_app_title">Poistetaanko kaikki tiedot?</string>
+    <string name="reset_app_yes">Kyllä, poista kaikki</string>
+    <string name="reset_app_cancel">Peruuta</string>
+
+    <!-- BLOCK 5: STREAM- & VIDEO-STEUERUNG -->
+    <string name="menu_change_camera_type">Live-striimi</string>
+    <string name="toast_loading_livestream">Ladataan live-striimiä...</string>
+    <string name="btn_zoom_in">Lähennä (+)</string>
+    <string name="btn_zoom_out">Loitonna (-)</string>
+    <string name="menu_ratio">Vaihda kuvasuhde</string>
+    <string name="menu_ratio_title">Vaihda kuvasuhde</string>
+    <string name="ratio_16_9">16:9 Laajakuva</string>
+    <string name="ratio_4_3">4:3 Vakio</string>
+    <string name="ratio_1_1">1:1 Neliö</string>
+    <string name="ratio_16_9_new">16:9 Laajakuva</string>
+    <string name="ratio_4_3_new">4:3 Vakio</string>
+    <string name="ratio_1_1_new">1:1 Neliö</string>
+    <string name="camera_type_html">Klipper HTML -striimi</string>
+    <string name="camera_type_port">Portti 8080 -striimi</string>
+    <string name="camera_type_webcam">Webcam-polkustriimi</string>
+    <string name="camera_type_html_new">Klipper (HTML-striimi)</string>
+    <string name="camera_type_port_new">Portti (8080-striimi)</string>
+    <string name="camera_type_webcam_new">Webcam (/webcam-striimi)</string>
+    <string name="toast_loading_dashboard">Ladataan Klipper OS...</string>
+
+    <!-- BLOCK 6: ON-SCREEN-DISPLAY (OSD) OPTIONEN & DATEN -->
+    <string name="menu_options_title">Valinnat</string>
+    <string name="menu_osd_show">Näytä OSD</string>
+    <string name="menu_osd_hide">Piilota OSD</string>
+    <string name="osd_state_on">On-Screen-Display</string>
+    <string name="osd_state_off">On-Screen-Display</string>
+    <string name="menu_osd_style_title">OSD-tyyli</string>
+    <string name="osd_style_box">Laatikko</string>
+    <string name="osd_style_banner">Palkki</string>
+    <string name="osd_position_title">Valitse OSD:n sijainti</string>
+    <string name="osd_pos_top_left">Ylhäällä vasemmalla</string>
+    <string name="osd_pos_top_center">Ylhäällä keskellä</string>
+    <string name="osd_pos_top_right">Ylhäällä oikealla</string>
+    <string name="osd_pos_bottom_center">Alhaalla keskellä</string>
+    <string name="osd_pos_banner_top">Ylhäällä</string>
+    <string name="osd_pos_banner_bottom">Alhaalla</string>
+    <string name="osd_pos_banner_left">Vasemmalla</string>
+    <string name="osd_pos_banner_right">Oikealla</string>
+    <string name="toast_position_saved">Sijainti tallennettu</string>
+    <string name="toast_position_fullscreen_only">Muutos mahdollinen vain, kun OSD on käytössä</string>
+    <string name="osd_printer_offline">Tulostin offline-tilassa</string>
+    <string name="osd_extruder">Suutin: %1$.1f°C / %2$.1f°C</string>
+    <string name="osd_bed">Peti: %1$.1f°C / %2$.1f°C</string>
+    <string name="osd_chamber_sensor">Kammio: %1$.1f°C</string>
+    <string name="osd_chamber_heater">Lämmitin: %1$.1f°C / %2$.1f°C</string>
+    <string name="osd_fan_model">Kappaletuuletin: %1$.0f%%</string>
+    <string name="osd_fan_aux">Lisätuuletin: %1$.0f%%</string>
+    <string name="osd_fan_chamber">Poistotuuletin: %1$.0f%%</string>
+    <string name="osd_progress_label">Edistyminen: %1$s</string>
+    <string name="osd_time">Aika: %1$s / %2$s</string>
+    <string name="menu_thumbnail_progress">Mallin edistyminen</string>
+
+    <!-- BLOCK 7: NOT-AUS & SICHERHEIT -->
+    <string name="menu_emergency_stop">HÄTÄPYSÄYTYS</string>
+    <string name="dialog_stop_title">Pysäytetäänkö tulostin?</string>
+    <string name="dialog_stop_confirm">KYLLÄ - PYSÄYTÄ HETI</string>
+    <string name="toast_stop_success">HÄTÄPYSÄYTYS lähetetty!</string>
+    <string name="toast_stop_error">Virhe lähetettäessä: </string>
+
+    <!-- BLOCK 8: HARDWARE- & LICHTSTEUERUNG -->
+    <string name="menu_light_control">Valaistus</string>
+    <string name="menu_light_on">Valo päällä</string>
+    <string name="menu_light_off">Valo pois</string>
+    <string name="toast_light_error">Lähetys epäonnistui</string>
+    <string name="toast_max_brightness">Kirkkautta lisätty</string>
+    <string name="toast_restored_brightness">Kirkkaus palautettu</string>
+
+    <!-- BLOCK 9: SYSTEM-BENACHRICHTIGUNGEN & ALERTE -->
+    <string name="channel_error_name">Virheet &amp; tilailmoitukset</string>
+    <string name="channel_info_name">Tiedot &amp; virstanpylväät</string>
+    <string name="settings_notify_title">Ilmoitukset</string>
+    <string name="submenu_sounds_title">Hallitse ääniä</string>
+    <string name="submenu_popups_title">Hallitse ponnahdusikkunoita</string>
+    <string name="toast_sound_enabled">🔊 Ääni käytössä: %1$s ✓</string>
+    <string name="event_offline">Offline</string>
+    <string name="event_first_layer">Ensimmäinen kerros</string>
+    <string name="event_50">50 % saavutettu</string>
+    <string name="event_75">75 % saavutettu</string>
+    <string name="event_90">90 % saavutettu</string>
+    <string name="event_100">Valmis</string>
+    <string name="event_error">Virhe</string>
+    <string name="notify_title_offline">Yhteys katkesi</string>
+    <string name="notify_msg_offline">Tulostin ei enää vastaa.</string>
+    <string name="notify_btn_offline">Selvä</string>
+    <string name="notify_title_first_layer">Ensimmäinen kerros</string>
+    <string name="notify_msg_first_layer">Ensimmäistä kerrosta tulostetaan.</string>
+    <string name="notify_title_50">Puolivälissä!</string>
+    <string name="notify_msg_50">50 % tulostuksesta on valmis.</string>
+    <string name="notify_title_75">Melkein valmis</string>
+    <string name="notify_msg_75">75 % tulostuksesta on valmis.</string>
+    <string name="notify_title_90">Loppukiri</string>
+    <string name="notify_msg_90">90 % tulostuksesta on saavutettu.</string>
+    <string name="notify_title_100">Tulostus valmis!</string>
+    <string name="notify_msg_100">3D-tulostus valmistui onnistuneesti.</string>
+    <string name="notify_title_error">Klipper-virhe</string>
+    <string name="notify_msg_error">Tulostin keskeytti tulostuksen virheen vuoksi.</string>
+    <string name="notify_btn_error">Sulje</string>
+    <string name="notify_btn_success">Hienoa</string>
+    <string name="notify_btn_default">OK</string>
+
+    <!-- BLOCK 10: COMPANION & NETZWERK-FERNBEDIENUNG -->
+    <string name="settings_role_title">Companion-osio</string>
+    <string name="settings_role_auto">Automaattinen tunnistus</string>
+    <string name="settings_role_master">TV / Näyttö (Master)</string>
+    <string name="settings_role_slave">Kaukosäädin (Slave)</string>
+    <string name="companion_toggle_on">Companion-tila: PÄÄLLÄ</string>
+    <string name="companion_toggle_off">Companion-tila: POIS</string>
+    <string name="remote_title">KlippShell Kaukosäädin</string>
+    <string name="remote_status_connected">Yhdistetty TV:hen</string>
+    <string name="remote_status_disconnected">Yhteys katkaistu</string>
+    <string name="remote_ip_hint">esim. 192.168.178.109 (TV IP)</string>
+    <string name="remote_no_printer_connected">Ei yhdistettyä tulostinta</string>
+    <string name="remote_connected_printer">Yhdistetty tulostin: %1$s</string>
+    <string name="remote_footer_offline">TV offline • Oletus: %s</string>
+    <string name="remote_footer_connecting">Haetaan TV:n tulostinprofiilia…</string>
+    <string name="remote_footer_online">Yhdistetty livenä: %s</string>
+    <string name="btn_companion_menu">Companion-valikko</string>
+    <string name="btn_dpad_control">Kaukosäädin</string>
+    <string name="remote_dpad_up">Ylös</string>
+    <string name="remote_dpad_down">Alas</string>
+    <string name="remote_dpad_left">Vasemmalle</string>
+    <string name="remote_dpad_right">Oikealle</string>
+    <string name="remote_dpad_ok">Vahvista (OK)</string>
+    <string name="remote_shortcut_layout">Muoto (Laatikko/Palkki)</string>
+    <string name="remote_shortcut_zoom_in">Lähennä</string>
+    <string name="remote_shortcut_zoom_out">Loitonna</string>
+    <string name="remote_shortcut_pip">Kuva kuvassa (PiP)</string>
+    <string name="remote_shortcut_stream">Vaihda kameraa</string>
+    <string name="remote_shortcut_light">Valaistus (LED)</string>
+    <string name="remote_shortcut_estop">HÄTÄPYSÄYTYS</string>
+    <string name="remote_btn_estop">HÄTÄ\nSEIS</string>
+    <string name="remote_btn_bar">Palkki</string>
+    <string name="remote_btn_box">Laatikko</string>
+    <string name="remote_btn_light">Valo</string>
+    <string name="remote_btn_back">takaisin</string>
+    <string name="remote_btn_camera">Kamera</string>
+
+    <!-- BLOCK 11: PICTURE-IN-PICTURE (PIP) & ADB -->
+    <string name="menu_pip_name">Kuva kuvassa (PiP)</string>
+    <string name="menu_pip_start">Taustalle (PiP)</string>
+    <string name="pip_progress_format">Tulostuksen edistyminen: %1$d%%</string>
+    <string name="btn_pip_close">Sulje</string>
+    <string name="btn_pip_resize">Muuta kokoa</string>
+    <string name="menu_pip_adb_title">Ota PiP käyttöön ADB:llä</string>
+    <string name="dialog_pip_adb_guide_title">Kuva kuvassa ADB -ohje</string>
+    <string name="dialog_pip_adb_guide_text"><![CDATA[
+Jotkut TV-valmistajat estävät Kuva kuvassa (PiP) -toiminnon oletuksena. Ota se pysyvästi käyttöön seuraavilla vaiheilla:<br><br>
+1. Ota kehittäjäasetukset käyttöön TV:ssä (klikkaa "Koontiversio"-kohtaa 7 kertaa järjestelmäasetuksissa).<br>
+2. Ota "ADB-virheenkorjaus" käyttöön kehittäjäasetuksista.<br>
+3. Avaa komentokehote tietokoneella ja yhdistä TV:hen:<br>
+<tt><b>adb connect [TV_IP_OSOITTEESI]:5555</b></tt><br><br>
+4. Kopioi ja suorita seuraavat komennot tarkalleen:<br>
+<tt><b>adb shell appops set com.shipofagony.klippshell4creality PICTURE_IN_PICTURE allow</b></tt><br><br>
+<tt><b>adb shell appops set com.shipofagony.klippshell4creality SYSTEM_ALERT_WINDOW allow</b></tt><br><br>
+<tt><b>adb shell dumpsys deviceidle whitelist +com.shipofagony.klippshell4creality</b></tt><br><br>
+5. Käynnistä KlippShell-sovellus uudelleen TV:ssä. PiP on nyt pysyvästi käytettävissä!<br><br>
+Tai käytä yksinkertaisesti KlippShellHelper-työkalua:<br>
+<tt>https://github.com/Ship-of-Agony/KlippShell-Helper</tt>
+]]></string>
+
+    <!-- BLOCK 12: SYSTEM-OVERLAY BERECHTIGUNGEN (PIP FALLBACK ERSTEINRICHTUNG) -->
+    <string name="overlay_permission_title">Näytä muiden sovellusten päällä</string>
+    <string name="overlay_permission_desc">Koska jotkut TV-laitteet estävät natiivin Kuva kuvassa (PiP) -tilan, KlippShell tarvitsee tämän luvan varavaihtoehdoksi. Sen avulla sovellus voi näyttää vakaan, kelluvan pikkuikkunan muiden TV-sovellusten (kuten Netflix tai Prime) päällä, jotta voit seurata tulostimen tilaa katsellessasi TV:tä. Ota KlippShell käyttöön seuraavissa järjestelmäasetuksissa.</string>
+    <string name="overlay_permission_btn">Ota käyttöön nyt</string>
+
+    <!-- BLOCK 13: LAUNCHER WORKER & AUTOMATISCHE ABDUNKLUNG -->
+    <string name="btn_advanced_trigger_tv">Päivitä TV-käynnistin</string>
+    <string name="popup_advanced_sync_title">Taustasynkronointi</string>
+    <string name="popup_advanced_sync_msg">Moonrakerin tila haetaan ja TV:n aloitusnäytön ruutu päivitetään.</string>
+    <string name="menu_screensaver">Näytönsäästäjä</string>
+    <string name="screensaver_title">Automaattinen himmennys ajan jälkeen...</string>
+    <string name="screensaver_now">Aktivoi heti</string>
+    <string name="screensaver_30">30 minuuttia</string>
+    <string name="screensaver_60">60 minuuttia</string>
+    <string name="screensaver_90">90 minuuttia</string>
+    <string name="screensaver_120">120 minuuttia</string>
+    <string name="screensaver_off">Pois käytöstä</string>
+
+    <!-- BLOCK 14: DATENSCHUTZ- & ERSTEINRICHTUNGS-RATIONALE -->
+    <string name="perm_dialog_title">Verkko &amp; tietosuoja</string>
+    <string name="perm_dialog_msg">KlippShell tarvitsee verkkoyhteyden kommunikoidakseen suoraan tulostimesi Moonraker-rajapinnan kanssa sekä ilmoitusluvan lähettääkseen kriittiset varoitukset ja tulostuksen virstanpylväät (esim. tulostus valmis tai virhe), kun katsot TV:tä tai käytät muita sovelluksia. Internetyhteys tarvitaan OTA-päivitystarkistuksiin, Android TV Launcherin tilakomponentteihin ja laajennettuihin Companion-toimintoihin. Tietoturva on tärkein prioriteettimme: viestintä tapahtuu yksinomaan paikallisesti laitteesi ja tulostimen välillä. Ohjaus- tai telemetriatietoja ei lähetetä ulkoisille palvelimille.</string>
+    <string name="perm_dialog_btn">Selvä</string>
+    <string name="perm_dialog_btn_decline">Hylkää ja lopeta</string>
+
+    <!-- BLOCK 15: TV LAUNCHER- WIDGET- & KACHELRES-STRINGS -->
+    <string name="widget_printer_title">KlippShell</string>
+    <string name="widget_printer_empty">Tulostimia ei löytynyt</string>
+    <string name="widget_printer_unknown">Tuntematon</string>
+    <string name="widget_remote_config_title">Valitse tulostin kaukosäätimelle</string>
+    <string name="widget_remote_name_format">%s Kaukosäädin</string>
+    <string name="widget_config_no_printers_error">Lisää ensin tulostin sovelluksessa!</string>
+    <string name="widget_remote_default_title">Kaukosäädin</string>
+    <string name="widget_printer_label">Tulostin</string>
+    <string name="widget_printer_desc">Reaaliaikainen edistyminen &amp; pikakäynnistys</string>
+    <string name="widget_remote_label">Kaukosäädin</string>
+    <string name="widget_remote_desc">Companion TV -kaukosäädin</string>
+    <string name="widget_printer_config_title">Valitse tulostin widgetille</string>
+    <string name="widget_printer_all">Kaikki saatavilla olevat tulostimet</string>
+
+    <!-- BLOCK 16: VERSIONIERUNG & MANUELLE OTA-UPDATE-ENGINE -->
+    <string name="btn_check_updates">Päivitys</string>
+    <string name="submenu_update_title">Päivitys</string>
+    <string name="btn_manual_search">Tarkista päivitykset</string>
+    <string name="pill_auto_check_on">Tarkista automaattisesti käynnistyksessä</string>
+    <string name="pill_auto_check_off">Tarkista automaattisesti käynnistyksessä</string>
+    <string name="toast_updater_checking">Tarkistetaan versiota…</string>
+    <string name="toast_updater_up_to_date">KlippShell on ajan tasalla</string>
+    <string name="toast_updater_server_error">Päivityspalvelimeen ei saada yhteyttä (404 / Aikakatkaisu)</string>
+    <string name="toast_updater_error_code">Hakuvirhe (Koodi: %1$d)</string>
+    <string name="update_available_title">Päivitys versioon %1$s saatavilla!</string>
+    <string name="btn_download_now">Lataa nyt</string>
+    <string name="toast_update_browser_error">Selainta ei voitu avata</string>
+    <string name="download_in_progress">Ladataan…</string>
+    <string name="toast_download_failed">Lataus epäonnistui!</string>
+    <string name="toast_installation_failed">Asennus epäonnistui!</string>
+
+    <!-- BLOCK 17: CREDITS, CONTROLS & CHANGELOG -->
+    <string name="btn_about_menu">Tietoja KlippShellistä</string>
+    <string name="about_contact_text">Projekti GitHubissa • Sähköpostituki</string>
+    <string name="about_contact_option">Ota yhteyttä</string>
+    <string name="toast_email_error">Sähköpostisovellusta ei löytynyt</string>
+    <string name="license_link_text">Lisenssit &amp; tekijänoikeudet</string>
+    <string name="easter_egg_success">3D-tulostusharrastajille, jotka eivät tee kompromisseja</string>
+    <string name="about_changelog_title">Muutosloki</string>
+    <string name="about_changelog_text"></string>
+    <string name="error_changelog_load">Muutoslokia ei voitu ladata.</string>
+    <string name="error_faq_load">UKK-osiota ei voitu ladata.</string>
+    <string name="error_licenses_load">Lisenssejä ei voitu ladata.</string>
+    <string name="about_more_projects">Tutustu muihin projekteihin ja ideoihin</string>
+
+    <!-- BLOCK 18: Remote Information Butten INFORMATION -->
+    <string name="remote_hint_estop">Laukaise tulostimen hätäpysäytys</string>
+    <string name="remote_hint_tv_ip">Android TV -laitteen IP-osoite</string>
+    <string name="remote_hint_search_tv">Hae TV tai yhdistä uudelleen</string>
+    <string name="remote_hint_leave">Sulje kaukosäädin</string>
+    <string name="remote_hint_back">Lähetä Takaisin-komento TV:hen</string>
+    <string name="remote_hint_touch_mode">Vaihda D-Padin ja kosketuslevyn välillä</string>
+    <string name="remote_hint_dpad_up">Siirry ylös</string>
+    <string name="remote_hint_dpad_down">Siirry alas</string>
+    <string name="remote_hint_dpad_left">Siirry vasemmalle</string>
+    <string name="remote_hint_dpad_right">Siirry oikealle</string>
+    <string name="remote_hint_dpad_ok">Vahvista valinta / OK</string>
+    <string name="remote_hint_touch_pad">Pyyhkäise osoittimelle, napauta klikataksesi, 2 sormea vieritykseen</string>
+    <string name="remote_hint_touch_back">Lähetä Takaisin-komento</string>
+    <string name="remote_hint_touch_return_dpad">Vaihda takaisin D-Padiin</string>
+    <string name="remote_hint_touch_ok">Klikkaa osoittimen kohdasta</string>
+    <string name="remote_hint_stream">Vaihda live-striimin ja hallintapaneelin välillä</string>
+    <string name="remote_hint_web_menu">Avaa valinnat-valikko TV:ssä</string>
+    <string name="remote_hint_layout">Ota Kuva kuvassa (PiP) käyttöön/pois</string>
+    <string name="remote_hint_bar">OSD-tyyli: ota Palkki käyttöön</string>
+    <string name="remote_hint_pip">Näytä tai piilota On-Screen-Display (OSD)</string>
+    <string name="remote_hint_box">OSD-tyyli: ota Laatikko käyttöön</string>
+    <string name="remote_hint_zoom_in">Loitonna näkymää (Zoom -)</string>
+    <string name="remote_hint_zoom_out">Lähennä näkymää (Zoom +)</string>
+    <string name="remote_hint_home">Takaisin / Päävalikko</string>
+    <string name="remote_hint_camera">Vaihda kamerastriimin lähdettä</string>
+    <string name="remote_hint_sec_up">Siirrä OSD ylös</string>
+    <string name="remote_hint_sec_down">Siirrä OSD alas</string>
+    <string name="remote_hint_sec_left">Siirrä OSD vasemmalle</string>
+    <string name="remote_hint_sec_right">Siirrä OSD oikealle</string>
+
+    <!-- BLOCK 19: WELCOME-TILE INITIAL INFORMATIONSCENTRUM -->
+    <string name="welcome_tile_title">Tervetuloa KlippShelliin! 👋</string>
+    <string name="welcome_tile_msg">Mukava, että olet täällä! Jotta saat kaiken irti tulostimesi seurannasta, tässä on lyhyt yleiskatsaus KlippShellin keskeisiin ominaisuuksiin ja joidenkin TV-laitteiden erityispiirteisiin. KlippShell on suunniteltu toimimaan sujuvasti älypuhelimessa, tabletissa ja Android TV:ssä.\n\n1️⃣ ALKUUN PÄÄSY\nLisää ensimmäinen 3D-tulostimesi alta. Lähes kaikki markkinoilla olevat mallit on jo lisätty. Jos käytät muuta Klipper-pohjaista tulostinta, voit valita \"Custom Model\".\nHuomautus: Tulostinmallista ja verkkoasetuksista riippuen saatat joutua säätämään portteja ja kameran osoitetta manuaalisesti. Automaattinen verkkohaku tunnistaa kuitenkin suurimman osan asetuksista itsenäisesti.\n⚠️ Jos et saa live-kuvaa tulostimesta, käy osoitteessa https://github.com/DnG-Crafts/K2-Camera ja asenna FIX. Valitettavasti tämä vaatii root-oikeudet tulostimessa!\n💡 Vinkki: Pitkä painallus tallennetun tulostimen kohdalla päävalikossa avaa asetukset, joilla voit vaihtaa oletusnäkymän Live-striimin ja Klipper OS:n välillä tai poistaa tulostimen.\n\n2️⃣ ÄLYKÄS LIVE-OHJAUS\nVideotilassa ohjaat kaikkea kolmella alareunan pääpainikkeella:\n• Vasen painike: Avaa valikon On-Screen-Display (OSD)-, zoomaus-, PiP-, kotelovalo-, näytönsäästäjä- ja kuvasuhdeasetuksille.\n• Keskipainike: Vaihtaa saumattomasti Klipper OS:n (hallintapaneeli) ja pelkän kamerastriimin välillä.\n• Oikea painike: Palauttaa sinut turvallisesti päävalikkoon milloin tahansa.\n\n3️⃣ SUORAKÄYNNISTYSTILA\nKun olet määrittänyt tulostimen, voit ottaa Suorakäynnistyksen käyttöön asetuksista, jolloin sovellus avautuu heti live-striimiin.\n\n4️⃣ COMPANION-TILA\nKlippShellin avulla voit käyttää laitetta TV-näkymänä (Master) tai puhelimen kaukosäätimenä (Slave). Ota Companion-tila käyttöön asetuksista ohjataksesi TV:tä mukavasti puhelimellasi.\n\n5️⃣ KUVA KUVASSA (PiP)\nVaikka KlippShell tukee PiP-tilaa täysin, jotkut TV-valmistajat estävät sen. Ei hätää: asetuksista löydät tarkan ohjeen, jolla avaat PiP:n TV:ssäsi helposti ADB-komennolla!\n\n6️⃣ TV:N \"NOW LIVE\" -TOIMINTO\nValmistajien rajoitusten vuoksi \"Now Live\" -toiminto ei välttämättä näy suoraan TV:n aloitusnäytöllä. Suosittelemme tällöin vaihtoehtoista TV-käynnistintä, kuten \"Projectivity Launcher\", jotta saat toiminnon täysin käyttöösi.</string>
+    <string name="welcome_tile_btn">Selvä &amp; piilota</string>
+
+    <!-- BLOCK 20: WHATS NEW INFORMATIONSCENTRUM -->
+    <string name="whats_new_title">Uutta</string>
+    <string name="whats_new_btn">Selvä</string>
+
+    <!-- BLOCK 21: PRINTER INFO DIALOG -->
+    <string name="btn_printer_info">Tiedot</string>
+    <string name="printer_info_loading">Ladataan tulostimen tietoja…</string>
+    <string name="printer_info_status_label">Tila</string>
+    <string name="printer_info_nozzle">Suutin</string>
+    <string name="printer_info_bed">Peti</string>
+    <string name="printer_info_active">Aktiivinen</string>
+    <string name="printer_state_printing">Tulostaa</string>
+    <string name="printer_state_paused">Keskeytetty</string>
+    <string name="printer_state_complete">Valmis</string>
+    <string name="printer_state_error">Virhe</string>
+    <string name="printer_state_cancelled">Peruutettu</string>
+    <string name="printer_state_ready">Valmiina</string>
+    <string name="printer_info_recent_prints">Viimeisimmät paikalliset tulosteet</string>
+    <string name="printer_info_no_files">Paikallisia G-code-tiedostoja ei löytynyt.</string>
+    <string name="printer_info_start_title">Aloitetaanko tulostus?</string>
+    <string name="printer_info_start_confirm">Kyllä, peti on vapaa – Aloita</string>
+    <string name="printer_info_start_success">Tulostus aloitettu: %1$s ✓</string>
+    <string name="printer_info_start_failed">Tulostusta ei voitu aloittaa</string>
+    <string name="printer_info_refresh">↻ Päivitä</string>
+    <string name="printer_info_spool_holder">Kelateline</string>
+    <string name="printer_info_spool_empty">Tyhjä</string>
+    <string name="printer_info_btn_back">Takaisin</string>
+
+    <!-- BLOCK 22: FILAMENT FARBEN -->
+    <string name="color_black">Musta</string>
+    <string name="color_white">Valkoinen</string>
+    <string name="color_gray">Harmaa</string>
+    <string name="color_silver">Hopea</string>
+    <string name="color_red">Punainen</string>
+    <string name="color_dark_red">Tummanpunainen</string>
+    <string name="color_orange">Oranssi</string>
+    <string name="color_yellow">Keltainen</string>
+    <string name="color_gold">Kulta</string>
+    <string name="color_green">Vihreä</string>
+    <string name="color_light_green">Vaaleanvihreä</string>
+    <string name="color_dark_green">Tummanvihreä</string>
+    <string name="color_cyan">Turkoosi</string>
+    <string name="color_blue">Sininen</string>
+    <string name="color_light_blue">Vaaleansininen</string>
+    <string name="color_dark_blue">Tummansininen</string>
+    <string name="color_purple">Violetti</string>
+    <string name="color_pink">Vaaleanpunainen</string>
+    <string name="color_brown">Ruskea</string>
+    <string name="color_beige">Beige</string>
+
+</resources>

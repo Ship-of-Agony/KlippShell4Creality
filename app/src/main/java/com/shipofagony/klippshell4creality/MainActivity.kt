@@ -47,6 +47,8 @@ import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkManager
 import coil.load
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.shape.RelativeCornerSize
+import com.google.android.material.shape.ShapeAppearanceModel
 import java.io.File
 import java.io.FileOutputStream
 import java.util.Locale
@@ -1370,7 +1372,7 @@ class MainActivity : AppCompatActivity() {
         layout.addView(TextView(this).apply { text = try { getString(resources.getIdentifier("welcome_tile_title", "string", packageName)) } catch(_: Exception) { getString(R.string.widget_printer_title) }; textSize = 20f; setTypeface(null, android.graphics.Typeface.BOLD); setTextColor(textColor); layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = toPx(8) } })
         layout.addView(TextView(this).apply { text = try { getString(resources.getIdentifier("welcome_tile_msg", "string", packageName)) } catch(_: Exception) { "..." }; textSize = 15f; setTextColor(textColor); alpha = 0.85f; layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = toPx(20) } })
         layout.addView(MaterialButton(this).apply {
-            text = try { getString(resources.getIdentifier("welcome_tile_btn", "string", packageName)) } catch(_: Exception) { getString(R.string.btn_later) }; isAllCaps = false; textSize = 16f; setPadding(0, toPx(14), 0, toPx(14)); backgroundTintList = ColorStateList.valueOf(Color.parseColor("#4CAF50")); setTextColor(Color.WHITE); shapeAppearanceModel = com.google.android.material.shape.ShapeAppearanceModel.builder().setAllCorners(com.google.android.material.shape.CornerFamily.ROUNDED, 100f).build(); isFocusable = true
+            text = try { getString(resources.getIdentifier("welcome_tile_btn", "string", packageName)) } catch(_: Exception) { getString(R.string.btn_later) }; isAllCaps = false; textSize = 16f; setPadding(0, toPx(14), 0, toPx(14)); backgroundTintList = ColorStateList.valueOf(Color.parseColor("#4CAF50")); setTextColor(Color.WHITE); shapeAppearanceModel = ShapeAppearanceModel.builder().setAllCorners(com.google.android.material.shape.CornerFamily.ROUNDED, 100f).build(); isFocusable = true
             onFocusChangeListener = View.OnFocusChangeListener { v, hF -> v.animate().scaleX(if (hF) 1.03f else 1.0f).scaleY(if (hF) 1.03f else 1.0f).setDuration(150).start(); if (v is MaterialButton) { v.strokeWidth = if (hF) 8 else 0; v.strokeColor = if (hF) ColorStateList.valueOf(targetFocusBorderColor) else null } }
             setOnClickListener { prefs.edit().putBoolean("has_seen_welcome_tile", true).apply(); loadPrinters() }
         })
@@ -1379,6 +1381,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun loadPrinters() {
         containerPrinters.removeAllViews()
+        containerPrinters.clipChildren = false
+        containerPrinters.clipToPadding = false
+
         val list = printerStorageHelper.getPrintersList()
         val hasSeenWelcome = prefs.getBoolean("has_seen_welcome_tile", false)
         tvNoPrinter.visibility = if (list.length() == 0 && hasSeenWelcome) View.VISIBLE else View.GONE
@@ -1402,116 +1407,172 @@ class MainActivity : AppCompatActivity() {
 
         if (!hasSeenWelcome) containerPrinters.addView(createWelcomeTile(isNightMode))
 
-        val infoPillBgColor = if (isNightMode) Color.parseColor("#26FFFFFF") else Color.parseColor("#14000000")
-        val infoPillTextColor = if (isNightMode) Color.WHITE else Color.BLACK
+        val cardRestingStrokeColor = if (isNightMode) Color.parseColor("#4DFFFFFF") else Color.parseColor("#33000000")
+        val infoPillBgColor = if (isNightMode) Color.parseColor("#3A3A3E") else Color.parseColor("#E2E2E6")
+        val infoPillFocusedBgColor = if (isNightMode) Color.parseColor("#46464C") else Color.parseColor("#FFFFFF")
+        val infoPillRestingStrokeColor = if (isNightMode) Color.parseColor("#525258") else Color.parseColor("#C8C8CE")
+        val infoPillTextColor = if (isNightMode) Color.WHITE else Color.parseColor("#1C1C1E")
+        val focusStrokePx = toPx(3)
+        val pillShapeModel = ShapeAppearanceModel.builder()
+            .setAllCornerSizes(RelativeCornerSize(0.5f))
+            .build()
+
+        val mainActionViews = mutableListOf<View>()
+        val infoPillViews = mutableListOf<MaterialButton>()
 
         for (i in 0 until list.length()) {
             val printer = list.optJSONObject(i) ?: continue
 
-            val printerFrame = LinearLayout(this).apply {
-                orientation = if (useHorizontalLayout) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
-                gravity = if (useHorizontalLayout) Gravity.CENTER_HORIZONTAL else Gravity.CENTER_VERTICAL
-                clipChildren = false
-                clipToPadding = false
-                layoutParams = when {
-                    useHorizontalLayout && isCompactPortraitPhone && list.length() == 2 -> {
-                        LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
-                            setMargins(toPx(6), toPx(10), toPx(6), toPx(10))
-                            gravity = Gravity.CENTER_VERTICAL
-                        }
-                    }
-                    useHorizontalLayout && isCompactPortraitPhone -> {
-                        LinearLayout.LayoutParams(toPx(220), ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                            setMargins(toPx(8), toPx(10), toPx(8), toPx(10))
-                            gravity = Gravity.CENTER_VERTICAL
-                        }
-                    }
-                    useHorizontalLayout -> {
-                        LinearLayout.LayoutParams(toPx(280), ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                            setMargins(toPx(16), toPx(10), toPx(16), toPx(10))
-                            gravity = Gravity.CENTER_VERTICAL
-                        }
-                    }
-                    else -> {
-                        LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                            setMargins(toPx(16), toPx(10), toPx(16), toPx(10))
-                        }
-                    }
-                }
-            }
+            val cardView = LayoutInflater.from(this).inflate(R.layout.printer_item, containerPrinters, false) as LinearLayout
+            cardView.isFocusable = false
+            cardView.isClickable = false
+            cardView.clipChildren = false
+            cardView.clipToPadding = false
+            cardView.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
+            cardView.background = cardView.background?.mutate()
+            (cardView.background as? GradientDrawable)?.setStroke(2, cardRestingStrokeColor)
 
-            val itemView = LayoutInflater.from(this).inflate(R.layout.printer_item, printerFrame, false).apply {
-                isFocusable = true
-                background = background?.mutate()
-            }
+            val mainAction = cardView.findViewById<LinearLayout>(R.id.printerMainAction)
+            val ivIcon = cardView.findViewById<ImageView>(R.id.ivPrinterIcon)
+            val tvName = cardView.findViewById<TextView>(R.id.tvPrinterNameAndAddress)
+            val btnInfoPill = cardView.findViewById<MaterialButton>(R.id.btnPrinterInfo)
 
-            itemView.layoutParams = if (useHorizontalLayout) {
-                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            } else {
-                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-            }
+            mainAction.id = View.generateViewId()
+            btnInfoPill.id = View.generateViewId()
 
-            if (useHorizontalLayout && itemView is LinearLayout) {
-                itemView.orientation = LinearLayout.VERTICAL
-                itemView.gravity = Gravity.CENTER
+            if (useHorizontalLayout) {
+                cardView.orientation = LinearLayout.VERTICAL
+                cardView.gravity = Gravity.CENTER_HORIZONTAL
                 if (isCompactPortraitPhone && list.length() == 2) {
-                    itemView.setPadding(toPx(12), toPx(20), toPx(12), toPx(20))
+                    cardView.setPadding(toPx(12), toPx(18), toPx(12), toPx(12))
+                    cardView.layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        setMargins(toPx(6), toPx(10), toPx(6), toPx(10))
+                        gravity = Gravity.CENTER_VERTICAL
+                    }
+                } else if (isCompactPortraitPhone) {
+                    cardView.setPadding(toPx(20), toPx(24), toPx(20), toPx(16))
+                    cardView.layoutParams = LinearLayout.LayoutParams(toPx(220), ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                        setMargins(toPx(8), toPx(10), toPx(8), toPx(10))
+                        gravity = Gravity.CENTER_VERTICAL
+                    }
                 } else {
-                    itemView.setPadding(toPx(24), toPx(32), toPx(24), toPx(32))
+                    cardView.setPadding(toPx(20), toPx(26), toPx(20), toPx(16))
+                    cardView.layoutParams = LinearLayout.LayoutParams(toPx(280), ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                        setMargins(toPx(16), toPx(10), toPx(16), toPx(10))
+                        gravity = Gravity.CENTER_VERTICAL
+                    }
+                }
+
+                mainAction.orientation = LinearLayout.VERTICAL
+                mainAction.gravity = Gravity.CENTER
+                mainAction.setPadding(0, 0, 0, toPx(12))
+                mainAction.layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+
+                val iconSize = if (isCompactPortraitPhone && list.length() == 2) toPx(72) else toPx(90)
+                ivIcon.layoutParams = LinearLayout.LayoutParams(iconSize, iconSize).apply {
+                    gravity = Gravity.CENTER_HORIZONTAL
+                    setMargins(0, 0, 0, toPx(12))
+                }
+
+                tvName.textSize = if (isCompactPortraitPhone && list.length() == 2) 16f else 20f
+                tvName.gravity = Gravity.CENTER
+                tvName.maxLines = 2
+                tvName.layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    gravity = Gravity.CENTER_HORIZONTAL
+                }
+
+                btnInfoPill.text = "ℹ  ${getSafeString("btn_printer_info", "Info")}"
+                btnInfoPill.textSize = if (isCompactPortraitPhone && list.length() == 2) 12.5f else 13.5f
+                btnInfoPill.setPadding(toPx(12), toPx(7), toPx(12), toPx(7))
+                btnInfoPill.layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    topMargin = toPx(4)
+                }
+            } else {
+                cardView.orientation = LinearLayout.HORIZONTAL
+                cardView.gravity = Gravity.CENTER_VERTICAL
+                cardView.setPadding(toPx(12), toPx(10), toPx(12), toPx(10))
+                cardView.layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    setMargins(toPx(16), toPx(8), toPx(16), toPx(8))
+                }
+
+                mainAction.orientation = LinearLayout.HORIZONTAL
+                mainAction.gravity = Gravity.CENTER_VERTICAL
+                mainAction.setPadding(0, 0, toPx(6), 0)
+                mainAction.layoutParams = LinearLayout.LayoutParams(
+                    0,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    1f
+                )
+
+                ivIcon.layoutParams = LinearLayout.LayoutParams(toPx(50), toPx(50)).apply {
+                    marginEnd = toPx(12)
+                }
+
+                tvName.textSize = 18f
+                tvName.gravity = Gravity.CENTER
+                tvName.maxLines = 2
+                tvName.layoutParams = LinearLayout.LayoutParams(
+                    0,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    1f
+                )
+
+                btnInfoPill.text = "ℹ"
+                btnInfoPill.textSize = 16f
+                btnInfoPill.setPadding(0, 0, 0, 0)
+                btnInfoPill.gravity = Gravity.CENTER
+                btnInfoPill.layoutParams = LinearLayout.LayoutParams(toPx(44), toPx(44)).apply {
+                    marginStart = toPx(12)
                 }
             }
 
-            val tvName = itemView.findViewById<TextView>(R.id.tvPrinterNameAndAddress)
-            itemView.onFocusChangeListener = View.OnFocusChangeListener { v, hF ->
-                val drawable = v.background as? GradientDrawable
+            loadPrinterImageInto(ivIcon, printer.optString("model", ""), printer.optString("customImagePath", ""))
+
+            tvName.text = printer.optString("name", getString(R.string.widget_printer_unknown))
+            tvName.setTypeface(null, Typeface.BOLD)
+            tvName.setTextColor(if (isNightMode) Color.WHITE else Color.BLACK)
+
+            mainAction.isFocusable = true
+            mainAction.isClickable = true
+            mainAction.isLongClickable = true
+            mainAction.onFocusChangeListener = View.OnFocusChangeListener { _, hF ->
+                val drawable = cardView.background as? GradientDrawable
                 if (hF) {
-                    v.animate().scaleX(1.02f).scaleY(1.02f).translationZ(8f).setDuration(150).start()
-                    v.backgroundTintList = null
+                    cardView.animate().scaleX(1.02f).scaleY(1.02f).translationZ(8f).setDuration(150).start()
+                    cardView.backgroundTintList = null
                     drawable?.setStroke(8, targetFocusBorderColor)
-                    tvName?.setTextColor(if (isNightMode) Color.WHITE else Color.BLACK)
+                    tvName.setTextColor(if (isNightMode) Color.WHITE else Color.BLACK)
                 } else {
-                    v.animate().scaleX(1.0f).scaleY(1.0f).translationZ(0f).setDuration(150).start()
-                    v.backgroundTintList = null
-                    drawable?.setStroke(2, if (isNightMode) Color.parseColor("#4DFFFFFF") else Color.parseColor("#33000000"))
-                    tvName?.setTextColor(if (isNightMode) Color.WHITE else Color.BLACK)
+                    cardView.animate().scaleX(1.0f).scaleY(1.0f).translationZ(0f).setDuration(150).start()
+                    cardView.backgroundTintList = null
+                    drawable?.setStroke(2, cardRestingStrokeColor)
+                    tvName.setTextColor(if (isNightMode) Color.WHITE else Color.BLACK)
                 }
             }
 
-            itemView.findViewById<ImageView>(R.id.ivPrinterIcon)?.let { icon ->
-                loadPrinterImageInto(icon, printer.optString("model", ""), printer.optString("customImagePath", ""))
-                if (useHorizontalLayout) {
-                    val iconSize = if (isCompactPortraitPhone && list.length() == 2) toPx(72) else toPx(90)
-                    icon.layoutParams = LinearLayout.LayoutParams(iconSize, iconSize).apply {
-                        gravity = Gravity.CENTER_HORIZONTAL
-                        setMargins(0, 0, 0, toPx(12))
-                    }
-                }
-            }
-            tvName?.let { tv ->
-                tv.text = printer.optString("name", getString(R.string.widget_printer_unknown))
-                tv.textSize = when {
-                    useHorizontalLayout && isCompactPortraitPhone && list.length() == 2 -> 16f
-                    useHorizontalLayout -> 20f
-                    else -> 18f
-                }
-                tv.setTypeface(null, android.graphics.Typeface.BOLD)
-                tv.setTextColor(if (isNightMode) Color.WHITE else Color.BLACK)
-                if (useHorizontalLayout) {
-                    tv.gravity = Gravity.CENTER
-                    tv.maxLines = 2
-                    tv.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                        gravity = Gravity.CENTER_HORIZONTAL
-                    }
-                }
-            }
-
-            itemView.setOnClickListener {
+            mainAction.setOnClickListener {
                 shouldRecreateOnReturn = true
                 val targetActivityClass = if ((prefs.getString("app_device_role", "auto") ?: "auto") == "slave") CompanionRemoteActivity::class.java else WebViewActivity::class.java
-                startActivity(Intent(this, targetActivityClass).apply { putExtra("PRINTER_IP", printer.optString("ip", "")); putExtra("PRINTER_PORT", printer.optString("port", "7125")); if (printer.optString("defaultView", "") == "camera") putExtra("IS_CAMERA_VIEW", true) })
+                startActivity(Intent(this, targetActivityClass).apply {
+                    putExtra("PRINTER_IP", printer.optString("ip", ""))
+                    putExtra("PRINTER_PORT", printer.optString("port", "7125"))
+                    if (printer.optString("defaultView", "") == "camera") putExtra("IS_CAMERA_VIEW", true)
+                })
             }
 
-            itemView.setOnLongClickListener {
+            mainAction.setOnLongClickListener {
                 showPillDialog(
                     printer.optString("name", getString(R.string.printer_default_label)),
                     arrayOf(getString(R.string.btn_edit_printer), getString(R.string.choose_default_view_title), getString(R.string.yes_delete)),
@@ -1539,44 +1600,69 @@ class MainActivity : AppCompatActivity() {
                 true
             }
 
-            val btnInfoPill = MaterialButton(this).apply {
-                text = if (useHorizontalLayout) "ℹ  ${getSafeString("btn_printer_info", "Info")}" else "ℹ"
+            btnInfoPill.apply {
                 isAllCaps = false
-                textSize = if (useHorizontalLayout) 13f else 16f
-                cornerRadius = 100
                 minWidth = 0
                 minimumWidth = 0
                 minHeight = 0
                 minimumHeight = 0
                 insetTop = 0
                 insetBottom = 0
+                insetLeft = 0
+                insetRight = 0
+                stateListAnimator = null
+                elevation = 0f
+                translationZ = 0f
+                shapeAppearanceModel = pillShapeModel
+                rippleColor = ColorStateList.valueOf(Color.TRANSPARENT)
                 backgroundTintList = ColorStateList.valueOf(infoPillBgColor)
                 setTextColor(infoPillTextColor)
+                strokeWidth = toPx(1)
+                strokeColor = ColorStateList.valueOf(infoPillRestingStrokeColor)
                 isFocusable = true
-                if (useHorizontalLayout) {
-                    setPadding(toPx(12), toPx(7), toPx(12), toPx(7))
-                    layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                        topMargin = toPx(8)
-                    }
-                } else {
-                    setPadding(toPx(14), toPx(12), toPx(14), toPx(12))
-                    layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                        marginStart = toPx(8)
-                    }
-                }
+                isClickable = true
                 onFocusChangeListener = View.OnFocusChangeListener { v, hF ->
-                    v.animate().scaleX(if (hF) 1.04f else 1.0f).scaleY(if (hF) 1.04f else 1.0f).setDuration(120).start()
+                    v.animate().scaleX(if (hF) 1.06f else 1.0f).scaleY(if (hF) 1.06f else 1.0f).setDuration(120).start()
                     if (v is MaterialButton) {
-                        v.strokeWidth = if (hF) toPx(2) else 0
-                        v.strokeColor = if (hF) ColorStateList.valueOf(targetFocusBorderColor) else null
+                        v.backgroundTintList = ColorStateList.valueOf(if (hF) infoPillFocusedBgColor else infoPillBgColor)
+                        v.strokeWidth = if (hF) focusStrokePx else toPx(1)
+                        v.strokeColor = ColorStateList.valueOf(if (hF) targetFocusBorderColor else infoPillRestingStrokeColor)
                     }
                 }
                 setOnClickListener { showPrinterInfoDialog(printer) }
             }
 
-            printerFrame.addView(itemView)
-            printerFrame.addView(btnInfoPill)
-            containerPrinters.addView(printerFrame)
+            mainActionViews.add(mainAction)
+            infoPillViews.add(btnInfoPill)
+            containerPrinters.addView(cardView)
+        }
+
+        // Explizite D-Pad-Fokusketten für Hardware-Fernbedienungen (Android TV)
+        if (useHorizontalLayout) {
+            for (idx in mainActionViews.indices) {
+                mainActionViews[idx].nextFocusDownId = infoPillViews[idx].id
+                infoPillViews[idx].nextFocusUpId = mainActionViews[idx].id
+            }
+            if (mainActionViews.size == 2) {
+                mainActionViews[0].nextFocusRightId = mainActionViews[1].id
+                mainActionViews[1].nextFocusLeftId = mainActionViews[0].id
+                infoPillViews[0].nextFocusRightId = infoPillViews[1].id
+                infoPillViews[1].nextFocusLeftId = infoPillViews[0].id
+            }
+        } else {
+            for (idx in mainActionViews.indices) {
+                mainActionViews[idx].nextFocusRightId = infoPillViews[idx].id
+                mainActionViews[idx].nextFocusLeftId = mainActionViews[idx].id
+                infoPillViews[idx].nextFocusLeftId = mainActionViews[idx].id
+                infoPillViews[idx].nextFocusRightId = infoPillViews[idx].id
+
+                if (idx + 1 < mainActionViews.size) {
+                    mainActionViews[idx].nextFocusDownId = mainActionViews[idx + 1].id
+                    mainActionViews[idx + 1].nextFocusUpId = mainActionViews[idx].id
+                    infoPillViews[idx].nextFocusDownId = infoPillViews[idx + 1].id
+                    infoPillViews[idx + 1].nextFocusUpId = infoPillViews[idx].id
+                }
+            }
         }
 
         val btnExit = findViewById<Button>(R.id.btnExitApp)
