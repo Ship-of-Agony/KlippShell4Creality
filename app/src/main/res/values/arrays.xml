@@ -9,6 +9,12 @@
         <item>Polski</item>
         <item>Čeština</item>
         <item>Русский</item>
+        <item>Nederlands</item>
+        <item>Italiano</item>
+        <item>Português</item>
+        <item>Türkçe</item>
+        <item>Suomi</item>
+        <item>Dansk</item>
     </string-array>
 
     <string-array name="language_codes">
@@ -20,5 +26,11 @@
         <item>pl</item>
         <item>cs</item>
         <item>ru</item>
+        <item>nl</item>
+        <item>it</item>
+        <item>pt</item>
+        <item>tr</item>
+        <item>fi</item>
+        <item>da</item>
     </string-array>
 </resources>

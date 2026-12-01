@@ -1,0 +1,393 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- BLOCK 1: ANWENDUNGS-BASIS & DIALOG-KONTROLLE -->
+    <string name="app_name">KlippShell</string>
+    <string name="studio_name">Ship of Agony LABs</string>
+    <string name="made_in_germany">Made with ❤️ in Germany</string>
+    <string name="btn_back">Terug</string>
+    <string name="cancel">Annuleren</string>
+    <string name="dialog_cancel">Annuleren</string>
+    <string name="yes_delete">Verwijderen</string>
+    <string name="btn_later">Later</string>
+    <string name="toast_saved">Opgeslagen ✓</string>
+    <string name="toast_fullscreen_only">Alleen beschikbaar in volledig scherm</string>
+    <string name="toast_system_menu_error">Systeemmenu kon niet worden geopend.</string>
+
+    <!-- BLOCK 2: HAUPTMENÜ & DRUCKERVERWALTUNG -->
+    <string name="no_printers">Geen printers opgeslagen</string>
+    <string name="saved_printers">Opgeslagen printers</string>
+    <string name="btn_add">Toevoegen</string>
+    <string name="btn_edit_printer">Bewerken</string>
+    <string name="btn_save_changes">Opslaan</string>
+    <string name="btn_exit">Afsluiten</string>
+    <string name="add_printer_up">Printer toevoegen ▲</string>
+    <string name="add_printer_down">Printer toevoegen ▼</string>
+    <string name="edit_printer_title">Printer bewerken ▲</string>
+    <string name="printer_name_hint">Printernaam</string>
+    <string name="printer_ip_hint">IP-adres</string>
+    <string name="printer_port_hint">Poort (optioneel)</string>
+    <string name="printer_model_hint">Printermodel kiezen</string>
+    <string name="search_model_hint">Zoeken... (bijv. CR 10)</string>
+    <string name="printer_model_default">Standaardprinter</string>
+    <string name="printer_default_label">Printer</string>
+    <string name="printer_setup_success_format">%s succesvol ingesteld ✓</string>
+    <string name="toast_printer_updated">%s bijgewerkt ✓</string>
+    <string name="choose_port">Poort kiezen</string>
+    <string name="system_creality">Creality OS (4408)</string>
+    <string name="system_standard">Klipper Standaard (7125)</string>
+    <string name="system_manual">Handmatige invoer</string>
+    <string name="choose_default_view_title">Standaardweergave</string>
+    <string name="choose_default_view">Klipper OS</string>
+    <string name="view_option_camera">Livestream</string>
+    <string name="view_option_interface">Klipper OS</string>
+    <string name="toast_view_changed_success">Standaardweergave gewijzigd ✓</string>
+    <string name="reset_confirm_msg">Weet je zeker dat je deze printer wilt verwijderen?</string>
+    <string name="btn_choose_printer_image">Eigen afbeelding</string>
+    <string name="btn_reset_printer_image">Afbeelding resetten</string>
+    <string name="toast_image_load_error">Afbeelding kon niet worden geladen</string>
+
+    <!-- BLOCK 3: NETZWERK-SCANNER -->
+    <string name="btn_search_network">Netwerk doorzoeken</string>
+    <string name="search_network">Netwerk scannen</string>
+    <string name="found_printers">Gevonden printers</string>
+    <string name="toast_no_connection">Geen verbinding met de printer</string>
+
+    <!-- BLOCK 4: GLOBALE EINSTELLUNGEN -->
+    <string name="settings_title">Instellingen</string>
+    <string name="settings_optimized_tv">Geoptimaliseerd voor Android TV</string>
+    <string name="change_language">Taal wijzigen</string>
+    <string name="theme_title">App-thema</string>
+    <string name="theme_light">Licht</string>
+    <string name="theme_dark">Donker</string>
+    <string name="theme_system">Systeemstandaard</string>
+    <string name="layout_mode_auto">Lay-outweergave: AUTOMATISCH</string>
+    <string name="layout_mode_phone">Lay-outweergave: SMARTPHONE</string>
+    <string name="layout_mode_tablet">Lay-outweergave: TABLET</string>
+    <string name="autostart_disabled">Direct starten: UIT</string>
+    <string name="autostart_enabled">Direct starten: AAN</string>
+    <string name="toast_autostart_on">Direct starten ingeschakeld</string>
+    <string name="toast_autostart_off">Direct starten uitgeschakeld</string>
+    <string name="reset_app">App resetten</string>
+    <string name="reset_app_title">Alle gegevens wissen?</string>
+    <string name="reset_app_yes">Ja, alles wissen</string>
+    <string name="reset_app_cancel">Annuleren</string>
+
+    <!-- BLOCK 5: STREAM- & VIDEO-STEUERUNG -->
+    <string name="menu_change_camera_type">Livestream</string>
+    <string name="toast_loading_livestream">Livestream laden...</string>
+    <string name="btn_zoom_in">Zoom (+)</string>
+    <string name="btn_zoom_out">Zoom (-)</string>
+    <string name="menu_ratio">Beeldverhouding wijzigen</string>
+    <string name="menu_ratio_title">Beeldverhouding wijzigen</string>
+    <string name="ratio_16_9">16:9 Breedbeeld</string>
+    <string name="ratio_4_3">4:3 Standaard</string>
+    <string name="ratio_1_1">1:1 Vierkant</string>
+    <string name="ratio_16_9_new">16:9 Breedbeeld</string>
+    <string name="ratio_4_3_new">4:3 Standaard</string>
+    <string name="ratio_1_1_new">1:1 Vierkant</string>
+    <string name="camera_type_html">Klipper HTML Stream</string>
+    <string name="camera_type_port">Poort 8080 Stream</string>
+    <string name="camera_type_webcam">Webcam-pad Stream</string>
+    <string name="camera_type_html_new">Klipper (HTML-stream)</string>
+    <string name="camera_type_port_new">Poort (8080-stream)</string>
+    <string name="camera_type_webcam_new">Webcam (/webcam-stream)</string>
+    <string name="toast_loading_dashboard">Klipper OS laden...</string>
+
+    <!-- BLOCK 6: ON-SCREEN-DISPLAY (OSD) OPTIONEN & DATEN -->
+    <string name="menu_options_title">Opties</string>
+    <string name="menu_osd_show">OSD tonen</string>
+    <string name="menu_osd_hide">OSD verbergen</string>
+    <string name="osd_state_on">On-Screen-Display</string>
+    <string name="osd_state_off">On-Screen-Display</string>
+    <string name="menu_osd_style_title">OSD-stijl</string>
+    <string name="osd_style_box">Vak</string>
+    <string name="osd_style_banner">Balk</string>
+    <string name="osd_position_title">OSD-positie kiezen</string>
+    <string name="osd_pos_top_left">Linksboven</string>
+    <string name="osd_pos_top_center">Middenboven</string>
+    <string name="osd_pos_top_right">Rechtsboven</string>
+    <string name="osd_pos_bottom_center">Middenonder</string>
+    <string name="osd_pos_banner_top">Boven</string>
+    <string name="osd_pos_banner_bottom">Onder</string>
+    <string name="osd_pos_banner_left">Links</string>
+    <string name="osd_pos_banner_right">Rechts</string>
+    <string name="toast_position_saved">Positie opgeslagen</string>
+    <string name="toast_position_fullscreen_only">Wijzigen is alleen mogelijk bij een actieve OSD</string>
+    <string name="osd_printer_offline">Printer offline</string>
+    <string name="osd_extruder">Nozzle: %1$.1f°C / %2$.1f°C</string>
+    <string name="osd_bed">Bed: %1$.1f°C / %2$.1f°C</string>
+    <string name="osd_chamber_sensor">Kamer: %1$.1f°C</string>
+    <string name="osd_chamber_heater">Verwarming: %1$.1f°C / %2$.1f°C</string>
+    <string name="osd_fan_model">Onderdeelventilator: %1$.0f%%</string>
+    <string name="osd_fan_aux">Hulpventilator: %1$.0f%%</string>
+    <string name="osd_fan_chamber">Afvoerventilator: %1$.0f%%</string>
+    <string name="osd_progress_label">Voortgang: %1$s</string>
+    <string name="osd_time">Tijd: %1$s / %2$s</string>
+    <string name="menu_thumbnail_progress">Modelvoortgang</string>
+
+    <!-- BLOCK 7: NOT-AUS & SICHERHEIT -->
+    <string name="menu_emergency_stop">NOODSTOP</string>
+    <string name="dialog_stop_title">Printer stoppen?</string>
+    <string name="dialog_stop_confirm">JA - DIRECT STOPPEN</string>
+    <string name="toast_stop_success">NOODSTOP verzonden!</string>
+    <string name="toast_stop_error">Fout bij verzenden: </string>
+
+    <!-- BLOCK 8: HARDWARE- & LICHTSTEUERUNG -->
+    <string name="menu_light_control">Verlichting</string>
+    <string name="menu_light_on">Verlichting aan</string>
+    <string name="menu_light_off">Verlichting uit</string>
+    <string name="toast_light_error">Verzenden mislukt</string>
+    <string name="toast_max_brightness">Helderheid verhoogd</string>
+    <string name="toast_restored_brightness">Helderheid hersteld</string>
+
+    <!-- BLOCK 9: SYSTEM-BENACHRICHTIGUNGEN & ALERTE -->
+    <string name="channel_error_name">Fouten &amp; statusmeldingen</string>
+    <string name="channel_info_name">Informatie &amp; mijlpalen</string>
+    <string name="settings_notify_title">Meldingen</string>
+    <string name="submenu_sounds_title">Geluiden beheren</string>
+    <string name="submenu_popups_title">Pop-ups beheren</string>
+    <string name="toast_sound_enabled">🔊 Geluid ingeschakeld: %1$s ✓</string>
+    <string name="event_offline">Offline</string>
+    <string name="event_first_layer">Eerste laag</string>
+    <string name="event_50">50% bereikt</string>
+    <string name="event_75">75% bereikt</string>
+    <string name="event_90">90% bereikt</string>
+    <string name="event_100">Voltooid</string>
+    <string name="event_error">Fout</string>
+    <string name="notify_title_offline">Verbinding verbroken</string>
+    <string name="notify_msg_offline">De printer reageert niet meer.</string>
+    <string name="notify_btn_offline">Begrepen</string>
+    <string name="notify_title_first_layer">Eerste laag</string>
+    <string name="notify_msg_first_layer">De eerste laag wordt geprint.</string>
+    <string name="notify_title_50">Halverwege!</string>
+    <string name="notify_msg_50">50% van de print is voltooid.</string>
+    <string name="notify_title_75">Bijna klaar</string>
+    <string name="notify_msg_75">75% van de print is voltooid.</string>
+    <string name="notify_title_90">Eindsprint</string>
+    <string name="notify_msg_90">90% van de print is bereikt.</string>
+    <string name="notify_title_100">Print voltooid!</string>
+    <string name="notify_msg_100">De 3D-print is succesvol afgerond.</string>
+    <string name="notify_title_error">Klipper-fout</string>
+    <string name="notify_msg_error">De printer heeft de print afgebroken met een fout.</string>
+    <string name="notify_btn_error">Sluiten</string>
+    <string name="notify_btn_success">Geweldig</string>
+    <string name="notify_btn_default">OK</string>
+
+    <!-- BLOCK 10: COMPANION & NETZWERK-FERNBEDIENUNG -->
+    <string name="settings_role_title">Companion-gedeelte</string>
+    <string name="settings_role_auto">Automatische detectie</string>
+    <string name="settings_role_master">TV / Monitor (Master)</string>
+    <string name="settings_role_slave">Afstandsbediening (Slave)</string>
+    <string name="companion_toggle_on">Companion-modus: AAN</string>
+    <string name="companion_toggle_off">Companion-modus: UIT</string>
+    <string name="remote_title">KlippShell Afstandsbediening</string>
+    <string name="remote_status_connected">Verbonden met TV</string>
+    <string name="remote_status_disconnected">Verbinding verbroken</string>
+    <string name="remote_ip_hint">bijv. 192.168.178.109 (TV IP)</string>
+    <string name="remote_no_printer_connected">Geen printer verbonden</string>
+    <string name="remote_connected_printer">Verbonden printer: %1$s</string>
+    <string name="remote_footer_offline">TV offline • Standaard: %s</string>
+    <string name="remote_footer_connecting">TV-printerprofiel zoeken…</string>
+    <string name="remote_footer_online">Live verbonden: %s</string>
+    <string name="btn_companion_menu">Companion-menu</string>
+    <string name="btn_dpad_control">Afstandsbediening</string>
+    <string name="remote_dpad_up">Omhoog</string>
+    <string name="remote_dpad_down">Omlaag</string>
+    <string name="remote_dpad_left">Links</string>
+    <string name="remote_dpad_right">Rechts</string>
+    <string name="remote_dpad_ok">Bevestigen (OK)</string>
+    <string name="remote_shortcut_layout">Beeldindeling (Vak/Balk)</string>
+    <string name="remote_shortcut_zoom_in">Inzoomen</string>
+    <string name="remote_shortcut_zoom_out">Uitzoomen</string>
+    <string name="remote_shortcut_pip">Picture-in-Picture (PiP)</string>
+    <string name="remote_shortcut_stream">Camera wisselen</string>
+    <string name="remote_shortcut_light">Verlichting (LED)</string>
+    <string name="remote_shortcut_estop">NOODSTOP</string>
+    <string name="remote_btn_estop">NOOD\nSTOP</string>
+    <string name="remote_btn_bar">Balk</string>
+    <string name="remote_btn_box">Vak</string>
+    <string name="remote_btn_light">Verlichting</string>
+    <string name="remote_btn_back">terug</string>
+    <string name="remote_btn_camera">Camera</string>
+
+    <!-- BLOCK 11: PICTURE-IN-PICTURE (PIP) & ADB -->
+    <string name="menu_pip_name">Beeld-in-beeld (PiP)</string>
+    <string name="menu_pip_start">Naar achtergrond (PiP)</string>
+    <string name="pip_progress_format">Printvoortgang: %1$d%%</string>
+    <string name="btn_pip_close">Sluiten</string>
+    <string name="btn_pip_resize">Formaat wijzigen</string>
+    <string name="menu_pip_adb_title">PiP vrijgeven via ADB</string>
+    <string name="dialog_pip_adb_guide_title">Picture-in-Picture ADB-handleiding</string>
+    <string name="dialog_pip_adb_guide_text"><![CDATA[
+Sommige tv-fabrikanten blokkeren Picture-in-Picture (PiP) standaard. Volg deze stappen om dit blijvend in te schakelen:<br><br>
+1. Schakel ontwikkelaarsopties in op de tv (klik 7x op "Build-nummer" in de systeeminstellingen).<br>
+2. Schakel "ADB-foutopsporing" in bij de ontwikkelaarsopties.<br>
+3. Open een opdrachtprompt op je pc en verbind met de tv:<br>
+<tt><b>adb connect [JOUW_TV_IP]:5555</b></tt><br><br>
+4. Kopieer en voer de volgende opdrachten exact uit:<br>
+<tt><b>adb shell appops set com.shipofagony.klippshell4creality PICTURE_IN_PICTURE allow</b></tt><br><br>
+<tt><b>adb shell appops set com.shipofagony.klippshell4creality SYSTEM_ALERT_WINDOW allow</b></tt><br><br>
+<tt><b>adb shell dumpsys deviceidle whitelist +com.shipofagony.klippshell4creality</b></tt><br><br>
+5. Start de KlippShell-app op de tv opnieuw op. PiP is nu blijvend klaar voor gebruik!<br><br>
+Of gebruik eenvoudig de KlippShellHelper-uitbreiding:<br>
+<tt>https://github.com/Ship-of-Agony/KlippShell-Helper</tt>
+]]></string>
+
+    <!-- BLOCK 12: SYSTEM-OVERLAY BERECHTIGUNGEN (PIP FALLBACK ERSTEINRICHTUNG) -->
+    <string name="overlay_permission_title">Weergeven over andere apps</string>
+    <string name="overlay_permission_desc">Omdat sommige tv-apparaten native Picture-in-Picture (PiP) blokkeren, heeft KlippShell deze machtiging als terugvaloptie nodig. Hiermee kan de app een stabiel, zwevend minivenster over andere tv-apps (zoals Netflix of Prime) weergeven, zodat je tijdens het tv-kijken altijd zicht houdt op de printerstatus. Schakel KlippShell in bij de volgende systeeminstellingen.</string>
+    <string name="overlay_permission_btn">Nu inschakelen</string>
+
+    <!-- BLOCK 13: LAUNCHER WORKER & AUTOMATISCHE ABDUNKLUNG -->
+    <string name="btn_advanced_trigger_tv">TV-launcher bijwerken</string>
+    <string name="popup_advanced_sync_title">Achtergrondsynchronisatie</string>
+    <string name="popup_advanced_sync_msg">De Moonraker-status wordt opgehaald en de tegel op het tv-startscherm wordt bijgewerkt.</string>
+    <string name="menu_screensaver">Screensaver</string>
+    <string name="screensaver_title">Automatisch dimmen na...</string>
+    <string name="screensaver_now">Direct activeren</string>
+    <string name="screensaver_30">30 minuten</string>
+    <string name="screensaver_60">60 minuten</string>
+    <string name="screensaver_90">90 minuten</string>
+    <string name="screensaver_120">120 minuten</string>
+    <string name="screensaver_off">Uitgeschakeld</string>
+
+    <!-- BLOCK 14: DATENSCHUTZ- & ERSTEINRICHTUNGS-RATIONALE -->
+    <string name="perm_dialog_title">Netwerk &amp; privacy</string>
+    <string name="perm_dialog_msg">KlippShell heeft netwerktoegang nodig om rechtstreeks verbinding te maken met de Moonraker-API van je printer, en toestemming voor meldingen om kritieke waarschuwingen en printmijlpalen (zoals print voltooid of fouten) te sturen terwijl je tv kijkt of andere apps gebruikt. Een internetverbinding is vereist voor OTA-updatecontroles, statusassets voor de Android TV Launcher en uitgebreide companion-functies. Gegevensbescherming heeft onze hoogste prioriteit: de communicatie vindt uitsluitend lokaal plaats tussen jouw apparaat en de printer. Er worden geen besturings- of telemetriegegevens naar externe servers verzonden.</string>
+    <string name="perm_dialog_btn">Begrepen</string>
+    <string name="perm_dialog_btn_decline">Weigeren en afsluiten</string>
+
+    <!-- BLOCK 15: TV LAUNCHER- WIDGET- & KACHELRES-STRINGS -->
+    <string name="widget_printer_title">KlippShell</string>
+    <string name="widget_printer_empty">Geen printers gevonden</string>
+    <string name="widget_printer_unknown">Onbekend</string>
+    <string name="widget_remote_config_title">Printer voor afstandsbediening kiezen</string>
+    <string name="widget_remote_name_format">%s Afstandsbediening</string>
+    <string name="widget_config_no_printers_error">Voeg eerst een printer toe in de app!</string>
+    <string name="widget_remote_default_title">Afstandsbediening</string>
+    <string name="widget_printer_label">Printer</string>
+    <string name="widget_printer_desc">Live printvoortgang &amp; snelstart</string>
+    <string name="widget_remote_label">Afstandsbediening</string>
+    <string name="widget_remote_desc">Companion TV-afstandsbediening</string>
+    <string name="widget_printer_config_title">Printer voor widget kiezen</string>
+    <string name="widget_printer_all">Alle beschikbare printers</string>
+
+    <!-- BLOCK 16: VERSIONIERUNG & MANUELLE OTA-UPDATE-ENGINE -->
+    <string name="btn_check_updates">Update</string>
+    <string name="submenu_update_title">Update</string>
+    <string name="btn_manual_search">Controleren op updates</string>
+    <string name="pill_auto_check_on">Automatisch controleren bij opstarten</string>
+    <string name="pill_auto_check_off">Automatisch controleren bij opstarten</string>
+    <string name="toast_updater_checking">Versie controleren…</string>
+    <string name="toast_updater_up_to_date">KlippShell is up-to-date</string>
+    <string name="toast_updater_server_error">Updateserver niet bereikbaar (404 / Time-out)</string>
+    <string name="toast_updater_error_code">Fout bij ophalen (Code: %1$d)</string>
+    <string name="update_available_title">Update naar versie %1$s beschikbaar!</string>
+    <string name="btn_download_now">Nu downloaden</string>
+    <string name="toast_update_browser_error">Browser kon niet worden geopend</string>
+    <string name="download_in_progress">Downloaden bezig…</string>
+    <string name="toast_download_failed">Downloaden mislukt!</string>
+    <string name="toast_installation_failed">Installatie mislukt!</string>
+
+    <!-- BLOCK 17: CREDITS, CONTROLS & CHANGELOG -->
+    <string name="btn_about_menu">Over KlippShell</string>
+    <string name="about_contact_text">Project op GitHub • Support via e-mail</string>
+    <string name="about_contact_option">Contact</string>
+    <string name="toast_email_error">Geen e-mailapp gevonden</string>
+    <string name="license_link_text">Licenties &amp; auteursrechten</string>
+    <string name="easter_egg_success">Voor 3D-printliefhebbers die geen compromissen sluiten</string>
+    <string name="about_changelog_title">Changelog</string>
+    <string name="about_changelog_text"></string>
+    <string name="error_changelog_load">Changelog kon niet worden geladen.</string>
+    <string name="error_faq_load">FAQ kon niet worden geladen.</string>
+    <string name="error_licenses_load">Licenties konden niet worden geladen.</string>
+    <string name="about_more_projects">Ontdek meer projecten en ideeën</string>
+
+    <!-- BLOCK 18: Remote Information Butten INFORMATION -->
+    <string name="remote_hint_estop">Noodstop op de printer activeren</string>
+    <string name="remote_hint_tv_ip">IP-adres van het Android TV-apparaat</string>
+    <string name="remote_hint_search_tv">TV zoeken of opnieuw verbinden</string>
+    <string name="remote_hint_leave">Afstandsbediening sluiten</string>
+    <string name="remote_hint_back">Terug-opdracht naar TV sturen</string>
+    <string name="remote_hint_touch_mode">Schakelen tussen D-Pad en touchpad</string>
+    <string name="remote_hint_dpad_up">Omhoog navigeren</string>
+    <string name="remote_hint_dpad_down">Omlaag navigeren</string>
+    <string name="remote_hint_dpad_left">Naar links navigeren</string>
+    <string name="remote_hint_dpad_right">Naar rechts navigeren</string>
+    <string name="remote_hint_dpad_ok">Selectie / OK bevestigen</string>
+    <string name="remote_hint_touch_pad">Vegen voor muiscursor, tikken om te klikken, 2 vingers om te scrollen</string>
+    <string name="remote_hint_touch_back">Terug-opdracht verzenden</string>
+    <string name="remote_hint_touch_return_dpad">Terugschakelen naar D-Pad</string>
+    <string name="remote_hint_touch_ok">Muisklik uitvoeren op cursorpositie</string>
+    <string name="remote_hint_stream">Wisselen tussen livestream en dashboard</string>
+    <string name="remote_hint_web_menu">Optiemenu op de TV openen</string>
+    <string name="remote_hint_layout">Beeld-in-beeld (PiP) in-/uitschakelen</string>
+    <string name="remote_hint_bar">OSD-stijl: Balk activeren</string>
+    <string name="remote_hint_pip">On-Screen-Display (OSD) tonen of verbergen</string>
+    <string name="remote_hint_box">OSD-stijl: Vak activeren</string>
+    <string name="remote_hint_zoom_in">Weergave verkleinen (Zoom -)</string>
+    <string name="remote_hint_zoom_out">Weergave vergroten (Zoom +)</string>
+    <string name="remote_hint_home">Terug / Startmenu</string>
+    <string name="remote_hint_camera">Camerastream-bron wisselen</string>
+    <string name="remote_hint_sec_up">OSD omhoog verplaatsen</string>
+    <string name="remote_hint_sec_down">OSD omlaag verplaatsen</string>
+    <string name="remote_hint_sec_left">OSD naar links verplaatsen</string>
+    <string name="remote_hint_sec_right">OSD naar rechts verplaatsen</string>
+
+    <!-- BLOCK 19: WELCOME-TILE INITIAL INFORMATIONSCENTRUM -->
+    <string name="welcome_tile_title">Welkom bij KlippShell! 👋</string>
+    <string name="welcome_tile_msg">Fijn dat je er bent! Om het meeste uit je printermonitoring te halen, vind je hier een kort overzicht van de kernfuncties van KlippShell en de bijzonderheden van sommige tv-apparaten. KlippShell is ontworpen om soepel te draaien op smartphones, tablets en gebruiksvriendelijk op Android TV.\n\n1️⃣ EERSTE STAPPEN\nVoeg hieronder je eerste 3D-printer toe. Vrijwel alle gangbare modellen op de markt zijn al toegevoegd. Gebruik je een andere printer op Klipper-basis, kies dan \"Custom Model\".\nOpmerking: afhankelijk van het printermodel en de netwerkconfiguratie moet je mogelijk poorten en cameratoegang handmatig aanpassen voor een optimale weergave. De automatische netwerkscan dekt echter de meeste configuraties zelfstandig af.\n⚠️ Krijg je geen livebeeld van de printer? Kijk dan op https://github.com/DnG-Crafts/K2-Camera en installeer de FIX. Hiervoor zijn helaas root-rechten op de printer vereist!\n💡 Tip: door in het hoofdmenu lang op een opgeslagen printer te drukken, open je de opties om de standaardweergave te wisselen tussen Livestream en Klipper OS of om de printer te verwijderen.\n\n2️⃣ SLIMME LIVE-BEDIENING\nIn de livestream-modus bedien je alles met drie onderste hoofdknoppen:\n• Linkerknop: opent het menu voor On-Screen-Display (OSD), videozoom, PiP, behuizingsverlichting, screensaver en beeldverhouding.\n• Middelste knop: schakelt naadloos tussen Klipper OS (dashboard) en de pure camera-livestream.\n• Rechterknop: brengt je altijd veilig terug naar het hoofdmenu.\n\n3️⃣ DIRECTSTART-MODUS\nZodra je een printer succesvol hebt ingesteld, kun je in de instellingen de Directstart-modus activeren. Daarmee start de app meteen in de livestream-weergave.\n\n4️⃣ DE COMPANION-MODUS\nMet KlippShell kun je je apparaat gebruiken als TV-dashboard (Master) of als smartphone-afstandsbediening (Slave). Activeer de Companion-modus in de instellingen om je tv comfortabel vanaf je smartphone te bedienen.\n\n5️⃣ PICTURE-IN-PICTURE (PiP)\nHoewel KlippShell PiP volledig ondersteunt, blokkeren sommige tv-fabrikanten deze functie standaard. Geen zorgen: in de instellingen vind je een uitgebreide functie met een duidelijke handleiding om PiP eenvoudig via een ADB-opdracht op je tv vrij te geven!\n\n6️⃣ TV \"NOW LIVE\" FUNCTIE\nAls je de \"Now Live\" tv-functie wilt gebruiken, kan deze door beperkingen van de fabrikant soms niet standaard op je tv-startscherm verschijnen. In dat geval raden we een alternatieve tv-launcher zoals \"Projectivity Launcher\" aan om deze functie volledig te benutten.</string>
+    <string name="welcome_tile_btn">Begrepen &amp; verbergen</string>
+
+    <!-- BLOCK 20: WHATS NEW INFORMATIONSCENTRUM -->
+    <string name="whats_new_title">Wat is er nieuw</string>
+    <string name="whats_new_btn">Begrepen</string>
+
+    <!-- BLOCK 21: PRINTER INFO DIALOG -->
+    <string name="btn_printer_info">Info</string>
+    <string name="printer_info_loading">Printergegevens laden…</string>
+    <string name="printer_info_status_label">Status</string>
+    <string name="printer_info_nozzle">Nozzle</string>
+    <string name="printer_info_bed">Bed</string>
+    <string name="printer_info_active">Actief</string>
+    <string name="printer_state_printing">Aan het printen</string>
+    <string name="printer_state_paused">Gepauzeerd</string>
+    <string name="printer_state_complete">Klaar</string>
+    <string name="printer_state_error">Fout</string>
+    <string name="printer_state_cancelled">Geannuleerd</string>
+    <string name="printer_state_ready">Gereed</string>
+    <string name="printer_info_recent_prints">Laatste lokale prints</string>
+    <string name="printer_info_no_files">Geen lokale G-code-bestanden gevonden.</string>
+    <string name="printer_info_start_title">Print starten?</string>
+    <string name="printer_info_start_confirm">Ja, printbed is vrij – Starten</string>
+    <string name="printer_info_start_success">Print gestart: %1$s ✓</string>
+    <string name="printer_info_start_failed">Print kon niet worden gestart</string>
+    <string name="printer_info_refresh">↻ Vernieuwen</string>
+    <string name="printer_info_spool_holder">Spoelhouder</string>
+    <string name="printer_info_spool_empty">Leeg</string>
+    <string name="printer_info_btn_back">Terug</string>
+
+    <!-- BLOCK 22: FILAMENT FARBEN -->
+    <string name="color_black">Zwart</string>
+    <string name="color_white">Wit</string>
+    <string name="color_gray">Grijs</string>
+    <string name="color_silver">Zilver</string>
+    <string name="color_red">Rood</string>
+    <string name="color_dark_red">Donkerrood</string>
+    <string name="color_orange">Oranje</string>
+    <string name="color_yellow">Geel</string>
+    <string name="color_gold">Goud</string>
+    <string name="color_green">Groen</string>
+    <string name="color_light_green">Lichtgroen</string>
+    <string name="color_dark_green">Donkergroen</string>
+    <string name="color_cyan">Turquoise</string>
+    <string name="color_blue">Blauw</string>
+    <string name="color_light_blue">Lichtblauw</string>
+    <string name="color_dark_blue">Donkerblauw</string>
+    <string name="color_purple">Paars</string>
+    <string name="color_pink">Roze</string>
+    <string name="color_brown">Bruin</string>
+    <string name="color_beige">Beige</string>
+
+</resources>

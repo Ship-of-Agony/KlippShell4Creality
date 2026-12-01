@@ -1,0 +1,393 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- BLOCK 1: ANWENDUNGS-BASIS & DIALOG-KONTROLLE -->
+    <string name="app_name">KlippShell</string>
+    <string name="studio_name">Ship of Agony LABs</string>
+    <string name="made_in_germany">Made with ❤️ in Germany</string>
+    <string name="btn_back">Geri</string>
+    <string name="cancel">İptal</string>
+    <string name="dialog_cancel">İptal</string>
+    <string name="yes_delete">Sil</string>
+    <string name="btn_later">Daha sonra</string>
+    <string name="toast_saved">Kaydedildi ✓</string>
+    <string name="toast_fullscreen_only">Yalnızca tam ekran modunda kullanılabilir</string>
+    <string name="toast_system_menu_error">Sistem menüsü açılamadı.</string>
+
+    <!-- BLOCK 2: HAUPTMENÜ & DRUCKERVERWALTUNG -->
+    <string name="no_printers">Kayıtlı yazıcı yok</string>
+    <string name="saved_printers">Kayıtlı yazıcılar</string>
+    <string name="btn_add">Ekle</string>
+    <string name="btn_edit_printer">Düzenle</string>
+    <string name="btn_save_changes">Kaydet</string>
+    <string name="btn_exit">Çıkış</string>
+    <string name="add_printer_up">Yazıcı ekle ▲</string>
+    <string name="add_printer_down">Yazıcı ekle ▼</string>
+    <string name="edit_printer_title">Yazıcıyı düzenle ▲</string>
+    <string name="printer_name_hint">Yazıcı Adı</string>
+    <string name="printer_ip_hint">IP Adresi</string>
+    <string name="printer_port_hint">Port (İsteğe bağlı)</string>
+    <string name="printer_model_hint">Yazıcı modelini seç</string>
+    <string name="search_model_hint">Ara... (örn. CR 10)</string>
+    <string name="printer_model_default">Standart Yazıcı</string>
+    <string name="printer_default_label">Yazıcı</string>
+    <string name="printer_setup_success_format">%s başarıyla kuruldu ✓</string>
+    <string name="toast_printer_updated">%s güncellendi ✓</string>
+    <string name="choose_port">Port seç</string>
+    <string name="system_creality">Creality OS (4408)</string>
+    <string name="system_standard">Klipper Standart (7125)</string>
+    <string name="system_manual">Manuel giriş</string>
+    <string name="choose_default_view_title">Varsayılan görünüm</string>
+    <string name="choose_default_view">Klipper OS</string>
+    <string name="view_option_camera">Canlı Yayın</string>
+    <string name="view_option_interface">Klipper OS</string>
+    <string name="toast_view_changed_success">Varsayılan görünüm değiştirildi ✓</string>
+    <string name="reset_confirm_msg">Bu yazıcıyı gerçekten kaldırmak istiyor musunuz?</string>
+    <string name="btn_choose_printer_image">Özel görsel</string>
+    <string name="btn_reset_printer_image">Görseli sıfırla</string>
+    <string name="toast_image_load_error">Görsel yüklenemedi</string>
+
+    <!-- BLOCK 3: NETZWERK-SCANNER -->
+    <string name="btn_search_network">Ağda ara</string>
+    <string name="search_network">Ağı tara</string>
+    <string name="found_printers">Bulunan yazıcılar</string>
+    <string name="toast_no_connection">Yazıcıya bağlantı yok</string>
+
+    <!-- BLOCK 4: GLOBALE EINSTELLUNGEN -->
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_optimized_tv">Android TV için optimize edildi</string>
+    <string name="change_language">Dili değiştir</string>
+    <string name="theme_title">Uygulama teması</string>
+    <string name="theme_light">Açık</string>
+    <string name="theme_dark">Koyu</string>
+    <string name="theme_system">Sistem varsayılanı</string>
+    <string name="layout_mode_auto">Düzen görünümü: OTOMATİK</string>
+    <string name="layout_mode_phone">Düzen görünümü: AKILLI TELEFON</string>
+    <string name="layout_mode_tablet">Düzen görünümü: TABLET</string>
+    <string name="autostart_disabled">Doğrudan başlatma: KAPALI</string>
+    <string name="autostart_enabled">Doğrudan başlatma: AÇIK</string>
+    <string name="toast_autostart_on">Doğrudan başlatma etkinleştirildi</string>
+    <string name="toast_autostart_off">Doğrudan başlatma devre dışı bırakıldı</string>
+    <string name="reset_app">Uygulamayı sıfırla</string>
+    <string name="reset_app_title">Tüm veriler silinsin mi?</string>
+    <string name="reset_app_yes">Evet, hepsini sil</string>
+    <string name="reset_app_cancel">İptal</string>
+
+    <!-- BLOCK 5: STREAM- & VIDEO-STEUERUNG -->
+    <string name="menu_change_camera_type">Canlı Yayın</string>
+    <string name="toast_loading_livestream">Canlı yayın yükleniyor...</string>
+    <string name="btn_zoom_in">Yakınlaştır (+)</string>
+    <string name="btn_zoom_out">Uzaklaştır (-)</string>
+    <string name="menu_ratio">En-boy oranını değiştir</string>
+    <string name="menu_ratio_title">En-boy oranını değiştir</string>
+    <string name="ratio_16_9">16:9 Geniş Ekran</string>
+    <string name="ratio_4_3">4:3 Standart</string>
+    <string name="ratio_1_1">1:1 Kare</string>
+    <string name="ratio_16_9_new">16:9 Geniş Ekran</string>
+    <string name="ratio_4_3_new">4:3 Standart</string>
+    <string name="ratio_1_1_new">1:1 Kare</string>
+    <string name="camera_type_html">Klipper HTML Yayını</string>
+    <string name="camera_type_port">Port 8080 Yayını</string>
+    <string name="camera_type_webcam">Webcam Yolu Yayını</string>
+    <string name="camera_type_html_new">Klipper (HTML Yayını)</string>
+    <string name="camera_type_port_new">Port (8080 Yayını)</string>
+    <string name="camera_type_webcam_new">Webcam (/webcam Yayını)</string>
+    <string name="toast_loading_dashboard">Klipper OS yükleniyor...</string>
+
+    <!-- BLOCK 6: ON-SCREEN-DISPLAY (OSD) OPTIONEN & DATEN -->
+    <string name="menu_options_title">Seçenekler</string>
+    <string name="menu_osd_show">OSD\'yi göster</string>
+    <string name="menu_osd_hide">OSD\'yi gizle</string>
+    <string name="osd_state_on">On-Screen-Display</string>
+    <string name="osd_state_off">On-Screen-Display</string>
+    <string name="menu_osd_style_title">OSD Stili</string>
+    <string name="osd_style_box">Kutu</string>
+    <string name="osd_style_banner">Çubuk</string>
+    <string name="osd_position_title">OSD konumunu seç</string>
+    <string name="osd_pos_top_left">Sol Üst</string>
+    <string name="osd_pos_top_center">Orta Üst</string>
+    <string name="osd_pos_top_right">Sağ Üst</string>
+    <string name="osd_pos_bottom_center">Orta Alt</string>
+    <string name="osd_pos_banner_top">Üst</string>
+    <string name="osd_pos_banner_bottom">Alt</string>
+    <string name="osd_pos_banner_left">Sol</string>
+    <string name="osd_pos_banner_right">Sağ</string>
+    <string name="toast_position_saved">Konum kaydedildi</string>
+    <string name="toast_position_fullscreen_only">Değişiklik yalnızca OSD etkinken yapılabilir</string>
+    <string name="osd_printer_offline">Yazıcı Çevrimdışı</string>
+    <string name="osd_extruder">Nozul: %1$.1f°C / %2$.1f°C</string>
+    <string name="osd_bed">Tabla: %1$.1f°C / %2$.1f°C</string>
+    <string name="osd_chamber_sensor">Kabin: %1$.1f°C</string>
+    <string name="osd_chamber_heater">Isıtıcı: %1$.1f°C / %2$.1f°C</string>
+    <string name="osd_fan_model">Model Fanı: %1$.0f%%</string>
+    <string name="osd_fan_aux">Yardımcı Fan: %1$.0f%%</string>
+    <string name="osd_fan_chamber">Egzoz Fanı: %1$.0f%%</string>
+    <string name="osd_progress_label">İlerleme: %1$s</string>
+    <string name="osd_time">Süre: %1$s / %2$s</string>
+    <string name="menu_thumbnail_progress">Model İlerlemesi</string>
+
+    <!-- BLOCK 7: NOT-AUS & SICHERHEIT -->
+    <string name="menu_emergency_stop">ACİL DURDURMA</string>
+    <string name="dialog_stop_title">Yazıcı durdurulsun mu?</string>
+    <string name="dialog_stop_confirm">EVET - HEMEN DURDUR</string>
+    <string name="toast_stop_success">ACİL DURDURMA gönderildi!</string>
+    <string name="toast_stop_error">Gönderme hatası: </string>
+
+    <!-- BLOCK 8: HARDWARE- & LICHTSTEUERUNG -->
+    <string name="menu_light_control">Aydınlatma</string>
+    <string name="menu_light_on">Işık Açık</string>
+    <string name="menu_light_off">Işık Kapalı</string>
+    <string name="toast_light_error">Gönderilemedi</string>
+    <string name="toast_max_brightness">Parlaklık artırıldı</string>
+    <string name="toast_restored_brightness">Parlaklık geri yüklendi</string>
+
+    <!-- BLOCK 9: SYSTEM-BENACHRICHTIGUNGEN & ALERTE -->
+    <string name="channel_error_name">Hatalar &amp; Durum Uyarıları</string>
+    <string name="channel_info_name">Bilgiler &amp; Aşamalar</string>
+    <string name="settings_notify_title">Bildirimler</string>
+    <string name="submenu_sounds_title">Sesleri yönet</string>
+    <string name="submenu_popups_title">Açılır pencereleri yönet</string>
+    <string name="toast_sound_enabled">🔊 Ses etkinleştirildi: %1$s ✓</string>
+    <string name="event_offline">Çevrimdışı</string>
+    <string name="event_first_layer">İlk Katman</string>
+    <string name="event_50">%50 tamamlandı</string>
+    <string name="event_75">%75 tamamlandı</string>
+    <string name="event_90">%90 tamamlandı</string>
+    <string name="event_100">Tamamlandı</string>
+    <string name="event_error">Hata</string>
+    <string name="notify_title_offline">Bağlantı kesildi</string>
+    <string name="notify_msg_offline">Yazıcı artık yanıt vermiyor.</string>
+    <string name="notify_btn_offline">Anlaşıldı</string>
+    <string name="notify_title_first_layer">İlk Katman</string>
+    <string name="notify_msg_first_layer">İlk katman yazdırılıyor.</string>
+    <string name="notify_title_50">Yarılandı!</string>
+    <string name="notify_msg_50">Baskının %50\'si tamamlandı.</string>
+    <string name="notify_title_75">Neredeyse bitti</string>
+    <string name="notify_msg_75">Baskının %75\'i tamamlandı.</string>
+    <string name="notify_title_90">Son düzlük</string>
+    <string name="notify_msg_90">Baskının %90\'ına ulaşıldı.</string>
+    <string name="notify_title_100">Baskı tamamlandı!</string>
+    <string name="notify_msg_100">3D baskı başarıyla tamamlandı.</string>
+    <string name="notify_title_error">Klipper Hatası</string>
+    <string name="notify_msg_error">Yazıcı bir hata nedeniyle baskıyı iptal etti.</string>
+    <string name="notify_btn_error">Kapat</string>
+    <string name="notify_btn_success">Harika</string>
+    <string name="notify_btn_default">Tamam</string>
+
+    <!-- BLOCK 10: COMPANION & NETZWERK-FERNBEDIENUNG -->
+    <string name="settings_role_title">Companion Bölümü</string>
+    <string name="settings_role_auto">Otomatik algılama</string>
+    <string name="settings_role_master">TV / Monitör (Master)</string>
+    <string name="settings_role_slave">Uzaktan Kumanda (Slave)</string>
+    <string name="companion_toggle_on">Companion Modu: AÇIK</string>
+    <string name="companion_toggle_off">Companion Modu: KAPALI</string>
+    <string name="remote_title">KlippShell Kumanda</string>
+    <string name="remote_status_connected">TV\'ye bağlı</string>
+    <string name="remote_status_disconnected">Bağlantı kesildi</string>
+    <string name="remote_ip_hint">örn. 192.168.178.109 (TV IP)</string>
+    <string name="remote_no_printer_connected">Bağlı yazıcı yok</string>
+    <string name="remote_connected_printer">Bağlı yazıcı: %1$s</string>
+    <string name="remote_footer_offline">TV çevrimdışı • Varsayılan: %s</string>
+    <string name="remote_footer_connecting">TV yazıcı profili aranıyor…</string>
+    <string name="remote_footer_online">Canlı bağlı: %s</string>
+    <string name="btn_companion_menu">Companion Menüsü</string>
+    <string name="btn_dpad_control">Uzaktan Kumanda</string>
+    <string name="remote_dpad_up">Yukarı</string>
+    <string name="remote_dpad_down">Aşağı</string>
+    <string name="remote_dpad_left">Sola</string>
+    <string name="remote_dpad_right">Sağa</string>
+    <string name="remote_dpad_ok">Onayla (OK)</string>
+    <string name="remote_shortcut_layout">Biçim (Kutu/Çubuk)</string>
+    <string name="remote_shortcut_zoom_in">Yakınlaştır</string>
+    <string name="remote_shortcut_zoom_out">Uzaklaştır</string>
+    <string name="remote_shortcut_pip">Resim içinde Resim (PiP)</string>
+    <string name="remote_shortcut_stream">Kamerayı değiştir</string>
+    <string name="remote_shortcut_light">Aydınlatma (LED)</string>
+    <string name="remote_shortcut_estop">ACİL DURDURMA</string>
+    <string name="remote_btn_estop">ACİL\nDURDUR</string>
+    <string name="remote_btn_bar">Çubuk</string>
+    <string name="remote_btn_box">Kutu</string>
+    <string name="remote_btn_light">Işık</string>
+    <string name="remote_btn_back">geri</string>
+    <string name="remote_btn_camera">Kamera</string>
+
+    <!-- BLOCK 11: PICTURE-IN-PICTURE (PIP) & ADB -->
+    <string name="menu_pip_name">Resim içinde Resim (PiP)</string>
+    <string name="menu_pip_start">Arka plana al (PiP)</string>
+    <string name="pip_progress_format">Baskı ilerlemesi: %1$d%%</string>
+    <string name="btn_pip_close">Kapat</string>
+    <string name="btn_pip_resize">Boyutu değiştir</string>
+    <string name="menu_pip_adb_title">ADB ile PiP kilidini aç</string>
+    <string name="dialog_pip_adb_guide_title">Resim içinde Resim ADB Rehberi</string>
+    <string name="dialog_pip_adb_guide_text"><![CDATA[
+Bazı TV üreticileri Resim içinde Resim (PiP) özelliğini varsayılan olarak engeller. Kalıcı olarak etkinleştirmek için şu adımları izleyin:<br><br>
+1. TV\'de Geliştirici Seçenekleri\'ni etkinleştirin (sistem ayarlarında "Derleme numarası"na 7 kez tıklayın).<br>
+2. Geliştirici Seçenekleri\'nden "ADB hata ayıklama"yı açın.<br>
+3. Bilgisayarda bir komut istemi açın ve TV\'ye bağlanın:<br>
+<tt><b>adb connect [TV_IP_ADRESINIZ]:5555</b></tt><br><br>
+4. Aşağıdaki komutları aynen kopyalayıp çalıştırın:<br>
+<tt><b>adb shell appops set com.shipofagony.klippshell4creality PICTURE_IN_PICTURE allow</b></tt><br><br>
+<tt><b>adb shell appops set com.shipofagony.klippshell4creality SYSTEM_ALERT_WINDOW allow</b></tt><br><br>
+<tt><b>adb shell dumpsys deviceidle whitelist +com.shipofagony.klippshell4creality</b></tt><br><br>
+5. TV\'de KlippShell uygulamasını yeniden başlatın. PiP artık kalıcı olarak kullanıma hazırdır!<br><br>
+Veya doğrudan KlippShellHelper aracını kullanın:<br>
+<tt>https://github.com/Ship-of-Agony/KlippShell-Helper</tt>
+]]></string>
+
+    <!-- BLOCK 12: SYSTEM-OVERLAY BERECHTIGUNGEN (PIP FALLBACK ERSTEINRICHTUNG) -->
+    <string name="overlay_permission_title">Diğer uygulamaların üzerinde göster</string>
+    <string name="overlay_permission_desc">Bazı TV cihazları yerel Resim içinde Resim (PiP) özelliğini engellediği için KlippShell yedek yöntem olarak bu izne ihtiyaç duyar. Bu sayede uygulama, Netflix veya Prime gibi diğer TV uygulamalarının üzerinde kararlı bir mini pencere göstererek TV izlerken yazıcı durumunuzu sürekli takip etmenizi sağlar. Lütfen açılacak sistem ayarlarında KlippShell\'i etkinleştirin.</string>
+    <string name="overlay_permission_btn">Şimdi etkinleştir</string>
+
+    <!-- BLOCK 13: LAUNCHER WORKER & AUTOMATISCHE ABDUNKLUNG -->
+    <string name="btn_advanced_trigger_tv">TV Başlatıcısını güncelle</string>
+    <string name="popup_advanced_sync_title">Arka plan senkronizasyonu</string>
+    <string name="popup_advanced_sync_msg">Moonraker durumu alınıyor ve TV ana ekran kutucuğu güncelleniyor.</string>
+    <string name="menu_screensaver">Ekran koruyucu</string>
+    <string name="screensaver_title">Şu süreden sonra otomatik karart...</string>
+    <string name="screensaver_now">Hemen etkinleştir</string>
+    <string name="screensaver_30">30 dakika</string>
+    <string name="screensaver_60">60 dakika</string>
+    <string name="screensaver_90">90 dakika</string>
+    <string name="screensaver_120">120 dakika</string>
+    <string name="screensaver_off">Devre dışı</string>
+
+    <!-- BLOCK 14: DATENSCHUTZ- & ERSTEINRICHTUNGS-RATIONALE -->
+    <string name="perm_dialog_title">Ağ &amp; Gizlilik</string>
+    <string name="perm_dialog_msg">KlippShell, yazıcınızın Moonraker API\'siyle doğrudan iletişim kurmak için ağ erişimine ve TV izlerken ya da başka uygulamalar kullanırken kritik uyarıları ve baskı aşamalarını (ör. baskı tamamlandı veya hata) iletmek için bildirim iznine ihtiyaç duyar. OTA güncelleme kontrolleri, Android TV Launcher durum bileşenleri ve gelişmiş Companion özellikleri için internet bağlantısı gerekir. Veri güvenliği en büyük önceliğimizdir: İletişim yalnızca cihazınız ile yazıcınız arasında yerel olarak gerçekleşir. Harici sunuculara hiçbir kontrol veya telemetri verisi gönderilmez.</string>
+    <string name="perm_dialog_btn">Anlaşıldı</string>
+    <string name="perm_dialog_btn_decline">Reddet ve Çık</string>
+
+    <!-- BLOCK 15: TV LAUNCHER- WIDGET- & KACHELRES-STRINGS -->
+    <string name="widget_printer_title">KlippShell</string>
+    <string name="widget_printer_empty">Yazıcı bulunamadı</string>
+    <string name="widget_printer_unknown">Bilinmiyor</string>
+    <string name="widget_remote_config_title">Kumanda için yazıcı seç</string>
+    <string name="widget_remote_name_format">%s Kumanda</string>
+    <string name="widget_config_no_printers_error">Lütfen önce uygulamada bir yazıcı ekleyin!</string>
+    <string name="widget_remote_default_title">Uzaktan Kumanda</string>
+    <string name="widget_printer_label">Yazıcı</string>
+    <string name="widget_printer_desc">Canlı baskı ilerlemesi &amp; hızlı başlatma</string>
+    <string name="widget_remote_label">Uzaktan Kumanda</string>
+    <string name="widget_remote_desc">Companion TV Uzaktan Kumandası</string>
+    <string name="widget_printer_config_title">Widget için yazıcı seç</string>
+    <string name="widget_printer_all">Mevcut tüm yazıcılar</string>
+
+    <!-- BLOCK 16: VERSIONIERUNG & MANUELLE OTA-UPDATE-ENGINE -->
+    <string name="btn_check_updates">Güncelleme</string>
+    <string name="submenu_update_title">Güncelleme</string>
+    <string name="btn_manual_search">Güncellemeleri denetle</string>
+    <string name="pill_auto_check_on">Başlangıçta otomatik denetle</string>
+    <string name="pill_auto_check_off">Başlangıçta otomatik denetle</string>
+    <string name="toast_updater_checking">Sürüm kontrol ediliyor…</string>
+    <string name="toast_updater_up_to_date">KlippShell güncel</string>
+    <string name="toast_updater_server_error">Güncelleme sunucusuna ulaşılamıyor (404 / Zaman aşımı)</string>
+    <string name="toast_updater_error_code">Alım hatası (Kod: %1$d)</string>
+    <string name="update_available_title">%1$s sürümüne güncelleme mevcut!</string>
+    <string name="btn_download_now">Şimdi indir</string>
+    <string name="toast_update_browser_error">Tarayıcı açılamadı</string>
+    <string name="download_in_progress">İndiriliyor…</string>
+    <string name="toast_download_failed">İndirme başarısız!</string>
+    <string name="toast_installation_failed">Kurulum başarısız!</string>
+
+    <!-- BLOCK 17: CREDITS, CONTROLS & CHANGELOG -->
+    <string name="btn_about_menu">KlippShell Hakkında</string>
+    <string name="about_contact_text">GitHub Projesi • E-posta ile Destek</string>
+    <string name="about_contact_option">İletişim</string>
+    <string name="toast_email_error">E-posta uygulaması bulunamadı</string>
+    <string name="license_link_text">Lisanslar &amp; Telif Hakları</string>
+    <string name="easter_egg_success">Ödün vermeyen 3D baskı tutkunları için</string>
+    <string name="about_changelog_title">Değişiklik Günlüğü</string>
+    <string name="about_changelog_text"></string>
+    <string name="error_changelog_load">Değişiklik günlüğü yüklenemedi.</string>
+    <string name="error_faq_load">SSS yüklenemedi.</string>
+    <string name="error_licenses_load">Lisanslar yüklenemedi.</string>
+    <string name="about_more_projects">Daha fazla proje ve fikir keşfet</string>
+
+    <!-- BLOCK 18: Remote Information Butten INFORMATION -->
+    <string name="remote_hint_estop">Yazıcıda acil durdurmayı tetikle</string>
+    <string name="remote_hint_tv_ip">Android TV cihazının IP adresi</string>
+    <string name="remote_hint_search_tv">TV ara veya yeniden bağlan</string>
+    <string name="remote_hint_leave">Kumandayı kapat</string>
+    <string name="remote_hint_back">TV\'ye Geri komutu gönder</string>
+    <string name="remote_hint_touch_mode">D-Pad ve dokunmatik yüzey arasında geç</string>
+    <string name="remote_hint_dpad_up">Yukarı gezin</string>
+    <string name="remote_hint_dpad_down">Aşağı gezin</string>
+    <string name="remote_hint_dpad_left">Sola gezin</string>
+    <string name="remote_hint_dpad_right">Sağa gezin</string>
+    <string name="remote_hint_dpad_ok">Seçimi / OK onayla</string>
+    <string name="remote_hint_touch_pad">İmleç için kaydır, tıklamak için dokun, kaydırmak için 2 parmak</string>
+    <string name="remote_hint_touch_back">Geri komutu gönder</string>
+    <string name="remote_hint_touch_return_dpad">D-Pad\'e geri dön</string>
+    <string name="remote_hint_touch_ok">İmleç konumunda fare tıklaması yap</string>
+    <string name="remote_hint_stream">Canlı yayın ve panel arasında geç</string>
+    <string name="remote_hint_web_menu">TV\'de seçenekler menüsünü aç</string>
+    <string name="remote_hint_layout">Resim içinde Resim (PiP) aç/kapat</string>
+    <string name="remote_hint_bar">OSD stili: Çubuğu etkinleştir</string>
+    <string name="remote_hint_pip">On-Screen-Display (OSD) göster veya gizle</string>
+    <string name="remote_hint_box">OSD stili: Kutuyu etkinleştir</string>
+    <string name="remote_hint_zoom_in">Görünümü uzaklaştır (Zoom -)</string>
+    <string name="remote_hint_zoom_out">Görünümü yakınlaştır (Zoom +)</string>
+    <string name="remote_hint_home">Geri / Ana menü</string>
+    <string name="remote_hint_camera">Kamera yayın kaynağını değiştir</string>
+    <string name="remote_hint_sec_up">OSD\'yi yukarı taşı</string>
+    <string name="remote_hint_sec_down">OSD\'yi aşağı taşı</string>
+    <string name="remote_hint_sec_left">OSD\'yi sola taşı</string>
+    <string name="remote_hint_sec_right">OSD\'yi sağa taşı</string>
+
+    <!-- BLOCK 19: WELCOME-TILE INITIAL INFORMATIONSCENTRUM -->
+    <string name="welcome_tile_title">KlippShell\'e Hoş Geldiniz! 👋</string>
+    <string name="welcome_tile_msg">Aramıza hoş geldiniz! Yazıcı takibinden en iyi şekilde yararlanmanız için KlippShell\'in temel özelliklerine ve bazı TV cihazlarının ayrıntılarına kısa bir bakış hazırladık. KlippShell; akıllı telefon, tablet ve Android TV\'de rahat kullanım için tasarlanmıştır.\n\n1️⃣ İLK ADIMLAR\nAşağıdan ilk 3D yazıcınızı ekleyin. Piyasadaki neredeyse tüm modeller eklenmiştir. Klipper tabanlı başka bir yazıcı kullanıyorsanız \"Custom Model\" seçeneğini seçebilirsiniz.\nNot: Yazıcı modelinize ve ağ yapılandırmanıza bağlı olarak sorunsuz izleme için port ve kamera ayarlarını manuel olarak düzenlemeniz gerekebilir. Ancak otomatik ağ taraması çoğu yapılandırmayı kendiliğinden algılar.\n⚠️ Yazıcıdan canlı görüntü alamıyorsanız lütfen https://github.com/DnG-Crafts/K2-Camera adresine göz atın ve FIX yamasını kurun. Maalesef bu işlem yazıcıda root erişimi gerektirir!\n💡 İpucu: Ana menüde kayıtlı bir yazıcıya uzun basarak varsayılan görünümü Canlı Yayın ile Klipper OS arasında değiştirebilir veya yazıcıyı silebilirsiniz.\n\n2️⃣ AKILLI CANLI KONTROL\nVideo yayını modunda her şeyi alttaki üç ana tuşla yönetirsiniz:\n• Sol tuş: On-Screen-Display (OSD), yakınlaştırma, PiP, kabin aydınlatması, ekran koruyucu ve en-boy oranı menüsünü açar.\n• Orta tuş: Klipper OS (panel) ile saf kamera canlı yayını arasında anında geçiş yapar.\n• Sağ tuş: Sizi her zaman güvenle ana menüye geri döndürür.\n\n3️⃣ DOĞRUDAN BAŞLATMA MODU\nBir yazıcıyı başarıyla kurduktan sonra ayarlardan Doğrudan Başlatma modunu açarak uygulamanın doğrudan canlı yayın görünümünde başlamasını sağlayabilirsiniz.\n\n4️⃣ COMPANION MODU\nKlippShell ile cihazınızı TV paneli (Master) veya telefon kumandası (Slave) olarak kullanabilirsiniz. TV\'nizi telefonunuzdan rahatça kontrol etmek için ayarlarda Companion modunu etkinleştirin.\n\n5️⃣ RESİM İÇİNDE RESİM (PiP)\nKlippShell PiP\'yi tam olarak desteklese de bazı TV üreticileri bu özelliği engeller. Endişelenmeyin: Ayarlarda, ADB komutuyla TV\'nizde PiP\'yi kolayca etkinleştirmenizi sağlayan ayrıntılı bir rehber bulabilirsiniz!\n\n6️⃣ TV \"NOW LIVE\" ÖZELLİĞİ\nÜretici kısıtlamaları nedeniyle \"Now Live\" özelliği TV ana ekranınızda doğrudan görünmeyebilir. Bu durumda özelliğin keyfini tam olarak çıkarmak için \"Projectivity Launcher\" gibi alternatif bir TV başlatıcısı kullanmanızı öneririz.</string>
+    <string name="welcome_tile_btn">Anlaşıldı &amp; Gizle</string>
+
+    <!-- BLOCK 20: WHATS NEW INFORMATIONSCENTRUM -->
+    <string name="whats_new_title">Yenilikler</string>
+    <string name="whats_new_btn">Anlaşıldı</string>
+
+    <!-- BLOCK 21: PRINTER INFO DIALOG -->
+    <string name="btn_printer_info">Bilgi</string>
+    <string name="printer_info_loading">Yazıcı verileri yükleniyor…</string>
+    <string name="printer_info_status_label">Durum</string>
+    <string name="printer_info_nozzle">Nozul</string>
+    <string name="printer_info_bed">Tabla</string>
+    <string name="printer_info_active">Aktif</string>
+    <string name="printer_state_printing">Yazdırıyor</string>
+    <string name="printer_state_paused">Duraklatıldı</string>
+    <string name="printer_state_complete">Tamamlandı</string>
+    <string name="printer_state_error">Hata</string>
+    <string name="printer_state_cancelled">İptal edildi</string>
+    <string name="printer_state_ready">Hazır</string>
+    <string name="printer_info_recent_prints">Son yerel baskılar</string>
+    <string name="printer_info_no_files">Yerel G-code dosyası bulunamadı.</string>
+    <string name="printer_info_start_title">Baskı başlatılsın mı?</string>
+    <string name="printer_info_start_confirm">Evet, tabla boş – Başlat</string>
+    <string name="printer_info_start_success">Baskı başlatıldı: %1$s ✓</string>
+    <string name="printer_info_start_failed">Baskı başlatılamadı</string>
+    <string name="printer_info_refresh">↻ Yenile</string>
+    <string name="printer_info_spool_holder">Makara tutucu</string>
+    <string name="printer_info_spool_empty">Boş</string>
+    <string name="printer_info_btn_back">Geri</string>
+
+    <!-- BLOCK 22: FILAMENT FARBEN -->
+    <string name="color_black">Siyah</string>
+    <string name="color_white">Beyaz</string>
+    <string name="color_gray">Gri</string>
+    <string name="color_silver">Gümüş</string>
+    <string name="color_red">Kırmızı</string>
+    <string name="color_dark_red">Koyu Kırmızı</string>
+    <string name="color_orange">Turuncu</string>
+    <string name="color_yellow">Sarı</string>
+    <string name="color_gold">Altın</string>
+    <string name="color_green">Yeşil</string>
+    <string name="color_light_green">Açık Yeşil</string>
+    <string name="color_dark_green">Koyu Yeşil</string>
+    <string name="color_cyan">Turkuaz</string>
+    <string name="color_blue">Mavi</string>
+    <string name="color_light_blue">Açık Mavi</string>
+    <string name="color_dark_blue">Koyu Mavi</string>
+    <string name="color_purple">Mor</string>
+    <string name="color_pink">Pembe</string>
+    <string name="color_brown">Kahverengi</string>
+    <string name="color_beige">Bej</string>
+
+</resources>

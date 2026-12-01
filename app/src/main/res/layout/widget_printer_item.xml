@@ -59,7 +59,7 @@
         android:orientation="horizontal"
         android:visibility="gone">
 
-        <!-- Slot 1 (CFS 1A oder Spulenhalter ohne CFS) -->
+        <!-- Slot 1 (Spulenhalter) -->
         <LinearLayout
             android:id="@+id/llWidgetSlot0"
             android:layout_width="0dp"
@@ -89,16 +89,17 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
+        <!-- Deutlichere Trennung zwischen Spulenhalter und CFS 1 -->
         <ImageView
             android:id="@+id/vWidgetSlotDiv1"
-            android:layout_width="1dp"
+            android:layout_width="1.5dp"
             android:layout_height="match_parent"
             android:layout_marginVertical="1dp"
-            android:background="#33FFFFFF"
+            android:background="#66FFFFFF"
             android:contentDescription="@null"
             android:visibility="gone" />
 
-        <!-- Slot 2 (CFS 1B) -->
+        <!-- Slot 2 (CFS 1A) -->
         <LinearLayout
             android:id="@+id/llWidgetSlot1"
             android:layout_width="0dp"
@@ -137,7 +138,7 @@
             android:contentDescription="@null"
             android:visibility="gone" />
 
-        <!-- Slot 3 (CFS 1C) -->
+        <!-- Slot 3 (CFS 1B) -->
         <LinearLayout
             android:id="@+id/llWidgetSlot2"
             android:layout_width="0dp"
@@ -176,7 +177,7 @@
             android:contentDescription="@null"
             android:visibility="gone" />
 
-        <!-- Slot 4 (CFS 1D) -->
+        <!-- Slot 4 (CFS 1C) -->
         <LinearLayout
             android:id="@+id/llWidgetSlot3"
             android:layout_width="0dp"
@@ -206,17 +207,16 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Deutlichere Trennung zwischen CFS 1 und Spulenhalter -->
         <ImageView
             android:id="@+id/vWidgetSlotDiv4"
-            android:layout_width="1.5dp"
+            android:layout_width="1dp"
             android:layout_height="match_parent"
             android:layout_marginVertical="1dp"
-            android:background="#66FFFFFF"
+            android:background="#33FFFFFF"
             android:contentDescription="@null"
             android:visibility="gone" />
 
-        <!-- Slot 5 (Spulenhalter) -->
+        <!-- Slot 5 (CFS 1D) -->
         <LinearLayout
             android:id="@+id/llWidgetSlot4"
             android:layout_width="0dp"
