@@ -88,25 +88,23 @@ The helper application runs on your Windows PC and uses automated ADB commands t
 2. **TV Overlay / System Alert Window** (`SYSTEM_ALERT_WINDOW`)
 3. **Doze Whitelist** (Prevents Android from killing the background monitoring service)
 
-*Note: It includes a built-in localization engine supporting **EN, DE, ES, FR, PL, CS, and RU,** alongside an automated reset/undo option.*
+*Note: It includes a built-in localization engine supporting **EN, DE, ES, FR, PL, CS, and RU** alongside an automated reset/undo option.*
 
 ---
 
-## ✅ Recent Fixes & Improvements (v0.9.6)
+## ✅ Recent Fixes & Improvements (v0.9.6.1)
 
-- **Printer Home Widget (2×2) & Per-Widget Selection:** Added compact 5-column live filament readout (CFS 1 slots 1A–1D + Spool Holder) with color dots, material names, custom empty-spool indicator, cleaned active print object name below the progress bar, transparent refresh button, Custom Printer preset support, and a new configuration dialog to display either all printers or a single selected printer per widget instance
-- **Remote Control Widget (1×1):** Redesigned as a compact 1×1 widget in the unified dark translucent theme with a scalable vector remote icon, streamlined title showing only the printer name, and corrected widget provider metadata
-- **Unified Widget Configuration Dialogs:** Styled both widget selection dialogs with a borderless dark rounded card theme and high-contrast white printer buttons
-- **Custom Printer Image:** Added custom printer image selection on smartphones and tablets (cleanly hidden on Android TV) with automatic EXIF orientation fix, square center-cropping, and 256×256 px downscaling for main screen cards and the 2×2 home widget
-- **Active Print Object Name:** Displays the cleaned print object name directly below the live preview thumbnail (stripping file extensions and slicer material/time tags) with zero extra network load
-- **Smartphone Compact OSD & Style Fix:** Automatically reduces OSD text, icon sizes, padding, and thumbnail dimensions in smartphone mode without affecting Android TV or tablet layouts, and fixed the OSD style menu label and active selection highlight (Box / Bar)
-- **Unified Material, Color & Port Engine:** Synchronized widget and Android TV launcher worker with the printer info dialog's dynamic port priority (saved port, 4408, 7125), localized labels, and local/asset material database resolution
+- **Added 6 new languages DA, FI, IT, NL, PT, TR**
+- **Integrated info buttons into printer cards**
+- **Added marquee scrolling for long print names**
+- **Reordered 2×2 widget slots (Spool Holder first)**
 
 ---
 
 ## 🗺️ Roadmap & Upcoming Features
 
-- UI & Core Features, BugFixes.
+- Ongoing UI enhancements, core feature additions, and bug fixes.
+- Got an idea or suggestion? Feel free to open a GitHub issue and let me know!
 
 ---
 
@@ -114,7 +112,7 @@ The helper application runs on your Windows PC and uses automated ADB commands t
 - **Integrated GitHub OTA Updater:** Automatic, asynchronous online checking for new application releases upon startup directly via the GitHub API.
 - **Built-in FAQ & License Viewers:** A stylized, blue-accented settings panel opening an asset-driven, scrollable FAQ dialog.
 - **Calibrated Network Discovery:** Automatic network scanner timeout extended from 350ms to a highly stable 750ms to gracefully handle packet loss on weak Wi-Fi hardware typical of budget Android TV sticks.
-- **Complete Internationalization (i18n):** Zero hardcoded text. Native localization of all statuses, toasts, and settings via dynamic `strings.xml` resource IDs supporting English (EN), German (DE), Spanish (ES), French (FR), Polish (PL), Czech (CS), and Russian (RU).
+- **Complete Internationalization (i18n):** Zero hardcoded text. Native localization of all statuses, toasts, and settings via dynamic strings.xml resource IDs supporting English (EN), German (DE), Spanish (ES), French (FR), Polish (PL), Czech (CS), Russian (RU), Dutch (NL), Italian (IT), Portuguese (PT), Turkish (TR), Finnish (FI), and Danish (DA).
 
 ---
 
