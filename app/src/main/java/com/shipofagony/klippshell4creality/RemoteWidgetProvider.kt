@@ -29,13 +29,21 @@ class RemoteWidgetProvider : AppWidgetProvider() {
         fun updateAppWidget(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int) {
             val prefs = context.getSharedPreferences("KlippShellPrefs", Context.MODE_PRIVATE)
 
-            // Standardwert durch übersetzten Platzhalter ausgetauscht
             val defaultTitle = context.getString(R.string.widget_remote_default_title)
-            val printerName = prefs.getString("widget_remote_name_$appWidgetId", defaultTitle)
+            val rawName = prefs.getString("widget_remote_name_$appWidgetId", defaultTitle) ?: defaultTitle
+            val formatExtra = context.getString(R.string.widget_remote_name_format, "").trim()
+
+            // Entfernt den sprachabhängigen Zusatz (z. B. "Fernbedienung" / "Remote"), sodass nur der reine Druckername bleibt
+            val displayName = if (formatExtra.isNotEmpty() && !rawName.equals(formatExtra, ignoreCase = true)) {
+                rawName.replace(formatExtra, "", ignoreCase = true).trim().ifEmpty { rawName }
+            } else {
+                rawName
+            }
+
             val printerIp = prefs.getString("widget_remote_ip_$appWidgetId", "")
 
             val views = RemoteViews(context.packageName, R.layout.widget_remote_layout)
-            views.setTextViewText(R.id.tvWidgetRemoteTitle, printerName)
+            views.setTextViewText(R.id.tvWidgetRemoteTitle, displayName)
 
             // Intent zur direkten Aktivierung der CompanionRemoteActivity
             val intent = Intent(context, CompanionRemoteActivity::class.java).apply {

@@ -33,33 +33,29 @@ class KlipperTvWorker(
         }
 
         val printersJson = prefs.getString("printers_list", "[]") ?: "[]"
-
         val printerArray = try { JSONArray(printersJson) } catch (e: Exception) { JSONArray() }
 
-        // Wenn keine Drucker konfiguriert sind, brechen wir sauber ab
         if (printerArray.length() == 0) {
             return@withContext Result.success()
         }
 
-        // Hole den ersten (primären) Drucker aus der Liste
         val primaryPrinter = printerArray.getJSONObject(0)
         val printerName = primaryPrinter.optString("name", "Klipper")
-        val printerIp = primaryPrinter.optString("ip", "")
-        val printerPort = primaryPrinter.optString("port", "7125")
+        val printerIp = primaryPrinter.optString("ip", "").trim()
+        val printerPort = primaryPrinter.optString("port", "4408").trim()
 
         if (printerIp.isEmpty()) {
             return@withContext Result.success()
         }
 
-        // 1. Datenabfrage über die Moonraker-API im Hintergrund
-        val responseText = fetchPrinterStatus(printerIp, printerPort)
+        // 1. Datenabfrage über die Moonraker-API im Hintergrund (konfigurierter Port zuerst)
+        val (responseText, activePort) = fetchPrinterStatus(printerIp, printerPort)
 
         var titleText = "$printerName - ${context.getString(R.string.osd_printer_offline)}"
         var descText = context.getString(R.string.toast_no_connection)
         var isOnline = false
 
         if (responseText.isEmpty()) {
-            // NEU: Offline-Erkennung scharfschalten (feuert nur, wenn er vorher online war)
             val wasOnline = prefs.getBoolean("last_known_online_state", false)
             if (wasOnline) {
                 prefs.edit().putBoolean("last_known_online_state", false).apply()
@@ -88,25 +84,22 @@ class KlipperTvWorker(
                     val currentState = printStats?.optString("state", "Standby") ?: "Standby"
                     val filename = printStats?.optString("filename", "") ?: "unknown_print"
 
+                    val nozzleLabel = context.getString(R.string.printer_info_nozzle)
+                    val bedLabel = context.getString(R.string.printer_info_bed)
                     val progressPercent = String.format(Locale.getDefault(), "%.1f%%", progress * 100)
                     titleText = "$printerName - $currentState ($progressPercent)"
-                    descText = "Düse: ${String.format(Locale.getDefault(), "%.1f", tempExtruder)}°C | Bett: ${String.format(Locale.getDefault(), "%.1f", tempBed)}°C"
+                    descText = "$nozzleLabel: ${String.format(Locale.getDefault(), "%.1f", tempExtruder)}°C | $bedLabel: ${String.format(Locale.getDefault(), "%.1f", tempBed)}°C"
 
-                    // NEU: Meilenstein-Auswertung während des Druckvorgangs
                     if (currentState == "printing") {
-                        // Erste Schicht (Fortschritt liegt knapp über 0 aber unter 3%)
                         if (progress in 0.001..0.03) {
                             checkAndFireMilestone(filename, "first_layer", R.string.notify_title_first_layer, R.string.notify_msg_first_layer)
                         }
-                        // 50% Meilenstein
                         if (progress >= 0.50 && progress < 0.75) {
                             checkAndFireMilestone(filename, "50", R.string.notify_title_50, R.string.notify_msg_50)
                         }
-                        // 75% Meilenstein
                         if (progress >= 0.75 && progress < 0.90) {
                             checkAndFireMilestone(filename, "75", R.string.notify_title_75, R.string.notify_msg_75)
                         }
-                        // 90% Meilenstein
                         if (progress >= 0.90 && progress < 0.99) {
                             checkAndFireMilestone(filename, "90", R.string.notify_title_90, R.string.notify_msg_90)
                         }
@@ -123,7 +116,7 @@ class KlipperTvWorker(
 
         // 2. Kamera-Snapshot-URI bestimmen
         val posterUri = if (isOnline) {
-            Uri.parse("http://$printerIp:$printerPort/webcam/?action=snapshot&t=${System.currentTimeMillis()}")
+            Uri.parse("http://$printerIp:$activePort/webcam/?action=snapshot&t=${System.currentTimeMillis()}")
         } else {
             Uri.parse("android.resource://${context.packageName}/${R.mipmap.ic_launcher}")
         }
@@ -141,10 +134,8 @@ class KlipperTvWorker(
         Result.success()
     }
 
-    // NEU: Hilfsmethode, um doppelte Meldungen pro Druckdatei zu verhindern
     private fun checkAndFireMilestone(filename: String, milestone: String, titleRes: Int, msgRes: Int) {
         val prefs = context.getSharedPreferences("KlippShellPrefs", Context.MODE_PRIVATE)
-        // Bereinigt den Dateinamen von Sonderzeichen für einen sicheren XML-Key
         val safeFilename = filename.replace("[^a-zA-Z0-9]".toRegex(), "_")
         val prefKey = "notified_${safeFilename}_$milestone"
 
@@ -154,11 +145,9 @@ class KlipperTvWorker(
         }
     }
 
-    // NEU: Brücke zu den Sound- und Popup-Managern unter Berücksichtigung der User-Einstellungen
     private fun triggerNotification(key: String, titleRes: Int, msgRes: Int) {
         val prefs = context.getSharedPreferences("KlippShellPrefs", Context.MODE_PRIVATE)
 
-        // 1. Sound abspielen, falls im Menü aktiviert
         if (prefs.getBoolean("sound_$key", true)) {
             try {
                 SoundManager.playLiveNotification("sound_$key")
@@ -167,9 +156,7 @@ class KlipperTvWorker(
             }
         }
 
-        // 2. Popup auf dem Bildschirm einblenden, falls im Menü aktiviert
         if (prefs.getBoolean("popup_$key", true)) {
-            // Da der Worker im Hintergrund-Thread läuft, müssen wir das UI-Popup auf dem Haupt-Thread (MainLooper) ausführen
             Handler(Looper.getMainLooper()).post {
                 try {
                     NotificationManager.showLivePopup(context, "popup_$key", titleRes, msgRes) {}
@@ -180,23 +167,33 @@ class KlipperTvWorker(
         }
     }
 
-    private fun fetchPrinterStatus(ip: String, port: String): String {
-        var connection: HttpURLConnection? = null
-        try {
-            val url = URL("http://$ip:$port/printer/objects/query?extruder&heater_bed&print_stats&display_status")
-            connection = url.openConnection() as HttpURLConnection
-            connection.connectTimeout = 4000
-            connection.readTimeout = 4000
-            connection.useCaches = false
-            if (connection.responseCode == HttpURLConnection.HTTP_OK) {
-                return connection.inputStream.bufferedReader().use { it.readText() }
+    private fun fetchPrinterStatus(ip: String, savedPort: String): Pair<String, Int> {
+        val candidatePorts = buildList {
+            val parsed = savedPort.trim().toIntOrNull()
+            if (parsed != null && parsed > 0) add(parsed)
+            add(4408)
+            add(7125)
+        }.distinct()
+
+        for (port in candidatePorts) {
+            var connection: HttpURLConnection? = null
+            try {
+                val url = URL("http://$ip:$port/printer/objects/query?extruder&heater_bed&print_stats&display_status")
+                connection = url.openConnection() as HttpURLConnection
+                connection.connectTimeout = 4000
+                connection.readTimeout = 4000
+                connection.useCaches = false
+                if (connection.responseCode == HttpURLConnection.HTTP_OK) {
+                    val body = connection.inputStream.bufferedReader().use { it.readText() }
+                    return body to port
+                }
+            } catch (e: Exception) {
+                Log.e("KlippShell", "KlipperTvWorker: Fehler bei API-Abfrage auf Port $port", e)
+            } finally {
+                connection?.disconnect()
             }
-        } catch (e: Exception) {
-            Log.e("KlippShell", "KlipperTvWorker: Fehler bei API-Abfrage", e)
-        } finally {
-            connection?.disconnect()
         }
-        return ""
+        return "" to (candidatePorts.firstOrNull() ?: 4408)
     }
 
     private fun getOrCreateTvChannel(context: Context): Long {

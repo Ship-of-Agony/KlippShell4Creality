@@ -1,3 +1,13 @@
+v0.9.6.01122026-rc
+
+• Printer Home Widget (2×2) & Per-Widget Selection: Added compact 5-column live filament readout (CFS 1 slots 1A–1D + Spool Holder) with color dots, material names, custom empty-spool indicator, cleaned active print object name below the progress bar, transparent refresh button, Custom Printer preset support, and a new configuration dialog to display either all printers or a single selected printer per widget instance
+• Remote Control Widget (1×1): Redesigned as a compact 1×1 widget in the unified dark translucent theme with a scalable vector remote icon, streamlined title showing only the printer name, and corrected widget provider metadata
+• Unified Widget Configuration Dialogs: Styled both widget selection dialogs with a borderless dark rounded card theme and high-contrast white printer buttons
+• Custom Printer Image: Added custom printer image selection on smartphones and tablets (cleanly hidden on Android TV) with automatic EXIF orientation fix, square center-cropping, and 256×256 px downscaling for main screen cards and the 2×2 home widget
+• Active Print Object Name: Displays the cleaned print object name directly below the live preview thumbnail (stripping file extensions and slicer material/time tags) with zero extra network load
+• Smartphone Compact OSD & Style Fix: Automatically reduces OSD text, icon sizes, padding, and thumbnail dimensions in smartphone mode without affecting Android TV or tablet layouts, and fixed the OSD style menu label and active selection highlight (Box / Bar)
+• Unified Material, Color & Port Engine: Synchronized widget and Android TV launcher worker with the printer info dialog's dynamic port priority (saved port, 4408, 7125), localized labels, and local/asset material database resolution
+
 v0.9.5.30112026-rc
 
 • OTA Updater (Version & Asset Fix): Separated 8-digit date suffixes (e.g. 30112026) from semantic version segments (e.g. 0.9.4.1, 0.9.5, 1.0.1) so hotfix releases are reliably detected, and added targeted .apk asset selection
@@ -47,7 +57,7 @@ v0.9.1.190626-rc
 
 v0.9.170626-rc
 
-Fine-tuned Three.js camera view and centering for optimal Benchy alignment
+• Fine-tuned Three.js camera view and centering for optimal Benchy alignment
 • Updated third-party open-source credits with 3D model and conversion tool attributions
 • Added stylized blue FAQ button to smartphone and tablet settings panels
 • Implemented scrollable FAQ dialog reading dynamically from native text assets
@@ -93,14 +103,12 @@ v0.8.7.090626-rc
 • Left Sidebar Polish: Added a CSS override to hide the heavy 18px blue TV scrollbar inside Fluidd's left navigation drawer (.v-navigation-drawer), keeping the UI clean and preserving space while maintaining the prominent scrollbar for the main dashboard content.
 • Internal: Suppressed non-critical Lint warnings and deprecated API notifications across MainActivity and WebViewActivity for a cleaner build environment.
 
-
 v0.8.6.070626-rc
 
 • Responsive Dual-Screen Layout: Implemented an automatic side-by-side dashboard for tablets and Android TV devices for improved navigation.
 • Persistent Main Menu: The navigation list remains visible on the left side, while sub-menus open instantly in the right column.
 • Enhanced Input Support: Optimized touch and D-Pad focus management ensures all elements are fully interactive across all screen sizes.
 • Automatic Dashboard Startup: The primary sub-menu now loads automatically in landscape mode, providing an immediate full-screen experience.
-
 
 v0.8.5.070626-rc
 
@@ -109,7 +117,6 @@ v0.8.5.070626-rc
 • Dialog Enhancement: Increased the size of the license and changelog text boxes for improved readability.
 • Legal Clarification: Revised and refined the license and copyright information dialogs.
 
-
 v0.8.5.050626-rc
 
 • Added GitHub OTA Updater: Implemented asynchronous online checking for new app releases directly via the GitHub API
@@ -117,7 +124,6 @@ v0.8.5.050626-rc
 • Layout cleanup: Removed redundant UI text in the About section for a cleaner look on Android TV, while keeping the logo Easter egg in its entirety
 • Kotlin null safety & type safety increased: All string operations when reading out the package information are secured in a null-safe manner using safe calls
 • UI focus & color corrections: Interactive buttons and dialog actions adjusted in color to match the KlippShell design
-
 
 v0.8.4.300526-rc
 

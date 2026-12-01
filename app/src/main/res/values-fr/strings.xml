@@ -43,6 +43,9 @@
     <string name="view_option_interface">Klipper OS</string>
     <string name="toast_view_changed_success">Vue par défaut modifiée ✓</string>
     <string name="reset_confirm_msg">Voulez-vous vraiment supprimer cette imprimante ?</string>
+    <string name="btn_choose_printer_image">Image personnalisée</string>
+    <string name="btn_reset_printer_image">Réinitialiser l\'image</string>
+    <string name="toast_image_load_error">Impossible de charger l\'image</string>
 
     <!-- BLOCK 3: NETZWERK-SCANNER -->
     <string name="btn_search_network">Rechercher sur le réseau</string>
@@ -259,11 +262,16 @@ Ou utilisez simplement l\'extension KlippShellHelper :<br>
     <string name="widget_printer_title">KlippShell</string>
     <string name="widget_printer_empty">Aucune imprimante trouvée</string>
     <string name="widget_printer_unknown">Inconnu</string>
-    <string name="widget_remote_label">Télécommande</string>
     <string name="widget_remote_config_title">Choisir une imprimante pour la télécommande</string>
     <string name="widget_remote_name_format">Télécommande %s</string>
     <string name="widget_config_no_printers_error">Veuillez d\'abord ajouter une imprimante dans l\'application !</string>
     <string name="widget_remote_default_title">Télécommande</string>
+    <string name="widget_printer_label">Imprimante</string>
+    <string name="widget_printer_desc">Progression en direct et accès rapide</string>
+    <string name="widget_remote_label">Télécommande</string>
+    <string name="widget_remote_desc">Télécommande Companion TV</string>
+    <string name="widget_printer_config_title">Choisir l\'imprimante pour le widget</string>
+    <string name="widget_printer_all">Toutes les imprimantes disponibles</string>
 
     <!-- BLOCK 16: VERSIONIERUNG & MANUELLE OTA-UPDATE-ENGINE -->
     <string name="btn_check_updates">Mise à jour</string>
@@ -294,6 +302,7 @@ Ou utilisez simplement l\'extension KlippShellHelper :<br>
     <string name="error_changelog_load">Impossible de charger le journal des modifications.</string>
     <string name="error_faq_load">Impossible de charger la FAQ.</string>
     <string name="error_licenses_load">Impossible de charger les licences.</string>
+    <string name="about_more_projects">Découvrez plus de projets et d\'idées</string>
 
     <!-- BLOCK 18: Remote Information Butten INFORMATION -->
     <string name="remote_hint_estop">Déclencher l\'arrêt d\'urgence sur l\'imprimante</string>
@@ -334,5 +343,51 @@ Ou utilisez simplement l\'extension KlippShellHelper :<br>
     <!-- BLOCK 20: WHATS NEW INFORMATIONSCENTRUM -->
     <string name="whats_new_title">Nouveautés</string>
     <string name="whats_new_btn">Compris</string>
+
+    <!-- BLOCK 21: PRINTER INFO DIALOG -->
+    <string name="btn_printer_info">Info</string>
+    <string name="printer_info_loading">Chargement des données de l\'imprimante…</string>
+    <string name="printer_info_status_label">Statut</string>
+    <string name="printer_info_nozzle">Buse</string>
+    <string name="printer_info_bed">Plateau</string>
+    <string name="printer_info_active">Actif</string>
+    <string name="printer_state_printing">Impression</string>
+    <string name="printer_state_paused">En pause</string>
+    <string name="printer_state_complete">Terminé</string>
+    <string name="printer_state_error">Erreur</string>
+    <string name="printer_state_cancelled">Annulé</string>
+    <string name="printer_state_ready">Prête</string>
+    <string name="printer_info_recent_prints">Dernières impressions locales</string>
+    <string name="printer_info_no_files">Aucun fichier G-code local trouvé.</string>
+    <string name="printer_info_start_title">Lancer l\'impression ?</string>
+    <string name="printer_info_start_confirm">Oui, le plateau est libre – Lancer</string>
+    <string name="printer_info_start_success">Impression lancée : %1$s ✓</string>
+    <string name="printer_info_start_failed">Impossible de lancer l\'impression</string>
+    <string name="printer_info_refresh">↻ Actualiser</string>
+    <string name="printer_info_spool_holder">Porte-bobine</string>
+    <string name="printer_info_spool_empty">Vide</string>
+    <string name="printer_info_btn_back">Retour</string>
+
+    <!-- BLOCK 22: FILAMENT FARBEN -->
+    <string name="color_black">Noir</string>
+    <string name="color_white">Blanc</string>
+    <string name="color_gray">Gris</string>
+    <string name="color_silver">Argent</string>
+    <string name="color_red">Rouge</string>
+    <string name="color_dark_red">Rouge foncé</string>
+    <string name="color_orange">Orange</string>
+    <string name="color_yellow">Jaune</string>
+    <string name="color_gold">Or</string>
+    <string name="color_green">Vert</string>
+    <string name="color_light_green">Vert clair</string>
+    <string name="color_dark_green">Vert foncé</string>
+    <string name="color_cyan">Turquoise</string>
+    <string name="color_blue">Bleu</string>
+    <string name="color_light_blue">Bleu clair</string>
+    <string name="color_dark_blue">Bleu foncé</string>
+    <string name="color_purple">Violet</string>
+    <string name="color_pink">Rose</string>
+    <string name="color_brown">Marron</string>
+    <string name="color_beige">Beige</string>
 
 </resources>

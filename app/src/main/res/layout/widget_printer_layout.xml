@@ -1,30 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/bg_card"
-    android:backgroundTint="#DE1A1D20"
-    android:orientation="vertical"
-    android:gravity="center"
-    android:padding="12dp">
-
-    <TextView
-        android:id="@+id/widgetTitle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/widget_printer_title"
-        android:textSize="13sp"
-        android:textStyle="bold"
-        android:textColor="#4CAF50"
-        android:letterSpacing="0.05"
-        android:gravity="center"
-        android:paddingBottom="8dp"/>
+    android:layout_height="match_parent">
 
     <ListView
         android:id="@+id/widgetListView"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
+        android:layout_height="match_parent"
         android:divider="@android:color/transparent"
         android:dividerHeight="6dp" />
 
@@ -32,8 +14,24 @@
         android:id="@+id/widgetEmptyText"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:background="@drawable/bg_rounded"
+        android:backgroundTint="#DE1A1D20"
         android:text="@string/widget_printer_empty"
         android:textColor="#80FFFFFF"
         android:gravity="center"
         android:visibility="gone" />
-</LinearLayout>
+
+    <TextView
+        android:id="@+id/btnWidgetRefresh"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="6dp"
+        android:layout_marginEnd="6dp"
+        android:background="@android:color/transparent"
+        android:gravity="center"
+        android:text="↻"
+        android:textColor="#CCFFFFFF"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+</FrameLayout>

@@ -43,6 +43,9 @@
     <string name="view_option_interface">Klipper OS</string>
     <string name="toast_view_changed_success">Вид по умолчанию изменён ✓</string>
     <string name="reset_confirm_msg">Вы действительно хотите удалить этот принтер?</string>
+    <string name="btn_choose_printer_image">Своё изображение</string>
+    <string name="btn_reset_printer_image">Сбросить изображение</string>
+    <string name="toast_image_load_error">Не удалось загрузить изображение</string>
 
     <!-- BLOCK 3: NETZWERK-SCANNER -->
     <string name="btn_search_network">Поиск в сети</string>
@@ -259,11 +262,16 @@
     <string name="widget_printer_title">KlippShell</string>
     <string name="widget_printer_empty">Принтеры не найдены</string>
     <string name="widget_printer_unknown">Неизвестно</string>
-    <string name="widget_remote_label">Пульт</string>
     <string name="widget_remote_config_title">Выбрать принтер для пульта</string>
     <string name="widget_remote_name_format">Пульт %s</string>
     <string name="widget_config_no_printers_error">Сначала добавьте принтер в приложении!</string>
     <string name="widget_remote_default_title">Пульт управления</string>
+    <string name="widget_printer_label">Принтер</string>
+    <string name="widget_printer_desc">Прогресс печати и быстрый запуск</string>
+    <string name="widget_remote_label">Пульт</string>
+    <string name="widget_remote_desc">Пульт управления Companion TV</string>
+    <string name="widget_printer_config_title">Выберите принтер для виджета</string>
+    <string name="widget_printer_all">Все доступные принтеры</string>
 
     <!-- BLOCK 16: VERSIONIERUNG & MANUELLE OTA-UPDATE-ENGINE -->
     <string name="btn_check_updates">Обновление</string>
@@ -281,6 +289,7 @@
     <string name="download_in_progress">Загрузка…</string>
     <string name="toast_download_failed">Ошибка загрузки!</string>
     <string name="toast_installation_failed">Ошибка установки!</string>
+    <string name="about_more_projects">Откройте для себя другие проекты и идеи</string>
 
     <!-- BLOCK 17: CREDITS, CONTROLS & CHANGELOG -->
     <string name="btn_about_menu">О приложении KlippShell</string>
@@ -334,5 +343,51 @@
     <!-- BLOCK 20: WHATS NEW INFORMATIONSCENTRUM -->
     <string name="whats_new_title">Что нового</string>
     <string name="whats_new_btn">Понятно</string>
+
+    <!-- BLOCK 21: PRINTER INFO DIALOG -->
+    <string name="btn_printer_info">Инфо</string>
+    <string name="printer_info_loading">Загрузка данных принтера…</string>
+    <string name="printer_info_status_label">Статус</string>
+    <string name="printer_info_nozzle">Сопло</string>
+    <string name="printer_info_bed">Стол</string>
+    <string name="printer_info_active">Активен</string>
+    <string name="printer_state_printing">Печать</string>
+    <string name="printer_state_paused">Пауза</string>
+    <string name="printer_state_complete">Готово</string>
+    <string name="printer_state_error">Ошибка</string>
+    <string name="printer_state_cancelled">Отменено</string>
+    <string name="printer_state_ready">Готов</string>
+    <string name="printer_info_recent_prints">Последние локальные печати</string>
+    <string name="printer_info_no_files">Локальные файлы G-code не найдены.</string>
+    <string name="printer_info_start_title">Начать печать?</string>
+    <string name="printer_info_start_confirm">Да, стол свободен – Старт</string>
+    <string name="printer_info_start_success">Печать запущена: %1$s ✓</string>
+    <string name="printer_info_start_failed">Не удалось запустить печать</string>
+    <string name="printer_info_refresh">↻ Обновить</string>
+    <string name="printer_info_spool_holder">Держатель катушки</string>
+    <string name="printer_info_spool_empty">Пусто</string>
+    <string name="printer_info_btn_back">Назад</string>
+
+    <!-- BLOCK 22: FILAMENT FARBEN -->
+    <string name="color_black">Чёрный</string>
+    <string name="color_white">Белый</string>
+    <string name="color_gray">Серый</string>
+    <string name="color_silver">Серебристый</string>
+    <string name="color_red">Красный</string>
+    <string name="color_dark_red">Тёмно-красный</string>
+    <string name="color_orange">Оранжевый</string>
+    <string name="color_yellow">Жёлтый</string>
+    <string name="color_gold">Золотой</string>
+    <string name="color_green">Зелёный</string>
+    <string name="color_light_green">Светло-зелёный</string>
+    <string name="color_dark_green">Тёмно-зелёный</string>
+    <string name="color_cyan">Бирюзовый</string>
+    <string name="color_blue">Синий</string>
+    <string name="color_light_blue">Голубой</string>
+    <string name="color_dark_blue">Тёмно-синий</string>
+    <string name="color_purple">Фиолетовый</string>
+    <string name="color_pink">Розовый</string>
+    <string name="color_brown">Коричневый</string>
+    <string name="color_beige">Бежевый</string>
 
 </resources>

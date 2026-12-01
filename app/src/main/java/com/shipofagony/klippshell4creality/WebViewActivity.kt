@@ -34,6 +34,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.SystemClock
 import android.os.Looper
+import android.text.TextUtils
 import android.util.Log
 import android.util.Rational
 import android.util.TypedValue
@@ -74,6 +75,12 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
 
     private fun toPx(dp: Int): Int {
         return (dp * resources.displayMetrics.density).toInt()
+    }
+
+    private fun isSmartphoneMode(): Boolean {
+        val uiModeManager = getSystemService(Context.UI_MODE_SERVICE) as android.app.UiModeManager
+        if (uiModeManager.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION) return false
+        return resources.configuration.smallestScreenWidthDp < 600
     }
 
     private var webView: WebView? = null
@@ -182,6 +189,8 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
     private var currentGCodeFilename = ""
     private var thumbnailBitmap: Bitmap? = null
     private val thumbContainerId = View.generateViewId()
+    private var thumbImageFrame: FrameLayout? = null
+    private var tvThumbPrintName: TextView? = null
     private var ivThumbPulse: ImageView? = null
     private var ivThumbBackground: ImageView? = null
     private var ivThumbForeground: ImageView? = null
@@ -246,6 +255,55 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
             val id = resources.getIdentifier(key, "string", packageName)
             if (id != 0) getString(id) else fallback
         } catch (_: Exception) { fallback }
+    }
+
+    private fun cleanPrintObjectName(rawFilename: String): String {
+        if (rawFilename.isBlank()) return ""
+        var name = rawFilename.substringAfterLast('/').substringAfterLast('\\').trim()
+
+        // 1. G-Code-Endung entfernen
+        name = name.replace(Regex("\\.(gcode|gco|g)$", RegexOption.IGNORE_CASE), "")
+
+        // 2. Falls .stl / .3mf / .obj im Namen vorkommt (z. B. Modell1.stl_pla), ab dort abschneiden
+        val meshExtMatch = Regex("\\.(stl|3mf|obj)\\b", RegexOption.IGNORE_CASE).find(name)
+        if (meshExtMatch != null && meshExtMatch.range.first > 0) {
+            name = name.substring(0, meshExtMatch.range.first)
+        }
+
+        // 3. Typische Slicer-Anhänge (Material, Zeit, Schichthöhe, Düse, Drucker) ab dem ersten Tag abschneiden
+        val slicerTagRegex = Regex(
+            "(?:[\\s_\\-]+)(?:(?:hyper[\\s_\\-]*)?(?:pla|petg|abs|asa|tpu|tpe|pa\\d*|nylon|pc|hips|pva|pet)(?:[\\s_\\-]*(?:cf|gf|silk|matte|plus|pro|hf|glow))?|\\d+h\\d*m?|\\d+m\\d*s?|\\d+(?:\\.\\d+)?mm|k1(?:c|max|se)?|k2(?:plus|pro|se)?|ender\\d*|cr\\d*)(?:$|[^a-zA-Z0-9].*)",
+            RegexOption.IGNORE_CASE
+        )
+        val tagMatch = slicerTagRegex.find(name)
+        if (tagMatch != null && tagMatch.range.first > 0) {
+            name = name.substring(0, tagMatch.range.first)
+        }
+
+        // 4. Übrige Trennzeichen am Rand bereinigen
+        name = name.trim(' ', '_', '-', '.')
+        return name.ifEmpty {
+            rawFilename.substringAfterLast('/').substringAfterLast('\\')
+                .replace(Regex("\\.(gcode|gco|g)$", RegexOption.IGNORE_CASE), "")
+                .trim()
+        }
+    }
+
+    private fun updateThumbPrintName(filename: String, isActivePrint: Boolean) {
+        val tv = tvThumbPrintName ?: return
+        val isInPiP = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) isInPictureInPictureMode else false
+        if (isActivePrint && filename.isNotBlank() && isThumbnailEnabled && isCameraMode && !isInPiP) {
+            val cleaned = cleanPrintObjectName(filename)
+            if (cleaned.isNotEmpty()) {
+                if (tv.text != cleaned) tv.text = cleaned
+                tv.visibility = View.VISIBLE
+            } else {
+                tv.visibility = View.GONE
+            }
+        } else {
+            tv.text = ""
+            tv.visibility = View.GONE
+        }
     }
 
     private fun formatPrintTime(totalSeconds: Int): String {
@@ -480,14 +538,23 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
 
     private fun applyStaticOsdIconsAndColors() {
         val isNight = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val isPhone = isSmartphoneMode()
         val textColor = if (isNight) Color.WHITE else Color.BLACK
-        val padPx = (6 * resources.displayMetrics.density).toInt()
+        val padPx = if (isPhone) toPx(3) else toPx(6)
 
         val boxViews = arrayOf(tvOsdExtruder, tvOsdBed, tvOsdChamberSensor, tvOsdChamberHeater, tvOsdFanModel, tvOsdFanAux, tvOsdFanChamber, tvOsdProgress, tvOsdTime)
         val bannerViews = arrayOf(tvOsdExtruderBanner, tvOsdBedBanner, tvOsdChamberSensorBanner, tvOsdChamberHeaterBanner, tvOsdFanModelBanner, tvOsdFanAuxBanner, tvOsdFanChamberBanner, tvOsdProgressBanner, tvOsdTimeBanner)
 
-        boxViews.forEach { tv -> tv?.setTextColor(textColor); tv?.compoundDrawablePadding = padPx }
-        bannerViews.forEach { tv -> tv?.setTextColor(textColor); tv?.compoundDrawablePadding = padPx }
+        boxViews.forEach { tv ->
+            tv?.setTextColor(textColor)
+            tv?.compoundDrawablePadding = padPx
+            if (isPhone) tv?.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
+        }
+        bannerViews.forEach { tv ->
+            tv?.setTextColor(textColor)
+            tv?.compoundDrawablePadding = padPx
+            if (isPhone) tv?.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
+        }
 
         tvOsdExtruder?.setCompoundDrawablesWithIntrinsicBounds(prepareOsdIcon(this, R.drawable.fluid_24, isNight), null, null, null)
         tvOsdBed?.setCompoundDrawablesWithIntrinsicBounds(prepareOsdIcon(this, R.drawable.windshield_defrost_rear_24, isNight), null, null, null)
@@ -536,11 +603,21 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
 
         isThumbnailEnabled = prefs.getBoolean("thumbnail_enabled_$hostIp", true)
 
-        val thumbLayout = FrameLayout(this).apply {
+        val isPhone = isSmartphoneMode()
+        val thumbSize = if (isPhone) toPx(84) else toPx(120)
+
+        val thumbOuterLayout = LinearLayout(this).apply {
             id = thumbContainerId
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
             visibility = View.GONE
-            val size = (120 * resources.displayMetrics.density).toInt()
-            layoutParams = ConstraintLayout.LayoutParams(size, size)
+            layoutParams = ConstraintLayout.LayoutParams(thumbSize, ConstraintLayout.LayoutParams.WRAP_CONTENT)
+            isClickable = false
+            isFocusable = false
+        }
+
+        val thumbFrame = FrameLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(thumbSize, thumbSize)
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = 20f
@@ -550,6 +627,7 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
             isClickable = false
             isFocusable = false
         }
+        thumbImageFrame = thumbFrame
 
         ivThumbPulse = ImageView(this).apply {
             layoutParams = FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
@@ -567,12 +645,37 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
             scaleType = ImageView.ScaleType.CENTER_CROP
         }
 
-        thumbLayout.addView(ivThumbPulse)
-        thumbLayout.addView(ivThumbBackground)
-        thumbLayout.addView(ivThumbForeground)
-        rootLayout?.addView(thumbLayout)
+        thumbFrame.addView(ivThumbPulse)
+        thumbFrame.addView(ivThumbBackground)
+        thumbFrame.addView(ivThumbForeground)
 
-        thumbLayout.apply { isClickable = false; isFocusable = false }
+        tvThumbPrintName = TextView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = toPx(3)
+            }
+            gravity = Gravity.CENTER
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, if (isPhone) 9.5f else 11f)
+            setPadding(toPx(5), toPx(2), toPx(5), toPx(2))
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = toPx(6).toFloat()
+                setColor(Color.parseColor("#99000000"))
+            }
+            visibility = View.GONE
+            isClickable = false
+            isFocusable = false
+        }
+
+        thumbOuterLayout.addView(thumbFrame)
+        thumbOuterLayout.addView(tvThumbPrintName)
+        rootLayout?.addView(thumbOuterLayout)
+
         layoutWebButtons.bringToFront()
         layoutOsd.bringToFront()
         layoutOsdBanner.bringToFront()
@@ -583,7 +686,7 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
         screensaverManager = ScreensaverManager(layoutScreensaver, ivScreensaverLogo, defaultScreensaverDrawable, { thumbnailBitmap }, { lastPrintState }, { lastProgressPercent }, { currentGCodeFilename }, { deactivateScreensaver() })
         moonrakerPollManager = MoonrakerPollManager({ hostIp }, { currentActiveUrl }, { response -> handleMoonrakerResponse(response) })
 
-        webViewMenuHelper = WebViewMenuHelper(this, prefs, hostIp, { isOsdEnabled }, { isThumbnailEnabled }) { action ->
+        webViewMenuHelper = WebViewMenuHelper(this, prefs, { hostIp }, { isOsdEnabled }, { isThumbnailEnabled }) { action ->
             when (action) {
                 is WebViewMenuHelper.MenuAction.CompanionMenu -> {
                     val settingsIntent = Intent(this, SettingsActivity::class.java).apply { putExtra("saved_menu_layer", 7) }
@@ -605,7 +708,16 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
                     applyOsdPositionAndStyle(prefs.getString("osd_position_$hostIp", "bottom_center") ?: "bottom_center")
                 }
                 is WebViewMenuHelper.MenuAction.ChangeOsdStyle -> {
-                    showPillDialog(getSafeString("menu_osd_style_title", "OSD Stil"), arrayOf(getSafeString("osd_style_box", "Kompakte Box"), getSafeString("osd_style_banner", "Flexible Leiste"))) { styleIndex ->
+                    val currentStyle = prefs.getString("osd_style_$hostIp", "box") ?: "box"
+                    val styleColors = arrayOf(
+                        if (currentStyle == "box") "#4CAF50" else null,
+                        if (currentStyle == "banner") "#4CAF50" else null
+                    )
+                    showPillDialog(
+                        getSafeString("menu_osd_style_title", "OSD Stil"),
+                        arrayOf(getSafeString("osd_style_box", "Kompakte Box"), getSafeString("osd_style_banner", "Flexible Leiste")),
+                        styleColors
+                    ) { styleIndex ->
                         prefs.edit().putString("osd_style_$hostIp", if (styleIndex == 0) "box" else "banner").apply()
                         applyOsdPositionAndStyle(prefs.getString("osd_position_$hostIp", "bottom_center") ?: "bottom_center")
                     }
@@ -615,9 +727,16 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
                 is WebViewMenuHelper.MenuAction.ToggleThumbnail -> {
                     isThumbnailEnabled = action.newState
                     prefs.edit().putBoolean("thumbnail_enabled_$hostIp", isThumbnailEnabled).apply()
-                    val tView = findViewById<FrameLayout>(thumbContainerId)
-                    if (isThumbnailEnabled && isCameraMode) { tView?.visibility = View.VISIBLE; setupProgressThumbnailDrawables(thumbnailBitmap) }
-                    else { tView?.visibility = View.GONE; stopThumbnailPulseAnimation() }
+                    val tView = findViewById<View>(thumbContainerId)
+                    if (isThumbnailEnabled && isCameraMode) {
+                        tView?.visibility = View.VISIBLE
+                        setupProgressThumbnailDrawables(thumbnailBitmap)
+                        updateThumbPrintName(currentGCodeFilename, lastPrintState == "printing" || lastPrintState == "complete")
+                    } else {
+                        tView?.visibility = View.GONE
+                        stopThumbnailPulseAnimation()
+                        updateThumbPrintName("", false)
+                    }
                     applyOsdPositionAndStyle(prefs.getString("osd_position_$hostIp", "bottom_center") ?: "bottom_center")
                 }
                 is WebViewMenuHelper.MenuAction.EnterPip -> enterPipMode()
@@ -919,7 +1038,8 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
 
             layoutWebButtons.visibility = View.GONE; layoutOsd.visibility = View.GONE; layoutOsdBanner.visibility = View.GONE
             containerWebNotification?.visibility = View.GONE; layoutScreensaver.visibility = View.GONE; layoutScrollRight.visibility = View.GONE
-            findViewById<FrameLayout>(thumbContainerId)?.visibility = View.GONE
+            findViewById<View>(thumbContainerId)?.visibility = View.GONE
+            updateThumbPrintName("", false)
             ivVirtualCursor?.visibility = View.GONE
 
             val lp = webView?.layoutParams as? ConstraintLayout.LayoutParams
@@ -955,7 +1075,8 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
                 moonrakerPollManager.startPolling(lifecycleScope) { hasTrigOffline }
             }
             if (isThumbnailEnabled && isCameraMode) {
-                findViewById<FrameLayout>(thumbContainerId)?.visibility = View.VISIBLE
+                findViewById<View>(thumbContainerId)?.visibility = View.VISIBLE
+                updateThumbPrintName(currentGCodeFilename, lastPrintState == "printing" || lastPrintState == "complete")
                 updateThumbnailPulseState()
             }
 
@@ -1019,7 +1140,7 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
         stopThumbnailPulseAnimation()
 
         layoutWebButtons.visibility = View.GONE; layoutOsd.visibility = View.GONE; layoutOsdBanner.visibility = View.GONE
-        layoutScrollRight.visibility = View.GONE; findViewById<FrameLayout>(thumbContainerId)?.visibility = View.GONE
+        layoutScrollRight.visibility = View.GONE; findViewById<View>(thumbContainerId)?.visibility = View.GONE
         ivVirtualCursor?.visibility = View.GONE
 
         screensaverManager.activateScreensaver()
@@ -1035,7 +1156,8 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
         }
         if (!isCameraMode) layoutScrollRight.visibility = View.VISIBLE
         if (isThumbnailEnabled && isCameraMode) {
-            findViewById<FrameLayout>(thumbContainerId)?.visibility = View.VISIBLE
+            findViewById<View>(thumbContainerId)?.visibility = View.VISIBLE
+            updateThumbPrintName(currentGCodeFilename, lastPrintState == "printing" || lastPrintState == "complete")
             updateThumbnailPulseState()
         }
         showButtons(); btnToggle.requestFocus()
@@ -1073,7 +1195,8 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
     private fun prepareRotatedFanIcon(context: Context, resId: Int, angle: Float, isNight: Boolean): Drawable? {
         val base = ContextCompat.getDrawable(context, resId)?.mutate() ?: return null
         base.setColorFilter(if (isNight) Color.WHITE else Color.BLACK, PorterDuff.Mode.SRC_IN)
-        val size = (18 * context.resources.displayMetrics.density).toInt()
+        val iconDp = if (isSmartphoneMode()) 13 else 18
+        val size = (iconDp * context.resources.displayMetrics.density).toInt()
         base.setBounds(0, 0, size, size)
         return RotateDrawable().apply { drawable = base; fromDegrees = angle; toDegrees = angle; pivotX = 0.5f; pivotY = 0.5f; level = 10000; setBounds(0, 0, size, size) }
     }
@@ -1081,7 +1204,8 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
     private fun prepareOsdIcon(context: Context, resId: Int, isNight: Boolean): Drawable? {
         val drawable = ContextCompat.getDrawable(context, resId)?.mutate() ?: return null
         drawable.setColorFilter(if (isNight) Color.WHITE else Color.BLACK, PorterDuff.Mode.SRC_IN)
-        val size = (18 * context.resources.displayMetrics.density).toInt()
+        val iconDp = if (isSmartphoneMode()) 13 else 18
+        val size = (iconDp * context.resources.displayMetrics.density).toInt()
         drawable.setBounds(0, 0, size, size)
         return drawable
     }
@@ -1099,8 +1223,21 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
 
     private fun applySeichterOsdBackground() {
         val isNight = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-        val bg = GradientDrawable().apply { shape = GradientDrawable.RECTANGLE; cornerRadius = 24f; setColor(Color.parseColor(if (isNight) "#B3212529" else "#73FAFAFA")); setStroke(3, Color.parseColor(if (isNight) "#40FFFFFF" else "#33000000")) }
-        layoutOsd.background = bg; layoutOsdBanner.background = bg
+        val isPhone = isSmartphoneMode()
+        val bg = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = if (isPhone) 16f else 24f
+            setColor(Color.parseColor(if (isNight) "#B3212529" else "#73FAFAFA"))
+            setStroke(if (isPhone) 2 else 3, Color.parseColor(if (isNight) "#40FFFFFF" else "#33000000"))
+        }
+        layoutOsd.background = bg
+        layoutOsdBanner.background = bg
+        if (isPhone) {
+            val padH = toPx(8)
+            val padV = toPx(5)
+            layoutOsd.setPadding(padH, padV, padH, padV)
+            layoutOsdBanner.setPadding(padH, padV, padH, padV)
+        }
     }
 
     private fun replaceThumbnailBitmap(newBitmap: Bitmap?) {
@@ -1130,6 +1267,7 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
         lastProgressPercent = -1.0; heartbeatTick = 0
 
         currentGCodeFilename = ""
+        updateThumbPrintName("", false)
         replaceThumbnailBitmap(null)
     }
 
@@ -1227,7 +1365,8 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
         } else {
             layoutOsd.visibility = View.GONE; layoutOsdBanner.visibility = View.GONE; moonrakerPollManager.stopPolling()
             stopThumbnailPulseAnimation()
-            findViewById<FrameLayout>(thumbContainerId)?.visibility = View.GONE
+            findViewById<View>(thumbContainerId)?.visibility = View.GONE
+            updateThumbPrintName("", false)
             btnMenu.text = "⚠"; btnMenu.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
             btnMenu.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#E53935"))
             btnToggle.text = "⇄"
@@ -1240,7 +1379,7 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
 
     private fun setupProgressThumbnailDrawables(bitmap: Bitmap?) {
         val isInPiP = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) isInPictureInPictureMode else false
-        val tView = findViewById<FrameLayout>(thumbContainerId)
+        val tView = findViewById<View>(thumbContainerId)
 
         val activeBitmap = bitmap ?: getOrCreateFallbackBenchyBitmap()
         ivThumbPulse?.setImageBitmap(activeBitmap)
@@ -1443,7 +1582,7 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
 
             updateThumbnailPulseState()
 
-            val tView = findViewById<FrameLayout>(thumbContainerId)
+            val tView = findViewById<View>(thumbContainerId)
             val isInPiP = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) isInPictureInPictureMode else false
             val shouldShowThumb = isThumbnailEnabled && isCameraMode && !isInPiP
 
@@ -1451,6 +1590,7 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
                 val steppedLevel = (((progress.coerceIn(0.0, 1.0) * 10.0).toInt() / 10.0) * 10000).toInt()
                 clipDrawable?.level = steppedLevel
                 if (tView != null) { tView.visibility = if (shouldShowThumb) View.VISIBLE else View.GONE; if (stateChanged && thumbnailBitmap == null) setupProgressThumbnailDrawables(null) }
+                updateThumbPrintName(filename.ifEmpty { currentGCodeFilename }, true)
             } else {
                 currentGCodeFilename = ""
                 estimatedPrintTimeSeconds = 0.0
@@ -1460,6 +1600,7 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
                 if (thumbnailBitmap != null) { replaceThumbnailBitmap(null); setupProgressThumbnailDrawables(null) }
                 clipDrawable?.level = 10000
                 if (tView != null) tView.visibility = if (shouldShowThumb) View.VISIBLE else View.GONE
+                updateThumbPrintName("", false)
             }
 
             if (!isInPictureInPictureMode && isActivityInForeground && isOsdEnabled) {
@@ -1553,6 +1694,7 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
         val boxContainer = layoutOsd as? LinearLayout ?: return
         val osdStyle = prefs.getString("osd_style_$hostIp", "box") ?: "box"
         val osdBannerFlow = findViewById<androidx.constraintlayout.helper.widget.Flow>(R.id.osdBannerFlow)
+        val isPhone = isSmartphoneMode()
 
         if (isOsdEnabled && isCameraMode) {
             if (osdStyle == "banner") { layoutOsd.visibility = View.GONE; layoutOsdBanner.visibility = View.VISIBLE }
@@ -1569,13 +1711,16 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
             constraintSet.clear(id, ConstraintSet.START); constraintSet.clear(id, ConstraintSet.END)
         }
 
-        val marginHorizontal = 40; val marginTopBottom = 30
+        val marginHorizontal = if (isPhone) toPx(8) else 40
+        val marginTopBottom = if (isPhone) toPx(8) else 30
+        val bottomOffset = if (isPhone) toPx(52) else 140
+
         if (osdStyle == "banner") {
             when (position) {
                 "top" -> { constraintSet.connect(targetLayoutId, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START, marginHorizontal); constraintSet.connect(targetLayoutId, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END, marginHorizontal); constraintSet.connect(targetLayoutId, ConstraintSet.TOP, ConstraintSet.PARENT_ID, ConstraintSet.TOP, marginTopBottom); constraintSet.constrainWidth(targetLayoutId, ConstraintSet.MATCH_CONSTRAINT); constraintSet.constrainHeight(targetLayoutId, ConstraintSet.WRAP_CONTENT); osdBannerFlow?.setOrientation(0) }
-                "left" -> { constraintSet.connect(targetLayoutId, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START, marginHorizontal); constraintSet.connect(targetLayoutId, ConstraintSet.TOP, ConstraintSet.PARENT_ID, ConstraintSet.TOP, marginTopBottom); constraintSet.connect(targetLayoutId, ConstraintSet.BOTTOM, ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM, 140); constraintSet.constrainWidth(targetLayoutId, ConstraintSet.WRAP_CONTENT); constraintSet.constrainHeight(targetLayoutId, ConstraintSet.MATCH_CONSTRAINT); osdBannerFlow?.setOrientation(1) }
-                "right" -> { constraintSet.connect(targetLayoutId, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END, marginHorizontal); constraintSet.connect(targetLayoutId, ConstraintSet.TOP, ConstraintSet.PARENT_ID, ConstraintSet.TOP, marginTopBottom); constraintSet.connect(targetLayoutId, ConstraintSet.BOTTOM, ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM, 140); constraintSet.constrainWidth(targetLayoutId, ConstraintSet.WRAP_CONTENT); constraintSet.constrainHeight(targetLayoutId, ConstraintSet.MATCH_CONSTRAINT); osdBannerFlow?.setOrientation(1) }
-                else -> { constraintSet.connect(targetLayoutId, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START, marginHorizontal); constraintSet.connect(targetLayoutId, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END, marginHorizontal); constraintSet.connect(targetLayoutId, ConstraintSet.BOTTOM, ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM, 140); constraintSet.constrainWidth(targetLayoutId, ConstraintSet.MATCH_CONSTRAINT); constraintSet.constrainHeight(targetLayoutId, ConstraintSet.WRAP_CONTENT); osdBannerFlow?.setOrientation(0) }
+                "left" -> { constraintSet.connect(targetLayoutId, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START, marginHorizontal); constraintSet.connect(targetLayoutId, ConstraintSet.TOP, ConstraintSet.PARENT_ID, ConstraintSet.TOP, marginTopBottom); constraintSet.connect(targetLayoutId, ConstraintSet.BOTTOM, ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM, bottomOffset); constraintSet.constrainWidth(targetLayoutId, ConstraintSet.WRAP_CONTENT); constraintSet.constrainHeight(targetLayoutId, ConstraintSet.MATCH_CONSTRAINT); osdBannerFlow?.setOrientation(1) }
+                "right" -> { constraintSet.connect(targetLayoutId, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END, marginHorizontal); constraintSet.connect(targetLayoutId, ConstraintSet.TOP, ConstraintSet.PARENT_ID, ConstraintSet.TOP, marginTopBottom); constraintSet.connect(targetLayoutId, ConstraintSet.BOTTOM, ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM, bottomOffset); constraintSet.constrainWidth(targetLayoutId, ConstraintSet.WRAP_CONTENT); constraintSet.constrainHeight(targetLayoutId, ConstraintSet.MATCH_CONSTRAINT); osdBannerFlow?.setOrientation(1) }
+                else -> { constraintSet.connect(targetLayoutId, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START, marginHorizontal); constraintSet.connect(targetLayoutId, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END, marginHorizontal); constraintSet.connect(targetLayoutId, ConstraintSet.BOTTOM, ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM, bottomOffset); constraintSet.constrainWidth(targetLayoutId, ConstraintSet.MATCH_CONSTRAINT); constraintSet.constrainHeight(targetLayoutId, ConstraintSet.WRAP_CONTENT); osdBannerFlow?.setOrientation(0) }
             }
         } else {
             constraintSet.constrainWidth(targetLayoutId, ConstraintSet.WRAP_CONTENT); constraintSet.constrainHeight(targetLayoutId, ConstraintSet.WRAP_CONTENT)
@@ -1583,32 +1728,36 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
                 "top_left" -> { constraintSet.connect(targetLayoutId, ConstraintSet.TOP, ConstraintSet.PARENT_ID, ConstraintSet.TOP, marginTopBottom); constraintSet.connect(targetLayoutId, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START, marginHorizontal); boxContainer.orientation = LinearLayout.VERTICAL }
                 "top_center" -> { constraintSet.connect(targetLayoutId, ConstraintSet.TOP, ConstraintSet.PARENT_ID, ConstraintSet.TOP, marginTopBottom); constraintSet.connect(targetLayoutId, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START); constraintSet.connect(targetLayoutId, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END); boxContainer.orientation = LinearLayout.HORIZONTAL }
                 "top_right" -> { constraintSet.connect(targetLayoutId, ConstraintSet.TOP, ConstraintSet.PARENT_ID, ConstraintSet.TOP, marginTopBottom); constraintSet.connect(targetLayoutId, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END, marginHorizontal); boxContainer.orientation = LinearLayout.VERTICAL }
-                else -> { constraintSet.connect(targetLayoutId, ConstraintSet.BOTTOM, ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM, 140); constraintSet.connect(targetLayoutId, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START); constraintSet.connect(targetLayoutId, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END); boxContainer.orientation = LinearLayout.HORIZONTAL }
+                else -> { constraintSet.connect(targetLayoutId, ConstraintSet.BOTTOM, ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM, bottomOffset); constraintSet.connect(targetLayoutId, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START); constraintSet.connect(targetLayoutId, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END); boxContainer.orientation = LinearLayout.HORIZONTAL }
             }
         }
 
         if (isThumbnailEnabled && isCameraMode) {
-            constraintSet.constrainWidth(thumbContainerId, (120 * resources.displayMetrics.density).toInt())
-            constraintSet.constrainHeight(thumbContainerId, (120 * resources.displayMetrics.density).toInt())
-            val thumbBottomMargin = 30
+            val thumbSize = if (isPhone) toPx(84) else toPx(120)
+            thumbImageFrame?.layoutParams = LinearLayout.LayoutParams(thumbSize, thumbSize)
+            constraintSet.constrainWidth(thumbContainerId, thumbSize)
+            constraintSet.constrainHeight(thumbContainerId, ConstraintSet.WRAP_CONTENT)
+            val thumbBottomMargin = if (isPhone) toPx(12) else 30
+            val thumbStartMargin = if (isPhone) toPx(12) else 40
+            val thumbGap = if (isPhone) toPx(8) else 30
             if (osdStyle == "banner" && isOsdEnabled) {
                 when (position) {
                     "bottom" -> {
-                        constraintSet.connect(thumbContainerId, ConstraintSet.BOTTOM, targetLayoutId, ConstraintSet.TOP, 30)
-                        constraintSet.connect(thumbContainerId, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START, 40)
+                        constraintSet.connect(thumbContainerId, ConstraintSet.BOTTOM, targetLayoutId, ConstraintSet.TOP, thumbGap)
+                        constraintSet.connect(thumbContainerId, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START, thumbStartMargin)
                     }
                     "left" -> {
                         constraintSet.connect(thumbContainerId, ConstraintSet.BOTTOM, ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM, thumbBottomMargin)
-                        constraintSet.connect(thumbContainerId, ConstraintSet.START, targetLayoutId, ConstraintSet.END, 30)
+                        constraintSet.connect(thumbContainerId, ConstraintSet.START, targetLayoutId, ConstraintSet.END, thumbGap)
                     }
                     else -> {
                         constraintSet.connect(thumbContainerId, ConstraintSet.BOTTOM, ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM, thumbBottomMargin)
-                        constraintSet.connect(thumbContainerId, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START, 40)
+                        constraintSet.connect(thumbContainerId, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START, thumbStartMargin)
                     }
                 }
             } else {
                 constraintSet.connect(thumbContainerId, ConstraintSet.BOTTOM, ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM, thumbBottomMargin)
-                constraintSet.connect(thumbContainerId, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START, 40)
+                constraintSet.connect(thumbContainerId, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START, thumbStartMargin)
             }
         } else constraintSet.setVisibility(thumbContainerId, ConstraintSet.GONE)
 
@@ -1617,12 +1766,20 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
     }
 
     private fun updateOsdTextForm(isSingleLine: Boolean) {
+        val isPhone = isSmartphoneMode()
         val views = arrayOf(tvOsdExtruder, tvOsdBed, tvOsdChamberSensor, tvOsdChamberHeater, tvOsdFanModel, tvOsdFanAux, tvOsdFanChamber, tvOsdProgress, tvOsdTime)
         views.forEach { tv ->
             tv?.let {
                 val lp = it.layoutParams as LinearLayout.LayoutParams
-                if (isSingleLine) { lp.width = LinearLayout.LayoutParams.WRAP_CONTENT; lp.setMargins(16, 4, 16, 4) }
-                else { lp.width = LinearLayout.LayoutParams.MATCH_PARENT; lp.setMargins(8, 2, 8, 2) }
+                if (isSingleLine) {
+                    lp.width = LinearLayout.LayoutParams.WRAP_CONTENT
+                    if (isPhone) lp.setMargins(toPx(4), toPx(1), toPx(4), toPx(1))
+                    else lp.setMargins(16, 4, 16, 4)
+                } else {
+                    lp.width = LinearLayout.LayoutParams.MATCH_PARENT
+                    if (isPhone) lp.setMargins(toPx(3), toPx(1), toPx(3), toPx(1))
+                    else lp.setMargins(8, 2, 8, 2)
+                }
                 it.layoutParams = lp
             }
         }
