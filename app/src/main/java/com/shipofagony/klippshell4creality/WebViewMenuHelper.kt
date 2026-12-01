@@ -17,7 +17,7 @@ import com.google.android.material.button.MaterialButton
 class WebViewMenuHelper(
     private val context: Context,
     private val prefs: SharedPreferences,
-    private val hostIp: String,
+    private val getHostIp: () -> String,
     private val isOsdEnabled: () -> Boolean,
     private val isThumbnailEnabled: () -> Boolean,
     private val onActionSelected: (MenuAction) -> Unit
@@ -52,6 +52,7 @@ class WebViewMenuHelper(
 
     fun showMenuOptionsDialog(isCameraMode: Boolean, showPillDialog: (String, Array<String>, Array<String?>?, (Int) -> Unit) -> Unit) {
         val isNight = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val currentHostIp = getHostIp()
 
         // Zentrale Sicherheitsabfrage-Funktion für NOT-AUS (erzwingt das Pill-Popup)
         val triggerEmergencyStopWithConfirmation = {
@@ -177,7 +178,11 @@ class WebViewMenuHelper(
             setOnClickListener { dialog.dismiss(); onActionSelected(MenuAction.ToggleOsd(!currentOsdEnabled)) }
         }
 
-        val currentStyleName = if ((prefs.getString("osd_style_$hostIp", "box") ?: "box") == "banner") getSafeString("osd_style_banner", "Leiste") else getSafeString("osd_style_box", "Box")
+        val currentStyleName = if ((prefs.getString("osd_style_$currentHostIp", "box") ?: "box") == "banner") {
+            getSafeString("osd_style_banner", "Leiste")
+        } else {
+            getSafeString("osd_style_box", "Box")
+        }
         val btnRightStyle = MaterialButton(context).apply {
             text = getSafeString("menu_osd_style_title", "Stil") + ": " + currentStyleName
             isAllCaps = false; textSize = 15f; cornerRadius = 100

@@ -4,33 +4,281 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_rounded"
-    android:backgroundTint="#20FFFFFF"
+    android:backgroundTint="#DE1A1D20"
     android:gravity="center"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:padding="6dp">
 
     <ImageView
         android:id="@+id/ivWidgetPrinterIcon"
-        android:layout_width="55dp"
-        android:layout_height="55dp"
-        android:layout_marginBottom="6dp"
-        android:src="@drawable/printer_k2plus"
-        android:scaleType="centerInside" />
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:layout_marginBottom="2dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/printer_k2plus" />
 
     <TextView
         android:id="@+id/tvWidgetPrinterName"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:ellipsize="end"
         android:gravity="center"
+        android:maxLines="1"
         android:textColor="#FFFFFF"
-        android:textSize="14sp"
+        android:textSize="13sp"
         android:textStyle="bold" />
 
+    <ImageView
+        android:id="@+id/vWidgetHeaderDivider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="3dp"
+        android:layout_marginBottom="2dp"
+        android:background="#33FFFFFF"
+        android:contentDescription="@null"
+        android:visibility="gone" />
+
     <TextView
-        android:id="@+id/tvWidgetPrinterIp"
+        android:id="@+id/tvWidgetFilamentHeader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="2dp"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textColor="#99FFFFFF"
+        android:textSize="8.5sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/llWidgetFilamentsRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <!-- Slot 1 (CFS 1A oder Spulenhalter ohne CFS) -->
+        <LinearLayout
+            android:id="@+id/llWidgetSlot0"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingHorizontal="1dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/ivWidgetSlotDot0"
+                android:layout_width="11dp"
+                android:layout_height="11dp"
+                android:layout_marginBottom="1dp"
+                android:contentDescription="@null" />
+
+            <TextView
+                android:id="@+id/tvWidgetSlotMat0"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:maxLines="1"
+                android:textColor="#E6FFFFFF"
+                android:textSize="8.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/vWidgetSlotDiv1"
+            android:layout_width="1dp"
+            android:layout_height="match_parent"
+            android:layout_marginVertical="1dp"
+            android:background="#33FFFFFF"
+            android:contentDescription="@null"
+            android:visibility="gone" />
+
+        <!-- Slot 2 (CFS 1B) -->
+        <LinearLayout
+            android:id="@+id/llWidgetSlot1"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingHorizontal="1dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/ivWidgetSlotDot1"
+                android:layout_width="11dp"
+                android:layout_height="11dp"
+                android:layout_marginBottom="1dp"
+                android:contentDescription="@null" />
+
+            <TextView
+                android:id="@+id/tvWidgetSlotMat1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:maxLines="1"
+                android:textColor="#E6FFFFFF"
+                android:textSize="8.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/vWidgetSlotDiv2"
+            android:layout_width="1dp"
+            android:layout_height="match_parent"
+            android:layout_marginVertical="1dp"
+            android:background="#33FFFFFF"
+            android:contentDescription="@null"
+            android:visibility="gone" />
+
+        <!-- Slot 3 (CFS 1C) -->
+        <LinearLayout
+            android:id="@+id/llWidgetSlot2"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingHorizontal="1dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/ivWidgetSlotDot2"
+                android:layout_width="11dp"
+                android:layout_height="11dp"
+                android:layout_marginBottom="1dp"
+                android:contentDescription="@null" />
+
+            <TextView
+                android:id="@+id/tvWidgetSlotMat2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:maxLines="1"
+                android:textColor="#E6FFFFFF"
+                android:textSize="8.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/vWidgetSlotDiv3"
+            android:layout_width="1dp"
+            android:layout_height="match_parent"
+            android:layout_marginVertical="1dp"
+            android:background="#33FFFFFF"
+            android:contentDescription="@null"
+            android:visibility="gone" />
+
+        <!-- Slot 4 (CFS 1D) -->
+        <LinearLayout
+            android:id="@+id/llWidgetSlot3"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingHorizontal="1dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/ivWidgetSlotDot3"
+                android:layout_width="11dp"
+                android:layout_height="11dp"
+                android:layout_marginBottom="1dp"
+                android:contentDescription="@null" />
+
+            <TextView
+                android:id="@+id/tvWidgetSlotMat3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:maxLines="1"
+                android:textColor="#E6FFFFFF"
+                android:textSize="8.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Deutlichere Trennung zwischen CFS 1 und Spulenhalter -->
+        <ImageView
+            android:id="@+id/vWidgetSlotDiv4"
+            android:layout_width="1.5dp"
+            android:layout_height="match_parent"
+            android:layout_marginVertical="1dp"
+            android:background="#66FFFFFF"
+            android:contentDescription="@null"
+            android:visibility="gone" />
+
+        <!-- Slot 5 (Spulenhalter) -->
+        <LinearLayout
+            android:id="@+id/llWidgetSlot4"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingHorizontal="1dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/ivWidgetSlotDot4"
+                android:layout_width="11dp"
+                android:layout_height="11dp"
+                android:layout_marginBottom="1dp"
+                android:contentDescription="@null" />
+
+            <TextView
+                android:id="@+id/tvWidgetSlotMat4"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:maxLines="1"
+                android:textColor="#E6FFFFFF"
+                android:textSize="8.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <ProgressBar
+        android:id="@+id/pbWidgetPrintProgress"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="5dp"
+        android:layout_marginTop="4dp"
+        android:max="100"
+        android:progress="0"
+        android:progressBackgroundTint="#40FFFFFF"
+        android:progressTint="#4CAF50"
+        android:visibility="visible" />
+
+    <TextView
+        android:id="@+id/tvWidgetPrintStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:gravity="center"
+        android:textColor="#4CAF50"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/tvWidgetPrintName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="1dp"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="1"
         android:textColor="#CCFFFFFF"
-        android:textSize="11sp" />
+        android:textSize="9.5sp"
+        android:visibility="gone" />
 </LinearLayout>

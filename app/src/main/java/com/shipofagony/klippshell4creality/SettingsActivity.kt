@@ -17,6 +17,7 @@ import android.text.Html
 import android.text.method.LinkMovementMethod
 import android.text.util.Linkify
 import android.util.Log
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -45,6 +46,7 @@ class SettingsActivity : AppCompatActivity() {
 
     private companion object {
         const val HELPER_APP_URL = "https://github.com/Ship-of-Agony/KlippShell-Helper"
+        const val MORE_PROJECTS_URL = "https://github.com/Ship-of-Agony?tab=repositories"
     }
 
     private lateinit var scrollPanelSettings: ScrollView
@@ -63,6 +65,7 @@ class SettingsActivity : AppCompatActivity() {
 
     private lateinit var tvLicensesLink: TextView
     private lateinit var tvAboutContactLink: TextView
+    private var tvMoreProjectsLink: TextView? = null
 
     private var currentMenuLayer = 0
     private lateinit var prefs: SharedPreferences
@@ -443,6 +446,8 @@ class SettingsActivity : AppCompatActivity() {
             (v as TextView).setTextColor(if (hasFocus) targetBorderColor else Color.parseColor("#2196F3"))
         }
 
+        injectMoreProjectsLink()
+
         setupSaverPagePill(R.id.btnPillSaver30, 30 * 60 * 1000L)
         setupSaverPagePill(R.id.btnPillSaver60, 60 * 60 * 1000L)
         setupSaverPagePill(R.id.btnPillSaver90, 90 * 60 * 1000L)
@@ -508,6 +513,71 @@ class SettingsActivity : AppCompatActivity() {
                 tvSettingsTitle.text = getString(R.string.settings_title)
             }
         }
+    }
+
+    private fun injectMoreProjectsLink() {
+        val parent = tvAboutContactLink.parent as? ViewGroup ?: return
+        val contactIndex = parent.indexOfChild(tvAboutContactLink)
+        if (contactIndex == -1) return
+
+        // Abstände der angrenzenden Links sanft angleichen, damit alle drei Zeilen harmonisch wirken
+        (tvAboutContactLink.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
+            if (lp.bottomMargin > toPx(8)) {
+                lp.bottomMargin = toPx(6)
+                tvAboutContactLink.layoutParams = lp
+            }
+        }
+        (tvLicensesLink.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
+            if (lp.topMargin > toPx(8)) {
+                lp.topMargin = toPx(6)
+                tvLicensesLink.layoutParams = lp
+            }
+        }
+
+        val linkView = TextView(this).apply {
+            id = View.generateViewId()
+            text = getString(R.string.about_more_projects)
+            setTextColor(Color.parseColor("#2196F3"))
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, tvAboutContactLink.textSize)
+            typeface = tvAboutContactLink.typeface
+            gravity = Gravity.CENTER
+            isClickable = true
+            isFocusable = true
+            setPadding(
+                tvAboutContactLink.paddingLeft.coerceAtLeast(toPx(8)),
+                toPx(4),
+                tvAboutContactLink.paddingRight.coerceAtLeast(toPx(8)),
+                toPx(4)
+            )
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+                setMargins(0, toPx(4), 0, toPx(4))
+            }
+            setOnClickListener {
+                openExternalUrl(MORE_PROJECTS_URL)
+            }
+            onFocusChangeListener = View.OnFocusChangeListener { v, hasFocus ->
+                v.animate().scaleX(if (hasFocus) 1.08f else 1.0f).scaleY(if (hasFocus) 1.08f else 1.0f).setDuration(150).start()
+                (v as TextView).setTextColor(if (hasFocus) targetBorderColor else Color.parseColor("#2196F3"))
+            }
+        }
+
+        parent.addView(linkView, contactIndex + 1)
+
+        // Falls im XML feste D-Pad-Fokusketten definiert sind, den neuen Link sauber dazwischenhängen
+        if (tvAboutContactLink.nextFocusDownId != View.NO_ID) {
+            linkView.nextFocusDownId = tvAboutContactLink.nextFocusDownId
+            tvAboutContactLink.nextFocusDownId = linkView.id
+        }
+        if (tvLicensesLink.nextFocusUpId != View.NO_ID) {
+            linkView.nextFocusUpId = tvLicensesLink.nextFocusUpId
+            tvLicensesLink.nextFocusUpId = linkView.id
+        }
+
+        tvMoreProjectsLink = linkView
     }
 
     private fun safeRecreate() {

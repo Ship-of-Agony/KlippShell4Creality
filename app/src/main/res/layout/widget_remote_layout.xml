@@ -4,12 +4,11 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_rounded"
-    android:backgroundTint="#2196F3">
+    android:backgroundTint="#DE1A1D20">
 
     <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         android:gravity="center"
         android:orientation="vertical"
         android:padding="4dp">
@@ -17,19 +16,31 @@
         <ImageView
             android:layout_width="32dp"
             android:layout_height="32dp"
-            android:src="@drawable/ic_trackpad_mouse"
-            android:contentDescription="@null" />
+            android:contentDescription="@null"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_remote_control" />
 
         <TextView
             android:id="@+id/tvWidgetRemoteTitle"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="1"
             android:text="@string/widget_remote_label"
             android:textColor="#FFFFFF"
-            android:textSize="11sp"
-            android:textStyle="bold"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:gravity="center"
             android:maxLines="1"
-            android:ellipsize="end" />
+            android:text="@string/app_name"
+            android:textColor="#99FFFFFF"
+            android:textSize="8sp" />
     </LinearLayout>
 </FrameLayout>

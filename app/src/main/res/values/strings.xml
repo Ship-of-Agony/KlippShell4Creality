@@ -43,6 +43,9 @@
     <string name="view_option_interface">Klipper OS</string>
     <string name="toast_view_changed_success">Standard-Ansicht geändert ✓</string>
     <string name="reset_confirm_msg">Möchtest du diesen Drucker wirklich entfernen?</string>
+    <string name="btn_choose_printer_image">Eigenes Bild</string>
+    <string name="btn_reset_printer_image">Bild zurücksetzen</string>
+    <string name="toast_image_load_error">Bild konnte nicht geladen werden</string>
 
     <!-- BLOCK 3: NETZWERK-SCANNER -->
     <string name="btn_search_network">Netzwerk durchsuchen</string>
@@ -259,11 +262,16 @@ Oder nutze einfach die KlippShellHelper Erweiterung:<br>
     <string name="widget_printer_title">KlippShell</string>
     <string name="widget_printer_empty">Keine Drucker gefunden</string>
     <string name="widget_printer_unknown">Unbekannt</string>
-    <string name="widget_remote_label">Remote</string>
     <string name="widget_remote_config_title">Drucker für Remote wählen</string>
     <string name="widget_remote_name_format">%s Fernbedienung</string>
     <string name="widget_config_no_printers_error">Bitte zuerst Drucker in der App anlegen!</string>
     <string name="widget_remote_default_title">Fernbedienung</string>
+    <string name="widget_printer_label">Drucker</string>
+    <string name="widget_printer_desc">Live-Druckfortschritt &amp; Schnellstart</string>
+    <string name="widget_remote_label">Fernbedienung</string>
+    <string name="widget_remote_desc">Companion TV-Fernbedienung</string>
+    <string name="widget_printer_config_title">Drucker für Widget wählen</string>
+    <string name="widget_printer_all">Alle verfügbaren Drucker</string>
 
     <!-- BLOCK 16: VERSIONIERUNG & MANUELLE OTA-UPDATE-ENGINE -->
     <string name="btn_check_updates">Update</string>
@@ -294,6 +302,7 @@ Oder nutze einfach die KlippShellHelper Erweiterung:<br>
     <string name="error_changelog_load">Changelog konnte nicht geladen werden.</string>
     <string name="error_faq_load">FAQ konnte nicht geladen werden.</string>
     <string name="error_licenses_load">Lizenzen konnten nicht geladen werden.</string>
+    <string name="about_more_projects">Weitere Projekte und Ideen entdecken</string>
 
     <!-- BLOCK 18: Remote Information Butten INFORMATION -->
     <string name="remote_hint_estop">Not-Stopp am Drucker auslösen</string>
@@ -334,5 +343,51 @@ Oder nutze einfach die KlippShellHelper Erweiterung:<br>
     <!-- BLOCK 20: WHATS NEW INFORMATIONSCENTRUM -->
     <string name="whats_new_title">Was ist neu</string>
     <string name="whats_new_btn">Verstanden</string>
+
+    <!-- BLOCK 21: PRINTER INFO DIALOG -->
+    <string name="btn_printer_info">Info</string>
+    <string name="printer_info_loading">Lade Druckerdaten…</string>
+    <string name="printer_info_status_label">Status</string>
+    <string name="printer_info_nozzle">Düse</string>
+    <string name="printer_info_bed">Bett</string>
+    <string name="printer_info_active">Aktiv</string>
+    <string name="printer_state_printing">Druckt</string>
+    <string name="printer_state_paused">Pausiert</string>
+    <string name="printer_state_complete">Fertig</string>
+    <string name="printer_state_error">Fehler</string>
+    <string name="printer_state_cancelled">Abgebrochen</string>
+    <string name="printer_state_ready">Bereit</string>
+    <string name="printer_info_recent_prints">Letzte lokale Drucke</string>
+    <string name="printer_info_no_files">Keine lokalen G-Code-Dateien gefunden.</string>
+    <string name="printer_info_start_title">Druck starten?</string>
+    <string name="printer_info_start_confirm">Ja, Druckbett ist frei – Starten</string>
+    <string name="printer_info_start_success">Druck gestartet: %1\$s ✓</string>
+    <string name="printer_info_start_failed">Druck konnte nicht gestartet werden</string>
+    <string name="printer_info_refresh">↻ Aktualisieren</string>
+    <string name="printer_info_spool_holder">Spulenhalter</string>
+    <string name="printer_info_spool_empty">Leer</string>
+    <string name="printer_info_btn_back">Zurück</string>
+
+    <!-- BLOCK 22: FILAMENT FARBEN -->
+    <string name="color_black">Schwarz</string>
+    <string name="color_white">Weiß</string>
+    <string name="color_gray">Grau</string>
+    <string name="color_silver">Silber</string>
+    <string name="color_red">Rot</string>
+    <string name="color_dark_red">Dunkelrot</string>
+    <string name="color_orange">Orange</string>
+    <string name="color_yellow">Gelb</string>
+    <string name="color_gold">Gold</string>
+    <string name="color_green">Grün</string>
+    <string name="color_light_green">Hellgrün</string>
+    <string name="color_dark_green">Dunkelgrün</string>
+    <string name="color_cyan">Türkis</string>
+    <string name="color_blue">Blau</string>
+    <string name="color_light_blue">Hellblau</string>
+    <string name="color_dark_blue">Dunkelblau</string>
+    <string name="color_purple">Lila</string>
+    <string name="color_pink">Pink</string>
+    <string name="color_brown">Braun</string>
+    <string name="color_beige">Beige</string>
 
 </resources>

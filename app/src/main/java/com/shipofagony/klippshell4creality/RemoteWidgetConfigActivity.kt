@@ -1,39 +1,41 @@
 package com.shipofagony.klippshell4creality
 
+import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
-import android.content.res.Configuration
 import android.graphics.Color
-import android.graphics.Typeface
 import android.os.Bundle
-import android.view.Gravity
+import android.view.LayoutInflater
 import android.view.ViewGroup
+import android.view.Window
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.shape.CornerFamily
-import com.google.android.material.shape.ShapeAppearanceModel
 import org.json.JSONArray
 
 class RemoteWidgetConfigActivity : AppCompatActivity() {
 
     private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
 
+    private fun toPx(dp: Int): Int {
+        return (dp * resources.displayMetrics.density).toInt()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        supportRequestWindowFeature(Window.FEATURE_NO_TITLE)
         super.onCreate(savedInstanceState)
 
-        setResult(RESULT_CANCELED)
+        setResult(Activity.RESULT_CANCELED)
 
-        val extras = intent.extras
-        if (extras != null) {
-            appWidgetId = extras.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
-        }
+        appWidgetId = intent?.extras?.getInt(
+            AppWidgetManager.EXTRA_APPWIDGET_ID,
+            AppWidgetManager.INVALID_APPWIDGET_ID
+        ) ?: AppWidgetManager.INVALID_APPWIDGET_ID
+
         if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
             finish()
             return
@@ -41,7 +43,7 @@ class RemoteWidgetConfigActivity : AppCompatActivity() {
 
         val prefs = getSharedPreferences("KlippShellPrefs", Context.MODE_PRIVATE)
         val jsonStr = prefs.getString("printers_list", "[]") ?: "[]"
-        val printerArray = try { JSONArray(jsonStr) } catch (e: Exception) { JSONArray() }
+        val printerArray = try { JSONArray(jsonStr) } catch (_: Exception) { JSONArray() }
 
         if (printerArray.length() == 0) {
             showNoPrintersToast()
@@ -49,75 +51,57 @@ class RemoteWidgetConfigActivity : AppCompatActivity() {
             return
         }
 
-        val isNight = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-        val paddingPx = (16 * resources.displayMetrics.density).toInt()
+        val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_view, null)
+        setContentView(dialogView)
+        window?.setBackgroundDrawableResource(android.R.color.transparent)
 
-        val rootLayout = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(paddingPx, paddingPx, paddingPx, paddingPx)
-            setBackgroundColor(if (isNight) Color.parseColor("#252B2E") else Color.WHITE)
-            layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        dialogView.findViewById<TextView>(R.id.tvDialogTitle)?.text =
+            getString(R.string.widget_remote_config_title)
+
+        val container = dialogView.findViewById<LinearLayout>(R.id.buttonContainer) ?: run {
+            finish()
+            return
         }
 
-        val tvTitle = TextView(this).apply {
-            text = getString(R.string.widget_remote_config_title)
-            textSize = 18f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(if (isNight) Color.WHITE else Color.BLACK)
-            gravity = Gravity.CENTER
-            setPadding(0, 0, 0, (16 * resources.displayMetrics.density).toInt())
-        }
-        rootLayout.addView(tvTitle)
-
-        val scrollView = ScrollView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (200 * resources.displayMetrics.density).toInt())
-        }
-        val container = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        scrollView.addView(container)
-        rootLayout.addView(scrollView)
-
-        val defaultBgColor = ContextCompat.getColor(this, R.color.pill_normal_inactive)
-        val defaultTxtColor = ContextCompat.getColor(this, R.color.pill_normal_inactive_text)
         val savedTvIp = prefs.getString("last_master_tv_ip", "") ?: ""
 
         for (i in 0 until printerArray.length()) {
-            val obj = printerArray.getJSONObject(i)
+            val obj = printerArray.optJSONObject(i) ?: continue
             val name = obj.optString("name", getString(R.string.widget_printer_unknown))
 
             val btn = MaterialButton(this).apply {
                 text = name
                 isAllCaps = false
-                textSize = 16f
+                textSize = 15f
+                cornerRadius = 100
                 isFocusable = true
-                shapeAppearanceModel = ShapeAppearanceModel.builder().setAllCorners(CornerFamily.ROUNDED, 100f).build()
-                setPadding(0, (14 * resources.displayMetrics.density).toInt(), 0, (14 * resources.displayMetrics.density).toInt())
-                backgroundTintList = ColorStateList.valueOf(defaultBgColor)
-                setTextColor(defaultTxtColor)
-                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                    setMargins(0, (6 * resources.displayMetrics.density).toInt(), 0, (6 * resources.displayMetrics.density).toInt())
+                setPadding(toPx(16), toPx(14), toPx(16), toPx(14))
+                backgroundTintList = ColorStateList.valueOf(Color.WHITE)
+                setTextColor(Color.parseColor("#1A1D20"))
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    setMargins(0, toPx(6), 0, toPx(6))
                 }
 
                 setOnClickListener {
-                    val remoteName = getString(R.string.widget_remote_name_format, name)
-
-                    // Speichert die echte TV-Master-IP (falls bekannt) statt die Drucker-IP zu überschreiben
+                    // Speichert die echte TV-Master-IP (falls bekannt) und den reinen Druckernamen
                     prefs.edit()
                         .putString("widget_remote_ip_$appWidgetId", savedTvIp)
-                        .putString("widget_remote_name_$appWidgetId", remoteName)
+                        .putString("widget_remote_name_$appWidgetId", name)
                         .apply()
 
                     val appWidgetManager = AppWidgetManager.getInstance(this@RemoteWidgetConfigActivity)
                     RemoteWidgetProvider.updateAppWidget(this@RemoteWidgetConfigActivity, appWidgetManager, appWidgetId)
 
                     val resultValue = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-                    setResult(RESULT_OK, resultValue)
+                    setResult(Activity.RESULT_OK, resultValue)
                     finish()
                 }
             }
             container.addView(btn)
         }
-
-        setContentView(rootLayout)
     }
 
     private fun showNoPrintersToast() {

@@ -43,6 +43,9 @@
     <string name="view_option_interface">Klipper OS</string>
     <string name="toast_view_changed_success">Zmieniono widok domyślny ✓</string>
     <string name="reset_confirm_msg">Czy na pewno chcesz usunąć tę drukarkę?</string>
+    <string name="btn_choose_printer_image">Własny obraz</string>
+    <string name="btn_reset_printer_image">Resetuj obraz</string>
+    <string name="toast_image_load_error">Nie można załadować obrazu</string>
 
     <!-- BLOCK 3: NETZWERK-SCANNER -->
     <string name="btn_search_network">Przeszukaj sieć</string>
@@ -259,11 +262,16 @@ Lub po prostu użyj rozszerzenia KlippShellHelper:<br>
     <string name="widget_printer_title">KlippShell</string>
     <string name="widget_printer_empty">Nie znaleziono drukarek</string>
     <string name="widget_printer_unknown">Nieznana</string>
-    <string name="widget_remote_label">Pilot</string>
     <string name="widget_remote_config_title">Wybierz drukarkę dla pilota</string>
     <string name="widget_remote_name_format">Pilot %s</string>
     <string name="widget_config_no_printers_error">Najpierw dodaj drukarkę w aplikacji!</string>
     <string name="widget_remote_default_title">Pilot zdalnego sterowania</string>
+    <string name="widget_printer_label">Drukarka</string>
+    <string name="widget_printer_desc">Postęp druku i szybki start</string>
+    <string name="widget_remote_label">Pilot</string>
+    <string name="widget_remote_desc">Pilot Companion TV</string>
+    <string name="widget_printer_config_title">Wybierz drukarkę dla widżetu</string>
+    <string name="widget_printer_all">Wszystkie dostępne drukarki</string>
 
     <!-- BLOCK 16: VERSIONIERUNG & MANUELLE OTA-UPDATE-ENGINE -->
     <string name="btn_check_updates">Aktualizacja</string>
@@ -294,6 +302,7 @@ Lub po prostu użyj rozszerzenia KlippShellHelper:<br>
     <string name="error_changelog_load">Nie udało się załadować listy zmian.</string>
     <string name="error_faq_load">Nie udało się załadować FAQ.</string>
     <string name="error_licenses_load">Nie udało się załadować licencji.</string>
+    <string name="about_more_projects">Odkryj więcej projektów i pomysłów</string>
 
     <!-- BLOCK 18: Remote Information Butten INFORMATION -->
     <string name="remote_hint_estop">Wyzwól zatrzymanie awaryjne drukarki</string>
@@ -328,11 +337,57 @@ Lub po prostu użyj rozszerzenia KlippShellHelper:<br>
 
     <!-- BLOCK 19: WELCOME-TILE INITIAL INFORMATIONSCENTRUM -->
     <string name="welcome_tile_title">Witamy w KlippShell! 👋</string>
-    <string name="welcome_tile_msg">Miło Cię widzieć! Aby w pełni wykorzystać możliwości monitorowania drukarki, oto krótki przegląd głównych funkcji KlippShell oraz specyfiki niektórych telewizorów. KlippShell został zaprojektowany do płynnego działania na smartfonie, tablecie oraz Android TV.\n\n1️⃣ PIERWSZE KROKI\nDodaj poniżej swoją pierwszą drukarkę 3D. Obecnie uwzględniono prawie wszystkie modele dostępne na rynku. Jeśli korzystasz z innej drukarki opartej na Klipperze, wybierz \"Custom Printer\".\nUwaga: W zależności od modelu drukarki i konfiguracji sieci może być konieczne ręczne dostosowanie portów i adresów kamery. Automatyczne skanowanie sieci powinno jednak samodzielnie obsłużyć większość konfiguracji.\n⚠️ Jeśli nie otrzymujesz obrazu na żywo z drukarki, odwiedź https://github.com/DnG-Crafts/K2-Camera i zainstaluj poprawkę FIX. Niestety wymaga to dostępu root na drukarce!\n💡 Wskazówka: Długie naciśnięcie zapisanej drukarki w menu głównym otwiera opcje edycji, zmiany domyślnego widoku między transmisją na żywo a Klipper OS lub usunięcia drukarki.\n\n2️⃣ INTELIGENTNE STEROWANIE NA ŻYWO\nW trybie strumienia wideo wszystkim sterujesz za pomocą trzech dolnych przycisków:\n• Lewy przycisk: Otwiera menu wyświetlacza ekranowego (OSD), powiększenia wideo, PiP, oświetlenia komory, wygaszacza ekranu i proporcji obrazu.\n• Środkowy przycisk: Płynnie przełącza między Klipper OS (panelem sterowania) a samym podglądem z kamery.\n• Prawy przycisk: W każdej chwili bezpiecznie wraca do menu głównego.\n\n3️⃣ TRYB BEZPOŚREDNIEGO STARTU\nPo pomyślnym skonfigurowaniu drukarki możesz włączyć w ustawieniach tryb Bezpośredniego startu. Pozwala on przejść od razu do wybranego widoku drukarki przy uruchomieniu aplikacji.\n\n4️⃣ TRYB COMPANION\nDzięki KlippShell możesz używać urządzenia jako panelu TV (Master) lub jako pilota w smartfonie (Slave). Włącz tryb Companion w ustawieniach, aby wygodnie sterować telewizorem ze smartfona.\n\n5️⃣ OBRAZ W OBRAZIE (PiP)\nChociaż KlippShell w pełni obsługuje PiP, niektórzy producenci TV natywnie blokują tę funkcję. Bez obaw: w ustawieniach znajdziesz dokładną instrukcję, jak łatwo odblokować PiP na swoim TV za pomocą polecenia ADB!\n\n6️⃣ FUNKCJA TV „NOW LIVE”\nJeśli chcesz korzystać z kanału TV „Now Live”, ograniczenia producenta mogą uniemożliwić jego natywne wyświetlanie na ekranie głównym TV. W takim przypadku zalecamy użycie alternatywnego launchera TV, takiego jak „Projectivity Launcher”, aby w pełni korzystać z tej funkcji.</string>
+    <string name="welcome_tile_msg">Miło Cię widzieć! Aby w pełni wykorzystać możliwości monitorowania drukarki, oto krótki przegląd głównych funkcji KlippShell oraz specyfiki niektórych telewizorów. KlippShell został zaprojektowany do płynnego działania na smartfonie, tablecie oraz Android TV.\n\n1️⃣ PIERWSZE KROKI\nDodaj poniżej swoją pierwszą drukarkę 3D. Obecnie uwzględniono prawie wszystkie modele dostępne na rynku. Jeśli korzystasz z innej drukarki opartej na Klipperze, wybierz \"Custom Printer\".\nUwaga: W zależności od modelu drukarki i konfiguracji sieci może być konieczne ręczne dostosowanie portów i adresów kamery. Automatyczne skanowanie sieci powinno jednak samodzielnie obsłużyć większość konfiguracji.\n⚠️ Jeśli nie otrzymujesz obrazu na żywo z drukarki, odwiedź https://github.com/DnG-Crafts/K2-Camera i zainstaluj poprawkę FIX. Niestety wymaga to dostępu root na drukarce!\n💡 Wskazówka: Długie naciśnięcie zapisanej drukarki w menu głównym otwiera opcje edycji, zmiany domyślnego widoku między transmisją na żywo a Klipper OS lub usunięcia drukarki.\n\n2️⃣ INTELIGENTNE STEROWANIE NA ŻYWO\nW trybie strumienia wideo wszystkim sterujesz za pomocą trzech dolnych przycisków:\n• Lewy przycisk: Otwiera menu wyświetlacza ekranowego (OSD), powiększenia wideo, PiP, oświetlenia komory, wygaszacza ekranu i proporcji obrazu.\n• Środkowy przycisk: Plynnie przełącza między Klipper OS (panelem sterowania) a samym podglądem z kamery.\n• Prawy przycisk: W każdej chwili bezpiecznie wraca do menu głównego.\n\n3️⃣ TRYB BEZPOŚREDNIEGO STARTU\nPo pomyślnym skonfigurowaniu drukarki możesz włączyć w ustawieniach tryb Bezpośredniego startu. Pozwala on przejść od razu do wybranego widoku drukarki przy uruchomieniu aplikacji.\n\n4️⃣ TRYB COMPANION\nDzięki KlippShell możesz używać urządzenia jako panelu TV (Master) lub jako pilota w smartfonie (Slave). Włącz tryb Companion w ustawieniach, aby wygodnie sterować telewizorem ze smartfona.\n\n5️⃣ OBRAZ W OBRAZIE (PiP)\nChociaż KlippShell w pełni obsługuje PiP, niektórzy producenci TV natywnie blokują tę funkcję. Bez obaw: w ustawieniach znajdziesz dokładną instrukcję, jak łatwo odblokować PiP na swoim TV za pomocą polecenia ADB!\n\n6️⃣ FUNKCJA TV „NOW LIVE”\nJeśli chcesz korzystać z kanału TV „Now Live”, ograniczenia producenta mogą uniemożliwić jego natywne wyświetlanie na ekranie głównym TV. W takim przypadku zalecamy użycie alternatywnego launchera TV, takiego jak „Projectivity Launcher”, aby w pełni korzystać z tej funkcji.</string>
     <string name="welcome_tile_btn">Rozumiem i ukryj</string>
 
     <!-- BLOCK 20: WHATS NEW INFORMATIONSCENTRUM -->
     <string name="whats_new_title">Co nowego</string>
     <string name="whats_new_btn">Rozumiem</string>
+
+    <!-- BLOCK 21: PRINTER INFO DIALOG -->
+    <string name="btn_printer_info">Info</string>
+    <string name="printer_info_loading">Wczytywanie danych drukarki…</string>
+    <string name="printer_info_status_label">Status</string>
+    <string name="printer_info_nozzle">Dysza</string>
+    <string name="printer_info_bed">Stół</string>
+    <string name="printer_info_active">Aktywny</string>
+    <string name="printer_state_printing">Drukowanie</string>
+    <string name="printer_state_paused">Wstrzymano</string>
+    <string name="printer_state_complete">Zakończono</string>
+    <string name="printer_state_error">Błąd</string>
+    <string name="printer_state_cancelled">Anulowano</string>
+    <string name="printer_state_ready">Gotowa</string>
+    <string name="printer_info_recent_prints">Ostatnie lokalne wydruki</string>
+    <string name="printer_info_no_files">Nie znaleziono lokalnych plików G-code.</string>
+    <string name="printer_info_start_title">Rozpocząć wydruk?</string>
+    <string name="printer_info_start_confirm">Tak, stół jest pusty – Start</string>
+    <string name="printer_info_start_success">Rozpoczęto wydruk: %1$s ✓</string>
+    <string name="printer_info_start_failed">Nie udało się rozpocząć wydruku</string>
+    <string name="printer_info_refresh">↻ Odśwież</string>
+    <string name="printer_info_spool_holder">Uchwyt szpuli</string>
+    <string name="printer_info_spool_empty">Pusty</string>
+    <string name="printer_info_btn_back">Wstecz</string>
+
+    <!-- BLOCK 22: FILAMENT FARBEN -->
+    <string name="color_black">Czarny</string>
+    <string name="color_white">Biały</string>
+    <string name="color_gray">Szary</string>
+    <string name="color_silver">Srebrny</string>
+    <string name="color_red">Czerwony</string>
+    <string name="color_dark_red">Ciemnoczerwony</string>
+    <string name="color_orange">Pomarańczowy</string>
+    <string name="color_yellow">Żółty</string>
+    <string name="color_gold">Złoty</string>
+    <string name="color_green">Zielony</string>
+    <string name="color_light_green">Jasnozielony</string>
+    <string name="color_dark_green">Ciemnozielony</string>
+    <string name="color_cyan">Turkusowy</string>
+    <string name="color_blue">Niebieski</string>
+    <string name="color_light_blue">Jasnoniebieski</string>
+    <string name="color_dark_blue">Granatowy</string>
+    <string name="color_purple">Fioletowy</string>
+    <string name="color_pink">Różowy</string>
+    <string name="color_brown">Brązowy</string>
+    <string name="color_beige">Beżowy</string>
 
 </resources>

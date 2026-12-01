@@ -12,10 +12,10 @@ android {
         targetSdk = 36
 
         // Versionscode erhöht für den neuen Release Candidate (Upgrade-Sicherheit)
-        versionCode = 22
+        versionCode = 23
 
-        // Aktualisierte Release-Versionsnummer vom 30. November 2026
-        versionName = "0.9.5.30112026-rc"
+        // Aktualisierte Release-Versionsnummer vom 1. Dezember 2026
+        versionName = "0.9.6.01122026-rc"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

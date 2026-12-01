@@ -8,8 +8,13 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.content.res.ColorStateList
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.graphics.Matrix
+import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.media.ExifInterface
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -19,6 +24,7 @@ import android.os.Process
 import android.provider.Settings
 import android.text.Editable
 import android.text.InputType
+import android.text.TextUtils
 import android.text.TextWatcher
 import android.util.Log
 import android.view.Gravity
@@ -28,6 +34,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.*
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -38,8 +45,10 @@ import androidx.lifecycle.lifecycleScope
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkManager
+import coil.load
 import com.google.android.material.button.MaterialButton
 import java.io.File
+import java.io.FileOutputStream
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 import kotlin.system.exitProcess
@@ -59,6 +68,20 @@ class MainActivity : AppCompatActivity() {
         } catch (_: Exception) {
             fallback
         }
+    }
+
+    private fun getSafeFormatString(key: String, fallback: String, vararg args: Any): String {
+        return try {
+            val id = resources.getIdentifier(key, "string", packageName)
+            if (id != 0) getString(id, *args) else String.format(Locale.getDefault(), fallback, *args)
+        } catch (_: Exception) {
+            String.format(Locale.getDefault(), fallback, *args)
+        }
+    }
+
+    private fun getLocalizedColorName(colorKey: String): String {
+        if (colorKey.isBlank()) return ""
+        return getSafeString("color_$colorKey", "")
     }
 
     private val targetFocusBorderColor: Int
@@ -86,16 +109,23 @@ class MainActivity : AppCompatActivity() {
     private lateinit var containerAddPrinterForm: LinearLayout
     private lateinit var tvAddPrinterTitle: TextView
     private lateinit var btnSystemSelect: MaterialButton
+    private lateinit var containerCustomPrinterImage: LinearLayout
+    private lateinit var ivCustomPrinterPreview: ImageView
+    private lateinit var btnChoosePrinterImage: MaterialButton
+    private lateinit var btnResetPrinterImage: MaterialButton
 
     private var selectedSystemIndex = 0
     private var editingPrinterIndex: Int? = null
+    private var originalEditingImagePath: String = ""
+    private var pendingCustomImagePath: String = ""
+    private var tempPickedImagePath: String = ""
     private val mainHandler = Handler(Looper.getMainLooper())
     private var shouldRecreateOnReturn = false
 
-    // Genutzte Schnittstellen aus deinen angelegten Helpern
     private lateinit var otaUpdateManager: OtaUpdateManager
     private lateinit var networkScanHelper: NetworkScanHelper
     private lateinit var printerStorageHelper: PrinterStorageHelper
+    private lateinit var printerInfoHelper: PrinterInfoHelper
 
     private val printerMap = mapOf(
         "CR-10" to "cr_10", "CR-10 SE" to "cr_10se", "CR-10 Smart" to "cr_10smart",
@@ -130,6 +160,123 @@ class MainActivity : AppCompatActivity() {
         proceedWithAppInitialization()
     }
 
+    private val pickPrinterImageLauncher = registerForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri: Uri? ->
+        if (uri == null) return@registerForActivityResult
+        val savedPath = saveScaledPrinterImage(uri)
+        if (savedPath != null) {
+            if (tempPickedImagePath.isNotBlank() && tempPickedImagePath != originalEditingImagePath) {
+                deleteFileQuietly(tempPickedImagePath)
+            }
+            tempPickedImagePath = savedPath
+            pendingCustomImagePath = savedPath
+            updateCustomImagePreview()
+        } else {
+            showCenteredPillToast(getSafeString("toast_image_load_error", "Bild konnte nicht geladen werden"))
+        }
+    }
+
+    private fun deleteFileQuietly(path: String) {
+        if (path.isBlank()) return
+        try {
+            val f = File(path)
+            if (f.exists()) f.delete()
+        } catch (_: Exception) {}
+    }
+
+    private fun saveScaledPrinterImage(uri: Uri): String? {
+        return try {
+            val targetSize = 256
+            val boundsOpts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, boundsOpts) }
+            if (boundsOpts.outWidth <= 0 || boundsOpts.outHeight <= 0) return null
+
+            var sampleSize = 1
+            while ((boundsOpts.outWidth / sampleSize) >= targetSize * 2 && (boundsOpts.outHeight / sampleSize) >= targetSize * 2) {
+                sampleSize *= 2
+            }
+
+            val decodeOpts = BitmapFactory.Options().apply { inSampleSize = sampleSize }
+            var decoded = contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, decodeOpts) }
+                ?: return null
+
+            val rotationDegrees = try {
+                contentResolver.openInputStream(uri)?.use { input ->
+                    when (ExifInterface(input).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
+                        ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+                        ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+                        ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+                        else -> 0f
+                    }
+                } ?: 0f
+            } catch (_: Exception) {
+                0f
+            }
+
+            if (rotationDegrees != 0f) {
+                val matrix = Matrix().apply { postRotate(rotationDegrees) }
+                val rotated = Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true)
+                if (rotated !== decoded) decoded.recycle()
+                decoded = rotated
+            }
+
+            val minDim = minOf(decoded.width, decoded.height)
+            val cropX = (decoded.width - minDim) / 2
+            val cropY = (decoded.height - minDim) / 2
+            val square = Bitmap.createBitmap(decoded, cropX, cropY, minDim, minDim)
+            if (square !== decoded) decoded.recycle()
+
+            val scaled = if (square.width != targetSize || square.height != targetSize) {
+                val s = Bitmap.createScaledBitmap(square, targetSize, targetSize, true)
+                if (s !== square) square.recycle()
+                s
+            } else {
+                square
+            }
+
+            val dir = File(filesDir, "printer_images")
+            if (!dir.exists()) dir.mkdirs()
+            val outFile = File(dir, "printer_${System.currentTimeMillis()}.jpg")
+            FileOutputStream(outFile).use { out ->
+                scaled.compress(Bitmap.CompressFormat.JPEG, 85, out)
+            }
+            scaled.recycle()
+            outFile.absolutePath
+        } catch (e: Exception) {
+            Log.e("KlippShell", "Fehler beim Skalieren des Druckerbilds", e)
+            null
+        }
+    }
+
+    private fun loadPrinterImageInto(imageView: ImageView, modelName: String, customImagePath: String) {
+        val customFile = if (customImagePath.isNotBlank()) File(customImagePath) else null
+        if (customFile != null && customFile.exists()) {
+            val bmp = try { BitmapFactory.decodeFile(customFile.absolutePath) } catch (_: Exception) { null }
+            if (bmp != null) {
+                imageView.scaleType = ImageView.ScaleType.CENTER_CROP
+                imageView.background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = toPx(12).toFloat()
+                    setColor(Color.TRANSPARENT)
+                }
+                imageView.clipToOutline = true
+                imageView.setImageBitmap(bmp)
+                return
+            }
+        }
+        imageView.clipToOutline = false
+        imageView.background = null
+        imageView.scaleType = ImageView.ScaleType.CENTER_INSIDE
+        imageView.setImageResource(getPrinterImageResource(modelName))
+    }
+
+    private fun updateCustomImagePreview() {
+        val model = actvMainPrinterModel.text.toString().trim()
+        loadPrinterImageInto(ivCustomPrinterPreview, model, pendingCustomImagePath)
+        btnResetPrinterImage.visibility = if (pendingCustomImagePath.isNotBlank()) View.VISIBLE else View.GONE
+    }
+
     private fun checkAndRequestOverlayPermission() {
         if (!Settings.canDrawOverlays(this)) {
             showOverlayPermissionRationaleDialog()
@@ -147,29 +294,24 @@ class MainActivity : AppCompatActivity() {
         mainHandler.removeCallbacksAndMessages(null)
         currentFocus?.clearFocus()
 
-        // Synchron speichern, damit KlipperTvWorker auch bei späterem System-Aufruf sofort lautlos abbricht
         prefs.edit()
             .putBoolean("app_manually_exited", true)
             .putBoolean("last_known_online_state", false)
             .commit()
 
-        // Companion-Server sauber stoppen, um offene Sockets beim Neustart zu vermeiden
         try {
             KlippShellApp.instance?.companionServerManager?.stopServers()
         } catch (_: Exception) {}
 
-        // Laufende System-Benachrichtigungen der App aufräumen
         try {
             val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as AndroidNotificationManager
             notificationManager.cancelAll()
         } catch (_: Exception) {}
 
-        // Hintergrund-Worker synchron im IO-Thread abbrechen, bevor der Prozess beendet wird
         Thread {
             try {
                 val workManager = WorkManager.getInstance(applicationContext)
                 workManager.cancelUniqueWork("KlipperTvKachelWorker").result.get(1500, TimeUnit.MILLISECONDS)
-                workManager.cancelAllWork().result.get(1500, TimeUnit.MILLISECONDS)
             } catch (_: Exception) {}
 
             runOnUiThread {
@@ -250,9 +392,9 @@ class MainActivity : AppCompatActivity() {
 
         super.onCreate(savedInstanceState)
 
-        // Helper instanziieren
         printerStorageHelper = PrinterStorageHelper(prefs)
         networkScanHelper = NetworkScanHelper(lifecycleScope)
+        printerInfoHelper = PrinterInfoHelper(lifecycleScope, applicationContext)
         otaUpdateManager = OtaUpdateManager(this, lifecycleScope, packageName, cacheDir, { title, items, hexColors, onSelected -> showPillDialog(title, items, hexColors, onSelected) }, { msg -> showCenteredPillToast(msg) })
 
         val printerArray = printerStorageHelper.getPrintersList()
@@ -286,6 +428,34 @@ class MainActivity : AppCompatActivity() {
         containerAddPrinterForm = findViewById(R.id.containerAddPrinterForm)
         tvAddPrinterTitle = findViewById(R.id.tvAddPrinterTitle)
         btnSystemSelect = findViewById(R.id.btnSystemSelect)
+        containerCustomPrinterImage = findViewById(R.id.containerCustomPrinterImage)
+        ivCustomPrinterPreview = findViewById(R.id.ivCustomPrinterPreview)
+        btnChoosePrinterImage = findViewById(R.id.btnChoosePrinterImage)
+        btnResetPrinterImage = findViewById(R.id.btnResetPrinterImage)
+
+        if (isAndroidTV()) {
+            containerCustomPrinterImage.visibility = View.GONE
+        } else {
+            containerCustomPrinterImage.visibility = View.VISIBLE
+            btnChoosePrinterImage.setOnClickListener {
+                try {
+                    pickPrinterImageLauncher.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                    )
+                } catch (_: Exception) {
+                    showCenteredPillToast(getSafeString("toast_image_load_error", "Bild konnte nicht geladen werden"))
+                }
+            }
+            btnResetPrinterImage.setOnClickListener {
+                if (tempPickedImagePath.isNotBlank() && tempPickedImagePath != originalEditingImagePath) {
+                    deleteFileQuietly(tempPickedImagePath)
+                }
+                tempPickedImagePath = ""
+                pendingCustomImagePath = ""
+                updateCustomImagePreview()
+            }
+            updateCustomImagePreview()
+        }
 
         btnSystemSelect.text = "Port: 4408"
         etMainPrinterIP.inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
@@ -328,6 +498,7 @@ class MainActivity : AppCompatActivity() {
                 if (editingPrinterIndex == null || etMainPrinterName.text.isNullOrBlank()) {
                     etMainPrinterName.setText(it)
                 }
+                if (!isAndroidTV()) updateCustomImagePreview()
             }
         }
         actvMainPrinterModel.setOnClickListener { openModelGridMenu() }
@@ -368,7 +539,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // BRUCHSICHER UND HOCHGRADIG RESPONSIV: Erkennt dynamisch den übergeordneten XML-Layout-Typen ohne abzustürzen
         val btnExit = findViewById<Button>(R.id.btnExitApp)
         btnExit?.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#E53935")); btnExit?.setTextColor(Color.WHITE)
         btnExit?.setOnClickListener { exitAppCompletely() }
@@ -397,17 +567,27 @@ class MainActivity : AppCompatActivity() {
             if (name.isNotEmpty() && ip.isNotEmpty()) {
                 val editIdx = editingPrinterIndex
                 if (editIdx != null) {
-                    printerStorageHelper.updatePrinter(editIdx, name, ip, port, model)
-                    resetPrinterForm()
+                    val finalImagePath = pendingCustomImagePath
+                    if (originalEditingImagePath.isNotBlank() && originalEditingImagePath != finalImagePath) {
+                        deleteFileQuietly(originalEditingImagePath)
+                    }
+                    printerStorageHelper.updatePrinter(editIdx, name, ip, port, model, finalImagePath)
+                    tempPickedImagePath = ""
+                    originalEditingImagePath = ""
+                    pendingCustomImagePath = ""
+                    resetPrinterForm(discardTempImage = false)
                     showCenteredPillToast(getString(R.string.toast_printer_updated, name))
                     applyLanguageAndRefreshUI()
                 } else {
+                    val chosenImagePath = pendingCustomImagePath
                     showPillDialog(getString(R.string.settings_role_title), arrayOf(getString(R.string.settings_role_auto), getString(R.string.settings_role_master), getString(R.string.settings_role_slave))) { selectedRoleIndex ->
                         prefs.edit().putString("app_device_role", when (selectedRoleIndex) { 1 -> "master"; 2 -> "slave"; else -> "auto" }).apply()
                         KlippShellApp.instance?.restartCompanionServer()
                         showPillDialog(getString(R.string.choose_default_view_title), arrayOf(getString(R.string.view_option_camera), getString(R.string.view_option_interface))) { whichView ->
-                            printerStorageHelper.savePrinter(name, ip, port, model, if (whichView == 0) "camera" else "interface")
-                            resetPrinterForm()
+                            printerStorageHelper.savePrinter(name, ip, port, model, if (whichView == 0) "camera" else "interface", chosenImagePath)
+                            tempPickedImagePath = ""
+                            pendingCustomImagePath = ""
+                            resetPrinterForm(discardTempImage = false)
                             showCenteredPillToast(getString(R.string.printer_setup_success_format, name)); applyLanguageAndRefreshUI()
                         }
                     }
@@ -450,7 +630,18 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        arrayOf(findViewById(R.id.btnSearchNetwork), findViewById<Button>(R.id.btnAddMainPrinter), findViewById(R.id.btnExitApp), btnSystemSelect, etMainPrinterName, etMainPrinterIP, etMainPrinterPort, actvMainPrinterModel).forEach { btn ->
+        arrayOf(
+            findViewById(R.id.btnSearchNetwork),
+            findViewById<Button>(R.id.btnAddMainPrinter),
+            findViewById(R.id.btnExitApp),
+            btnSystemSelect,
+            btnChoosePrinterImage,
+            btnResetPrinterImage,
+            etMainPrinterName,
+            etMainPrinterIP,
+            etMainPrinterPort,
+            actvMainPrinterModel
+        ).forEach { btn ->
             btn?.isFocusable = true
             btn?.onFocusChangeListener = View.OnFocusChangeListener { v, hasFocus ->
                 v.animate().scaleX(if (hasFocus) 1.03f else 1.0f).scaleY(if (hasFocus) 1.03f else 1.0f).setDuration(150).start()
@@ -473,8 +664,14 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun resetPrinterForm() {
+    private fun resetPrinterForm(discardTempImage: Boolean = true) {
+        if (discardTempImage && tempPickedImagePath.isNotBlank() && tempPickedImagePath != originalEditingImagePath) {
+            deleteFileQuietly(tempPickedImagePath)
+        }
         editingPrinterIndex = null
+        originalEditingImagePath = ""
+        pendingCustomImagePath = ""
+        tempPickedImagePath = ""
         etMainPrinterName.text.clear()
         etMainPrinterIP.text.clear()
         etMainPrinterPort.text.clear()
@@ -485,14 +682,23 @@ class MainActivity : AppCompatActivity() {
         containerAddPrinterForm.visibility = View.GONE
         tvAddPrinterTitle.text = getString(R.string.add_printer_down)
         findViewById<Button>(R.id.btnAddMainPrinter)?.text = getString(R.string.btn_add)
+        if (!isAndroidTV()) updateCustomImagePreview()
     }
 
     private fun startEditingPrinter(index: Int, printer: org.json.JSONObject) {
+        if (tempPickedImagePath.isNotBlank() && tempPickedImagePath != originalEditingImagePath) {
+            deleteFileQuietly(tempPickedImagePath)
+        }
         editingPrinterIndex = index
         val name = printer.optString("name", "")
         val ip = printer.optString("ip", "")
         val port = printer.optString("port", "7125")
         val model = printer.optString("model", "")
+        val customPath = printer.optString("customImagePath", "")
+
+        originalEditingImagePath = customPath
+        pendingCustomImagePath = customPath
+        tempPickedImagePath = ""
 
         etMainPrinterName.setText(name)
         etMainPrinterIP.setText(ip)
@@ -522,6 +728,7 @@ class MainActivity : AppCompatActivity() {
         containerAddPrinterForm.visibility = View.VISIBLE
         tvAddPrinterTitle.text = getString(R.string.edit_printer_title)
         findViewById<Button>(R.id.btnAddMainPrinter)?.text = getString(R.string.btn_save_changes)
+        if (!isAndroidTV()) updateCustomImagePreview()
         etMainPrinterName.requestFocus()
     }
 
@@ -547,7 +754,6 @@ class MainActivity : AppCompatActivity() {
                     prefs.getBoolean("has_seen_welcome_tile", false) ||
                     printerStorageHelper.getPrintersList().length() > 0
 
-            // Bei echter Erstinstallation nur Version merken, keinen Update-Dialog anzeigen
             if (lastSeenVersionCode == -1L && !isExistingInstallation) {
                 prefs.edit().putLong("last_seen_version_code", currentVersionCode).apply()
                 return false
@@ -623,6 +829,518 @@ class MainActivity : AppCompatActivity() {
         btnOk.requestFocus()
     }
 
+    private fun showPrinterInfoDialog(printer: org.json.JSONObject) {
+        val printerName = printer.optString("name", getString(R.string.widget_printer_unknown))
+        val ip = printer.optString("ip", "").trim()
+        val port = printer.optString("port", "4408").trim()
+
+        val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_view, null)
+        val dialog = AlertDialog.Builder(this).setView(dialogView).create()
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialogView.findViewById<TextView>(R.id.tvDialogTitle)?.text = printerName
+        val dialogScrollView = dialogView.findViewById<ScrollView?>(R.id.dialogScrollView)
+        val contentHolder = dialogView.findViewById<LinearLayout>(R.id.buttonContainer) ?: return
+        val footerContainer = dialogView.findViewById<LinearLayout?>(R.id.dialogFooterContainer)
+
+        dialogScrollView?.let { sv ->
+            val maxScrollHeight = (resources.displayMetrics.heightPixels * if (isAndroidTV()) 0.50f else 0.56f).toInt()
+            sv.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, maxScrollHeight)
+        }
+
+        val isNightMode = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val textColor = if (isNightMode) Color.WHITE else Color.BLACK
+        val subTextColor = if (isNightMode) Color.parseColor("#B3FFFFFF") else Color.parseColor("#99000000")
+        val cardFillColor = if (isNightMode) Color.parseColor("#1AFFFFFF") else Color.parseColor("#0D000000")
+        val cardBorderColor = if (isNightMode) Color.parseColor("#33FFFFFF") else Color.parseColor("#26000000")
+
+        fun createActionPill(label: String, bgHex: String? = null, onClick: () -> Unit): MaterialButton {
+            return MaterialButton(this).apply {
+                text = label
+                isAllCaps = false
+                textSize = 14f
+                cornerRadius = 100
+                insetTop = 0
+                insetBottom = 0
+                setPadding(toPx(16), toPx(10), toPx(16), toPx(10))
+                if (bgHex != null) {
+                    backgroundTintList = ColorStateList.valueOf(Color.parseColor(bgHex))
+                    setTextColor(Color.WHITE)
+                } else {
+                    backgroundTintList = ColorStateList.valueOf(if (isNightMode) Color.parseColor("#33FFFFFF") else Color.parseColor("#1A888888"))
+                    setTextColor(textColor)
+                }
+                isFocusable = true
+                onFocusChangeListener = View.OnFocusChangeListener { v, hF ->
+                    v.animate().scaleX(if (hF) 1.03f else 1.0f).scaleY(if (hF) 1.03f else 1.0f).setDuration(100).start()
+                    if (v is MaterialButton) {
+                        v.strokeWidth = if (hF) 8 else 0
+                        v.strokeColor = if (hF) ColorStateList.valueOf(targetFocusBorderColor) else null
+                    }
+                }
+                setOnClickListener { onClick() }
+            }
+        }
+
+        fun renderLoading() {
+            contentHolder.removeAllViews()
+            contentHolder.gravity = Gravity.CENTER
+            contentHolder.addView(ProgressBar(this).apply {
+                setPadding(0, toPx(36), 0, toPx(12))
+                indeterminateTintList = ColorStateList.valueOf(Color.parseColor("#4CAF50"))
+            })
+            contentHolder.addView(TextView(this).apply {
+                text = getSafeString("printer_info_loading", "Lade Druckerdaten…")
+                textSize = 14f
+                setTextColor(subTextColor)
+                gravity = Gravity.CENTER
+                setPadding(0, 0, 0, toPx(24))
+            })
+        }
+
+        fun loadData(forceDbCheck: Boolean = false) {
+            renderLoading()
+            printerInfoHelper.fetchPrinterInfo(ip, port, forceDbCheck) { info ->
+                if (isFinishing || isDestroyed || !dialog.isShowing) return@fetchPrinterInfo
+                contentHolder.removeAllViews()
+                contentHolder.gravity = Gravity.TOP
+
+                if (!info.isOnline) {
+                    contentHolder.addView(TextView(this).apply {
+                        text = getSafeString("osd_printer_offline", "Drucker nicht erreichbar") + "\n($ip)"
+                        textSize = 15f
+                        setTextColor(Color.parseColor("#E53935"))
+                        gravity = Gravity.CENTER
+                        setPadding(toPx(12), toPx(32), toPx(12), toPx(24))
+                    })
+                    return@fetchPrinterInfo
+                }
+
+                // 1. Status, Temperaturen & Klipper-Build
+                val stateLabel = when (info.printState.lowercase(Locale.getDefault())) {
+                    "printing" -> getSafeString("printer_state_printing", "Druckt")
+                    "paused" -> getSafeString("printer_state_paused", "Pausiert")
+                    "complete" -> getSafeString("printer_state_complete", "Fertig")
+                    "error" -> getSafeString("printer_state_error", "Fehler")
+                    "cancelled" -> getSafeString("printer_state_cancelled", "Abgebrochen")
+                    else -> getSafeString("printer_state_ready", "Bereit")
+                }
+                val statusLabelPrefix = getSafeString("printer_info_status_label", "Status")
+                val nozzleLabel = getSafeString("printer_info_nozzle", "Düse")
+                val bedLabel = getSafeString("printer_info_bed", "Bett")
+                val activeLabel = getSafeString("printer_info_active", "Aktiv")
+                val emptyLabel = getSafeString("printer_info_spool_empty", "Leer")
+
+                val statusBox = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER_HORIZONTAL
+                    setPadding(toPx(14), toPx(10), toPx(14), toPx(10))
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.RECTANGLE
+                        cornerRadius = toPx(16).toFloat()
+                        setColor(cardFillColor)
+                        setStroke(toPx(1), cardBorderColor)
+                    }
+                    layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                        bottomMargin = toPx(12)
+                    }
+                }
+                statusBox.addView(TextView(this).apply {
+                    text = "$statusLabelPrefix: $stateLabel  •  $ip:${info.activePort}"
+                    textSize = 13f
+                    setTypeface(null, Typeface.BOLD)
+                    setTextColor(textColor)
+                    gravity = Gravity.CENTER
+                    layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                })
+                statusBox.addView(TextView(this).apply {
+                    text = String.format(
+                        Locale.getDefault(),
+                        "%s: %.1f° / %.0f°C   •   %s: %.1f° / %.0f°C",
+                        nozzleLabel, info.extruderTemp, info.extruderTarget,
+                        bedLabel, info.bedTemp, info.bedTarget
+                    )
+                    textSize = 12f
+                    setTextColor(subTextColor)
+                    gravity = Gravity.CENTER
+                    setPadding(0, toPx(4), 0, 0)
+                    layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                })
+                if (info.firmwareVersion.isNotEmpty()) {
+                    statusBox.addView(TextView(this).apply {
+                        text = "Klipper: ${info.firmwareVersion}"
+                        textSize = 11f
+                        setTextColor(subTextColor)
+                        gravity = Gravity.CENTER
+                        setPadding(0, toPx(4), 0, 0)
+                        maxLines = 1
+                        ellipsize = TextUtils.TruncateAt.END
+                        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                    })
+                }
+                contentHolder.addView(statusBox)
+
+                // 2. CFS / Filament-Slots (nur tatsächlich vorhandene Boxen)
+                if (info.cfsBoxes.isNotEmpty()) {
+                    info.cfsBoxes.forEach { box ->
+                        val cfsCard = LinearLayout(this).apply {
+                            orientation = LinearLayout.VERTICAL
+                            gravity = Gravity.CENTER_HORIZONTAL
+                            setPadding(toPx(12), toPx(10), toPx(12), toPx(10))
+                            background = GradientDrawable().apply {
+                                shape = GradientDrawable.RECTANGLE
+                                cornerRadius = toPx(16).toFloat()
+                                setColor(cardFillColor)
+                                setStroke(toPx(1), cardBorderColor)
+                            }
+                            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                                bottomMargin = toPx(12)
+                            }
+                        }
+
+                        val headerText = buildString {
+                            append(if (box.boxId == "MMU") "MMU" else "CFS ${box.boxNumber}")
+                            if (box.temperature.isNotEmpty() && !box.temperature.equals("None", ignoreCase = true) && box.temperature != "--") {
+                                append("  •  ${box.temperature}°C")
+                            }
+                            if (box.humidity.isNotEmpty() && !box.humidity.equals("None", ignoreCase = true) && box.humidity != "--") {
+                                append("  •  ${box.humidity}%")
+                            }
+                            if (box.activeSlotLabel.isNotEmpty() && !box.activeSlotLabel.startsWith("{")) {
+                                append("  •  $activeLabel: ${box.activeSlotLabel}")
+                            }
+                        }
+                        cfsCard.addView(TextView(this).apply {
+                            text = headerText
+                            textSize = 13f
+                            setTypeface(null, Typeface.BOLD)
+                            setTextColor(textColor)
+                            gravity = Gravity.CENTER
+                            setPadding(0, 0, 0, toPx(8))
+                            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                        })
+
+                        val slotsRow = LinearLayout(this).apply {
+                            orientation = LinearLayout.HORIZONTAL
+                            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                        }
+
+                        box.slots.forEach { slot ->
+                            val slotTile = LinearLayout(this).apply {
+                                orientation = LinearLayout.VERTICAL
+                                gravity = Gravity.CENTER
+                                setPadding(toPx(4), toPx(8), toPx(4), toPx(8))
+                                background = GradientDrawable().apply {
+                                    shape = GradientDrawable.RECTANGLE
+                                    cornerRadius = toPx(12).toFloat()
+                                    setColor(if (slot.isLoaded) Color.parseColor("#264CAF50") else Color.TRANSPARENT)
+                                    setStroke(
+                                        toPx(if (slot.isLoaded) 2 else 1),
+                                        if (slot.isLoaded) Color.parseColor("#4CAF50") else cardBorderColor
+                                    )
+                                }
+                                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                                    setMargins(toPx(3), 0, toPx(3), 0)
+                                }
+                            }
+
+                            val parsedColor = try { Color.parseColor(slot.colorHex) } catch (_: Exception) { Color.GRAY }
+                            val colorDot = View(this).apply {
+                                layoutParams = LinearLayout.LayoutParams(toPx(22), toPx(22)).apply {
+                                    bottomMargin = toPx(4)
+                                }
+                                background = GradientDrawable().apply {
+                                    shape = GradientDrawable.OVAL
+                                    setColor(parsedColor)
+                                    setStroke(toPx(1), if (isNightMode) Color.parseColor("#80FFFFFF") else Color.parseColor("#66000000"))
+                                }
+                            }
+                            slotTile.addView(colorDot)
+
+                            slotTile.addView(TextView(this).apply {
+                                text = slot.displayLabel
+                                textSize = 11f
+                                setTypeface(null, Typeface.BOLD)
+                                setTextColor(textColor)
+                                gravity = Gravity.CENTER
+                            })
+
+                            val slotColorLabel = if (slot.isLoaded) getLocalizedColorName(slot.colorKey) else ""
+                            if (slotColorLabel.isNotEmpty()) {
+                                slotTile.addView(TextView(this).apply {
+                                    text = slotColorLabel
+                                    textSize = 10f
+                                    setTextColor(subTextColor)
+                                    gravity = Gravity.CENTER
+                                    maxLines = 1
+                                    ellipsize = TextUtils.TruncateAt.END
+                                })
+                            }
+
+                            val slotMaterialText = when {
+                                !slot.isLoaded -> emptyLabel
+                                slot.material.isNotBlank() -> slot.material
+                                else -> "—"
+                            }
+                            slotTile.addView(TextView(this).apply {
+                                text = slotMaterialText
+                                textSize = 11f
+                                setTextColor(if (slot.isLoaded) textColor else subTextColor)
+                                gravity = Gravity.CENTER
+                                maxLines = 1
+                                ellipsize = TextUtils.TruncateAt.END
+                            })
+
+                            slotTile.addView(TextView(this).apply {
+                                text = if (slot.remainPercent >= 0) "${slot.remainPercent}%" else "—"
+                                textSize = 10f
+                                setTextColor(if (slot.isLoaded) Color.parseColor("#4CAF50") else subTextColor)
+                                gravity = Gravity.CENTER
+                            })
+
+                            slotsRow.addView(slotTile)
+                        }
+
+                        cfsCard.addView(slotsRow)
+                        contentHolder.addView(cfsCard)
+                    }
+                }
+
+                // 2b. Externer Spulenhalter (wird IMMER angezeigt, auch bei Druckern ohne CFS)
+                val spool = info.spoolHolder ?: PrinterInfoHelper.SpoolHolderInfo(
+                    colorHex = "#666666",
+                    colorKey = "",
+                    material = "",
+                    isEmpty = true
+                )
+                val spoolCard = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER
+                    setPadding(toPx(14), toPx(10), toPx(14), toPx(10))
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.RECTANGLE
+                        cornerRadius = toPx(16).toFloat()
+                        setColor(cardFillColor)
+                        setStroke(toPx(1), cardBorderColor)
+                    }
+                    layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                        bottomMargin = toPx(12)
+                    }
+                }
+
+                val parsedSpoolColor = try { Color.parseColor(spool.colorHex) } catch (_: Exception) { Color.GRAY }
+                val spoolDot = View(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(toPx(20), toPx(20)).apply {
+                        marginEnd = toPx(10)
+                    }
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.OVAL
+                        setColor(parsedSpoolColor)
+                        setStroke(toPx(1), if (isNightMode) Color.parseColor("#80FFFFFF") else Color.parseColor("#66000000"))
+                    }
+                }
+
+                val spoolTitle = getSafeString("printer_info_spool_holder", "Spulenhalter")
+                val spoolColorLabel = if (spool.isEmpty) "" else getLocalizedColorName(spool.colorKey)
+                val spoolValue = when {
+                    spool.isEmpty -> emptyLabel
+                    spoolColorLabel.isNotEmpty() && spool.material.isNotBlank() -> "$spoolColorLabel · ${spool.material}"
+                    spool.material.isNotBlank() -> spool.material
+                    spoolColorLabel.isNotEmpty() -> spoolColorLabel
+                    else -> "—"
+                }
+
+                val tvSpoolInfo = TextView(this).apply {
+                    text = "$spoolTitle  •  $spoolValue"
+                    textSize = 13f
+                    setTypeface(null, Typeface.BOLD)
+                    setTextColor(if (spool.isEmpty) subTextColor else textColor)
+                    gravity = Gravity.CENTER_VERTICAL
+                }
+
+                spoolCard.addView(spoolDot)
+                spoolCard.addView(tvSpoolInfo)
+                contentHolder.addView(spoolCard)
+
+                // 3. Letzte 5 lokale Drucke
+                val recentPrintsCard = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER_HORIZONTAL
+                    clipChildren = false
+                    clipToPadding = false
+                    setPadding(toPx(12), toPx(10), toPx(12), toPx(10))
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.RECTANGLE
+                        cornerRadius = toPx(16).toFloat()
+                        setColor(cardFillColor)
+                        setStroke(toPx(1), cardBorderColor)
+                    }
+                    layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                        bottomMargin = toPx(4)
+                    }
+                }
+
+                recentPrintsCard.addView(TextView(this).apply {
+                    text = getSafeString("printer_info_recent_prints", "Letzte lokale Drucke")
+                    textSize = 13f
+                    setTypeface(null, Typeface.BOLD)
+                    setTextColor(textColor)
+                    gravity = Gravity.CENTER
+                    setPadding(0, 0, 0, toPx(8))
+                    layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                })
+
+                if (info.recentFiles.isEmpty()) {
+                    recentPrintsCard.addView(TextView(this).apply {
+                        text = getSafeString("printer_info_no_files", "Keine lokalen G-Code-Dateien gefunden.")
+                        textSize = 12f
+                        setTextColor(subTextColor)
+                        gravity = Gravity.CENTER
+                        setPadding(toPx(4), toPx(4), toPx(4), toPx(6))
+                        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                    })
+                } else {
+                    info.recentFiles.forEachIndexed { index, file ->
+                        val rowBg = GradientDrawable().apply {
+                            shape = GradientDrawable.RECTANGLE
+                            cornerRadius = toPx(14).toFloat()
+                            setColor(if (isNightMode) Color.parseColor("#14FFFFFF") else Color.parseColor("#0A000000"))
+                            setStroke(toPx(1), cardBorderColor)
+                        }
+                        val fileRow = LinearLayout(this).apply {
+                            orientation = LinearLayout.HORIZONTAL
+                            gravity = Gravity.CENTER_VERTICAL
+                            isFocusable = true
+                            isClickable = true
+                            background = rowBg
+                            setPadding(toPx(8), toPx(6), toPx(12), toPx(6))
+                            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                                marginStart = toPx(4)
+                                marginEnd = toPx(4)
+                                bottomMargin = if (index == info.recentFiles.lastIndex) toPx(2) else toPx(6)
+                            }
+                            onFocusChangeListener = View.OnFocusChangeListener { v, hF ->
+                                v.animate().scaleX(if (hF) 1.02f else 1.0f).scaleY(if (hF) 1.02f else 1.0f).setDuration(100).start()
+                                rowBg.setStroke(
+                                    if (hF) toPx(2) else toPx(1),
+                                    if (hF) targetFocusBorderColor else cardBorderColor
+                                )
+                            }
+                            setOnClickListener {
+                                val startTitle = getSafeString("printer_info_start_title", "Druck starten?")
+                                val startConfirm = getSafeString("printer_info_start_confirm", "Ja, Druckbett ist frei – Starten")
+                                showPillDialog(
+                                    "$startTitle\n${file.displayName}",
+                                    arrayOf(startConfirm, getString(R.string.cancel)),
+                                    arrayOf("#4CAF50", null)
+                                ) { confirm ->
+                                    if (confirm == 0) {
+                                        printerInfoHelper.startPrint(ip, info.activePort, file.path) { started ->
+                                            if (!isFinishing && !isDestroyed) {
+                                                if (started) {
+                                                    showCenteredPillToast(
+                                                        getSafeFormatString(
+                                                            "printer_info_start_success",
+                                                            "Druck gestartet: %1\$s ✓",
+                                                            file.displayName
+                                                        )
+                                                    )
+                                                    dialog.dismiss()
+                                                } else {
+                                                    showCenteredPillToast(
+                                                        getSafeString(
+                                                            "printer_info_start_failed",
+                                                            "Druck konnte nicht gestartet werden"
+                                                        )
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        val ivThumb = ImageView(this).apply {
+                            layoutParams = LinearLayout.LayoutParams(toPx(40), toPx(40)).apply {
+                                marginEnd = toPx(10)
+                            }
+                            scaleType = ImageView.ScaleType.CENTER_CROP
+                            background = GradientDrawable().apply {
+                                shape = GradientDrawable.RECTANGLE
+                                cornerRadius = toPx(10).toFloat()
+                                setColor(if (isNightMode) Color.parseColor("#26FFFFFF") else Color.parseColor("#1A000000"))
+                            }
+                            clipToOutline = true
+                        }
+                        when {
+                            file.thumbnailBitmap != null -> {
+                                ivThumb.setImageBitmap(file.thumbnailBitmap)
+                            }
+                            file.thumbnailUrl.isNotEmpty() -> {
+                                ivThumb.load(file.thumbnailUrl) {
+                                    crossfade(true)
+                                    placeholder(R.mipmap.ic_launcher)
+                                    error(R.mipmap.ic_launcher)
+                                }
+                            }
+                            else -> {
+                                ivThumb.setImageResource(R.mipmap.ic_launcher)
+                                ivThumb.alpha = 0.55f
+                            }
+                        }
+
+                        val tvFileName = TextView(this).apply {
+                            text = file.displayName
+                            textSize = 13f
+                            setTextColor(textColor)
+                            maxLines = 2
+                            ellipsize = TextUtils.TruncateAt.END
+                            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                        }
+
+                        fileRow.addView(ivThumb)
+                        fileRow.addView(tvFileName)
+                        recentPrintsCard.addView(fileRow)
+                    }
+                }
+                contentHolder.addView(recentPrintsCard)
+            }
+        }
+
+        val footerRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            clipChildren = false
+            clipToPadding = false
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+        val btnRefresh = createActionPill(getSafeString("printer_info_refresh", "↻ Aktualisieren"), null) { loadData(forceDbCheck = true) }.apply {
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginEnd = toPx(6)
+            }
+        }
+        val btnClose = createActionPill(getSafeString("printer_info_btn_back", "Zurück"), "#4CAF50") { dialog.dismiss() }.apply {
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginStart = toPx(6)
+            }
+        }
+        footerRow.addView(btnRefresh)
+        footerRow.addView(btnClose)
+
+        if (footerContainer != null) {
+            footerContainer.removeAllViews()
+            footerContainer.visibility = View.VISIBLE
+            footerContainer.addView(footerRow)
+        } else {
+            contentHolder.addView(footerRow)
+        }
+
+        dialog.setOnDismissListener { KlippShellApp.instance?.registerActiveDialog(null) }
+        dialog.show()
+        KlippShellApp.instance?.registerActiveDialog(dialog)
+        btnClose.requestFocus()
+        loadData(forceDbCheck = false)
+    }
+
     private fun proceedWithAppInitialization() {
         if (!checkAndShowChangelogDialog()) {
             focusInitialElement()
@@ -665,7 +1383,6 @@ class MainActivity : AppCompatActivity() {
         val hasSeenWelcome = prefs.getBoolean("has_seen_welcome_tile", false)
         tvNoPrinter.visibility = if (list.length() == 0 && hasSeenWelcome) View.VISIBLE else View.GONE
 
-        // Das Formular öffnet sich bei leerer Liste NUR, wenn das Willkommens-Kachel-Widget bereits geschlossen wurde
         if (list.length() == 0 && hasSeenWelcome) {
             containerAddPrinterForm.isVisible = true
             tvAddPrinterTitle.text = getString(R.string.add_printer_up)
@@ -685,37 +1402,53 @@ class MainActivity : AppCompatActivity() {
 
         if (!hasSeenWelcome) containerPrinters.addView(createWelcomeTile(isNightMode))
 
+        val infoPillBgColor = if (isNightMode) Color.parseColor("#26FFFFFF") else Color.parseColor("#14000000")
+        val infoPillTextColor = if (isNightMode) Color.WHITE else Color.BLACK
+
         for (i in 0 until list.length()) {
             val printer = list.optJSONObject(i) ?: continue
-            val itemView = LayoutInflater.from(this).inflate(R.layout.printer_item, containerPrinters, false).apply {
+
+            val printerFrame = LinearLayout(this).apply {
+                orientation = if (useHorizontalLayout) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+                gravity = if (useHorizontalLayout) Gravity.CENTER_HORIZONTAL else Gravity.CENTER_VERTICAL
+                clipChildren = false
+                clipToPadding = false
+                layoutParams = when {
+                    useHorizontalLayout && isCompactPortraitPhone && list.length() == 2 -> {
+                        LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                            setMargins(toPx(6), toPx(10), toPx(6), toPx(10))
+                            gravity = Gravity.CENTER_VERTICAL
+                        }
+                    }
+                    useHorizontalLayout && isCompactPortraitPhone -> {
+                        LinearLayout.LayoutParams(toPx(220), ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                            setMargins(toPx(8), toPx(10), toPx(8), toPx(10))
+                            gravity = Gravity.CENTER_VERTICAL
+                        }
+                    }
+                    useHorizontalLayout -> {
+                        LinearLayout.LayoutParams(toPx(280), ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                            setMargins(toPx(16), toPx(10), toPx(16), toPx(10))
+                            gravity = Gravity.CENTER_VERTICAL
+                        }
+                    }
+                    else -> {
+                        LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                            setMargins(toPx(16), toPx(10), toPx(16), toPx(10))
+                        }
+                    }
+                }
+            }
+
+            val itemView = LayoutInflater.from(this).inflate(R.layout.printer_item, printerFrame, false).apply {
                 isFocusable = true
                 background = background?.mutate()
             }
 
-            itemView.layoutParams = when {
-                useHorizontalLayout && isCompactPortraitPhone && list.length() == 2 -> {
-                    LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
-                        setMargins(toPx(6), toPx(12), toPx(6), toPx(12))
-                        gravity = Gravity.CENTER_VERTICAL
-                    }
-                }
-                useHorizontalLayout && isCompactPortraitPhone -> {
-                    LinearLayout.LayoutParams(toPx(220), ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                        setMargins(toPx(8), toPx(12), toPx(8), toPx(12))
-                        gravity = Gravity.CENTER_VERTICAL
-                    }
-                }
-                useHorizontalLayout -> {
-                    LinearLayout.LayoutParams(toPx(280), ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                        setMargins(toPx(16), toPx(12), toPx(16), toPx(12))
-                        gravity = Gravity.CENTER_VERTICAL
-                    }
-                }
-                else -> {
-                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                        setMargins(toPx(16), toPx(12), toPx(16), toPx(12))
-                    }
-                }
+            itemView.layoutParams = if (useHorizontalLayout) {
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            } else {
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             }
 
             if (useHorizontalLayout && itemView is LinearLayout) {
@@ -745,7 +1478,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             itemView.findViewById<ImageView>(R.id.ivPrinterIcon)?.let { icon ->
-                icon.setImageResource(getPrinterImageResource(printer.optString("model", "")))
+                loadPrinterImageInto(icon, printer.optString("model", ""), printer.optString("customImagePath", ""))
                 if (useHorizontalLayout) {
                     val iconSize = if (isCompactPortraitPhone && list.length() == 2) toPx(72) else toPx(90)
                     icon.layoutParams = LinearLayout.LayoutParams(iconSize, iconSize).apply {
@@ -805,15 +1538,52 @@ class MainActivity : AppCompatActivity() {
                 }
                 true
             }
-            containerPrinters.addView(itemView)
+
+            val btnInfoPill = MaterialButton(this).apply {
+                text = if (useHorizontalLayout) "ℹ  ${getSafeString("btn_printer_info", "Info")}" else "ℹ"
+                isAllCaps = false
+                textSize = if (useHorizontalLayout) 13f else 16f
+                cornerRadius = 100
+                minWidth = 0
+                minimumWidth = 0
+                minHeight = 0
+                minimumHeight = 0
+                insetTop = 0
+                insetBottom = 0
+                backgroundTintList = ColorStateList.valueOf(infoPillBgColor)
+                setTextColor(infoPillTextColor)
+                isFocusable = true
+                if (useHorizontalLayout) {
+                    setPadding(toPx(12), toPx(7), toPx(12), toPx(7))
+                    layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                        topMargin = toPx(8)
+                    }
+                } else {
+                    setPadding(toPx(14), toPx(12), toPx(14), toPx(12))
+                    layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                        marginStart = toPx(8)
+                    }
+                }
+                onFocusChangeListener = View.OnFocusChangeListener { v, hF ->
+                    v.animate().scaleX(if (hF) 1.04f else 1.0f).scaleY(if (hF) 1.04f else 1.0f).setDuration(120).start()
+                    if (v is MaterialButton) {
+                        v.strokeWidth = if (hF) toPx(2) else 0
+                        v.strokeColor = if (hF) ColorStateList.valueOf(targetFocusBorderColor) else null
+                    }
+                }
+                setOnClickListener { showPrinterInfoDialog(printer) }
+            }
+
+            printerFrame.addView(itemView)
+            printerFrame.addView(btnInfoPill)
+            containerPrinters.addView(printerFrame)
         }
 
-        // ANTI-KOLLAPS PROTECTOR: Verhindert das Hochschießen des Beenden-Buttons bei einer leeren Liste
         val btnExit = findViewById<Button>(R.id.btnExitApp)
         btnExit?.layoutParams?.let { currentParams ->
             if (currentParams is LinearLayout.LayoutParams) {
                 if (list.length() == 0 && !hasSeenWelcome) {
-                    currentParams.topMargin = toPx(280) // Drückt den Button im leeren Zustand sauber nach unten
+                    currentParams.topMargin = toPx(280)
                 } else {
                     currentParams.topMargin = toPx(24)
                 }
@@ -834,6 +1604,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnSearchNetwork)?.text = getString(R.string.btn_search_network)
         findViewById<Button>(R.id.btnAddMainPrinter)?.text = getString(if (editingPrinterIndex != null) R.string.btn_save_changes else R.string.btn_add)
         findViewById<Button>(R.id.btnExitApp)?.text = getString(R.string.btn_exit)
+        btnChoosePrinterImage.text = getSafeString("btn_choose_printer_image", "Eigenes Bild")
 
         etMainPrinterName.hint = getString(R.string.printer_name_hint); etMainPrinterIP.hint = getString(R.string.printer_ip_hint)
         etMainPrinterPort.hint = getString(R.string.printer_port_hint); actvMainPrinterModel.hint = getString(R.string.printer_model_hint)
@@ -1028,5 +1799,12 @@ class MainActivity : AppCompatActivity() {
         btnAccept.requestFocus()
     }
 
-    override fun onDestroy() { mainHandler.removeCallbacksAndMessages(null); currentFocus?.clearFocus(); super.onDestroy() }
+    override fun onDestroy() {
+        if (tempPickedImagePath.isNotBlank() && tempPickedImagePath != originalEditingImagePath) {
+            deleteFileQuietly(tempPickedImagePath)
+        }
+        mainHandler.removeCallbacksAndMessages(null)
+        currentFocus?.clearFocus()
+        super.onDestroy()
+    }
 }
