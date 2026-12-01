@@ -92,11 +92,15 @@ The helper application runs on your Windows PC and uses automated ADB commands t
 
 ---
 
-## ✅ Recent Fixes & Improvements (v0.9.5)
+## ✅ Recent Fixes & Improvements (v0.9.6)
 
-- **OTA Updater (Version & Asset Fix):** Separated 8-digit date suffixes (e.g. 30112026) from semantic version segments (e.g. 0.9.4.1, 0.9.5, 1.0.1) so hotfix releases are reliably detected, and added targeted .apk asset selection
-- **OSD Remaining Print Time:** Added dynamic port fallback (active/saved port, 7125, 4408) with lightweight, capped startup retries to fetch slicer estimated_time without overloading low-resource Android TV boxes
-- **OSD Fan Animation:** Fixed reverse rotation on the auxiliary fan and capped maximum rotation step angles to prevent optical counter-rotation at high fan speeds (75–100%)
+- **Printer Home Widget (2×2) & Per-Widget Selection:** Added compact 5-column live filament readout (CFS 1 slots 1A–1D + Spool Holder) with color dots, material names, custom empty-spool indicator, cleaned active print object name below the progress bar, transparent refresh button, Custom Printer preset support, and a new configuration dialog to display either all printers or a single selected printer per widget instance
+- **Remote Control Widget (1×1):** Redesigned as a compact 1×1 widget in the unified dark translucent theme with a scalable vector remote icon, streamlined title showing only the printer name, and corrected widget provider metadata
+- **Unified Widget Configuration Dialogs:** Styled both widget selection dialogs with a borderless dark rounded card theme and high-contrast white printer buttons
+- **Custom Printer Image:** Added custom printer image selection on smartphones and tablets (cleanly hidden on Android TV) with automatic EXIF orientation fix, square center-cropping, and 256×256 px downscaling for main screen cards and the 2×2 home widget
+- **Active Print Object Name:** Displays the cleaned print object name directly below the live preview thumbnail (stripping file extensions and slicer material/time tags) with zero extra network load
+- **Smartphone Compact OSD & Style Fix:** Automatically reduces OSD text, icon sizes, padding, and thumbnail dimensions in smartphone mode without affecting Android TV or tablet layouts, and fixed the OSD style menu label and active selection highlight (Box / Bar)
+- **Unified Material, Color & Port Engine:** Synchronized widget and Android TV launcher worker with the printer info dialog's dynamic port priority (saved port, 4408, 7125), localized labels, and local/asset material database resolution
 
 ---
 
@@ -116,6 +120,18 @@ The helper application runs on your Windows PC and uses automated ADB commands t
 
 ## 🛡️ Security & Google Certification
 - 🛡️ **Google Play Protect Certification Roadmap:** KlippShell is strictly designed around official Android security policies. The code architecture is prepared for official Google Ecosystem Certification targeted for September 2026, ensuring absolute device compliance, verified sandboxing, and smooth sideloading compatibility across certified Android TV installations without OS ecosystem warnings.
+
+---
+
+## 🧪 Test Environment
+
+KlippShell 4 Creality is actively tested across physical hardware and virtual devices to ensure reliable network communication, adaptive layouts, and smooth D-Pad navigation across all supported form factors:
+
+- **3D Printers:** Creality K1C, Creality K2 Plus
+- **Android TV:** Various TCL Android TV models
+- **Smartphones:** OnePlus 13, Nubia Flip 5G, HMD Skyline
+- **Tablets:** Lenovo Tab Plus
+- **Emulators:** Android Studio Emulators (Smartphone, Tablet, and Android TV profiles)
 
 ---
 
@@ -182,4 +198,4 @@ This application proudly utilizes the following open-source libraries, framework
 
 ## ❤️ Core Inspiration & Acknowledgements
 - **KlippHub by DnG Crafts:** This application is heavily inspired by the great project KlippHub. This sparked the vision of being able to conveniently monitor a 3D printer on the TV right from the comfort of the couch. Special thanks go to DnG for the tireless support, as well as for all the other valuable contributions (such as the Cfs RFID application) for the entire 3D printing community!
-- **Development Support:** Google Gemini (AI) – for assistance in error analysis, code refactoring, and resolving complex crashes.
+- **Development Support:** Google Gemini – for assistance in error analysis.
