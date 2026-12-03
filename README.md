@@ -92,12 +92,12 @@ The helper application runs on your Windows PC and uses automated ADB commands t
 
 ---
 
-## ✅ Recent Fixes & Improvements (v0.9.6.1)
+## ✅ Recent Fixes & Improvements (v0.9.6.2)
 
-- **Added 6 new languages DA, FI, IT, NL, PT, TR**
-- **Integrated info buttons into printer cards**
-- **Added marquee scrolling for long print names**
-- **Reordered 2×2 widget slots (Spool Holder first)**
+- **Added JSON backup & restore**: (with native TV backup picker)
+- **Added screensaver background dimming slider**: (20%–100%)
+- **Fixed**: clipped TV dialog buttons & D-Pad text scrolling
+- **Expanded FAQ:** (Backup/ADB & Projectivy)
 
 ---
 
