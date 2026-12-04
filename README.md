@@ -77,27 +77,26 @@ This fix injects the required parameters into Moonraker and provides an alternat
 
 ---
 
-## ⚡ Optional Desktop Companion (KlippShell Helper)
+## ⚡ Optional Desktop Companion (KlippShell Helper Suite 2.0)
 
 To unlock the full potential of KlippShell on hardware-restricted Android TV or Fire TV systems, we provide a multi-language desktop companion tool. 
 
-👉 **Repository:** [KlippShell-Helper](https://github.com/Ship-of-Agony/KlippShell-Helper)
+👉 **Repository:** [KlippShell-Helper](https://github.com/Ship-of-Agony/KlippShell-Helper) Suite 2.0
 
-The helper application runs on your Windows PC and uses automated ADB commands to permanently grant key system permissions to KlippShell with a single click:
-1. **Natives PiP** (`PICTURE_IN_PICTURE`)
-2. **TV Overlay / System Alert Window** (`SYSTEM_ALERT_WINDOW`)
-3. **Doze Whitelist** (Prevents Android from killing the background monitoring service)
 
-*Note: It includes a built-in localization engine supporting **EN, DE, ES, FR, PL, CS, and RU** alongside an automated reset/undo option.*
+**KlippShell Helper Suite 2.0 ** runs on your Windows PC and simplifies setup, permissions, and maintenance for **KlippShell4Creality** on Android TV, Google TV, smartphones, and tablets via ADB.
+
+* **1-Click System Permissions:** Grants or revokes key permissions automatically (`PICTURE_IN_PICTURE`, `SYSTEM_ALERT_WINDOW`, `REQUEST_INSTALL_PACKAGES`, Doze whitelist, notifications, and TV home screen channel initialization).
+* **Setup & Network Scan:** Guided wizard, Wi-Fi network scan (including mDNS / wireless debugging on Android 11+ and printer discovery), and pairing code support.
+* **Backup Presets & App Control:** Pushes `klippshell_backup.json` presets to your device, installs/updates APKs from GitHub or local files, manages/freezes apps, and includes an ADB terminal with quick commands.
 
 ---
 
-## ✅ Recent Fixes & Improvements (v0.9.6.2)
+## ✅ Recent Fixes & Improvements (v0.9.6.3)
 
-- **Added JSON backup & restore**: (with native TV backup picker)
-- **Added screensaver background dimming slider**: (20%–100%)
-- **Fixed**: clipped TV dialog buttons & D-Pad text scrolling
-- **Expanded FAQ:** (Backup/ADB & Projectivy)
+- **Unified backup & restore folder to Download/KlippShell/ on all devices**
+- **Added Android 11+ storage access support for direct file explorer & USB backups**
+- **Added native Android TV GitHub projects browser with direct APK installer**
 
 ---
 
