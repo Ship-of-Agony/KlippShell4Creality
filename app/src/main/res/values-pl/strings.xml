@@ -173,6 +173,10 @@
     <string name="notify_btn_error">Zamknij</string>
     <string name="notify_btn_success">Super</string>
     <string name="notify_btn_default">OK</string>
+    <string name="notify_title_paused">Druk wstrzymany</string>
+    <string name="notify_msg_paused">Druk został nieoczekiwanie wstrzymany. Sprawdź drukarkę.</string>
+    <string name="notify_reason_spaghetti">Wykrywanie AI / spaghetti zostało uruchomione</string>
+    <string name="notify_reason_filament">Brak filamentu lub zadziałał czujnik</string>
 
     <!-- BLOCK 10: COMPANION & NETZWERK-FERNBEDIENUNG -->
     <string name="settings_role_title">Tryb Companion</string>
@@ -251,6 +255,7 @@ Lub po prostu użyj rozszerzenia KlippShellHelper:<br>
     <string name="screensaver_90">90 minutach</string>
     <string name="screensaver_120">120 minutach</string>
     <string name="screensaver_off">Wyłączony</string>
+    <string name="screensaver_dim_label">Przyciemnienie tła: %1$d%%</string>
 
     <!-- BLOCK 14: DATENSCHUTZ- & ERSTEINRICHTUNGS-RATIONALE -->
     <string name="perm_dialog_title">Sieć i prywatność</string>
@@ -389,5 +394,47 @@ Lub po prostu użyj rozszerzenia KlippShellHelper:<br>
     <string name="color_pink">Różowy</string>
     <string name="color_brown">Brązowy</string>
     <string name="color_beige">Beżowy</string>
+
+    <!-- BLOCK 23: BACKUP & RESTORE -->
+    <string name="btn_backup_restore">Kopia zapasowa i przywracanie</string>
+    <string name="backup_restore_title">Kopia zapasowa i przywracanie</string>
+    <string name="backup_export_btn">Eksportuj konfigurację</string>
+    <string name="backup_import_btn">Importuj konfigurację</string>
+    <string name="backup_export_success">Kopia zapasowa zapisana ✓</string>
+    <string name="backup_export_fallback_success">Zapisano kopię: %1$s</string>
+    <string name="backup_export_error">Nie udało się zapisać kopii</string>
+    <string name="backup_import_success">Przywrócono kopię (%1$d drukarek) ✓</string>
+    <string name="backup_import_not_found">Nie znaleziono pliku kopii: %1$s</string>
+    <string name="backup_import_error">Nie udało się wczytać kopii</string>
+
+    <!-- Block 24: Przeglądarka projektów GitHub (Android TV) -->
+    <string name="github_browser_not_found">Nie znaleziono przeglądarki: %1$s</string>
+    <string name="github_projects_title">Projekty GitHub (%1$s)</string>
+    <string name="github_loading_projects">Ładowanie projektów z GitHub (%1$s)…</string>
+    <string name="github_no_projects">Nie znaleziono publicznych projektów.</string>
+    <string name="github_no_description">Brak opisu.</string>
+    <string name="github_error_no_connection">Brak połączenia</string>
+    <string name="github_error_load_projects">Błąd ładowania projektów:\n%1$s</string>
+    <string name="github_loading_release">Ładowanie najnowszego wydania dla %1$s…</string>
+    <string name="github_no_release">Brak opublikowanych wydań dla %1$s.</string>
+    <string name="github_current_version">Najnowsza wersja: %1$s</string>
+    <string name="github_no_assets">Brak plików do pobrania w tym wydaniu.</string>
+    <string name="github_download_and_install">Pobierz i zainstaluj (%1$s)</string>
+    <string name="github_download_file">Pobierz (%1$s)</string>
+    <string name="github_error_unknown">Nieznany błąd</string>
+    <string name="github_error_load_release">Nie udało się załadować wydania:\n%1$s</string>
+    <string name="github_download_title">Pobieranie</string>
+    <string name="github_downloading_progress">Pobieranie %1$s… (%2$d %%)</string>
+    <string name="github_downloading_indeterminate">Pobieranie %1$s…</string>
+    <string name="github_download_complete_title">Pobieranie zakończone</string>
+    <string name="github_download_saved_at">Zapisano w:\n%1$s</string>
+    <string name="github_download_failed_title">Pobieranie nie powiodło się</string>
+    <string name="github_error_download_unknown">Nieznany błąd podczas pobierania.</string>
+    <string name="github_apk_downloaded_title">Pobrano plik APK</string>
+    <string name="github_apk_launch_fallback">Plik został zapisany, ale nie można go uruchomić bezpośrednio.\n\nŚcieżka:\n%1$s</string>
+    <string name="github_size_unknown">Nieznany rozmiar</string>
+    <string name="github_btn_close">Zamknij</string>
+    <string name="github_btn_back">Wstecz</string>
+    <string name="github_btn_ok">OK</string>
 
 </resources>

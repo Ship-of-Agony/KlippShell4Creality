@@ -173,6 +173,10 @@
     <string name="notify_btn_error">Kapat</string>
     <string name="notify_btn_success">Harika</string>
     <string name="notify_btn_default">Tamam</string>
+    <string name="notify_title_paused">Baskı duraklatıldı</string>
+    <string name="notify_msg_paused">Baskı beklenmedik şekilde duraklatıldı. Lütfen yazıcıyı kontrol edin.</string>
+    <string name="notify_reason_spaghetti">YZ / spagetti algılama tetiklendi</string>
+    <string name="notify_reason_filament">Filament bitti veya sensör tetiklendi</string>
 
     <!-- BLOCK 10: COMPANION & NETZWERK-FERNBEDIENUNG -->
     <string name="settings_role_title">Companion Bölümü</string>
@@ -251,6 +255,7 @@ Veya doğrudan KlippShellHelper aracını kullanın:<br>
     <string name="screensaver_90">90 dakika</string>
     <string name="screensaver_120">120 dakika</string>
     <string name="screensaver_off">Devre dışı</string>
+    <string name="screensaver_dim_label">Arka plan karartma: %1$d%%</string>
 
     <!-- BLOCK 14: DATENSCHUTZ- & ERSTEINRICHTUNGS-RATIONALE -->
     <string name="perm_dialog_title">Ağ &amp; Gizlilik</string>
@@ -389,5 +394,47 @@ Veya doğrudan KlippShellHelper aracını kullanın:<br>
     <string name="color_pink">Pembe</string>
     <string name="color_brown">Kahverengi</string>
     <string name="color_beige">Bej</string>
+
+    <!-- BLOCK 23: BACKUP & RESTORE -->
+    <string name="btn_backup_restore">Yedekle ve Geri Yükle</string>
+    <string name="backup_restore_title">Yedekle ve Geri Yükle</string>
+    <string name="backup_export_btn">Yapılandırmayı dışa aktar</string>
+    <string name="backup_import_btn">Yapılandırmayı içe aktar</string>
+    <string name="backup_export_success">Yedek başarıyla kaydedildi ✓</string>
+    <string name="backup_export_fallback_success">Yedek kaydedildi: %1$s</string>
+    <string name="backup_export_error">Yedek kaydedilemedi</string>
+    <string name="backup_import_success">Yedek geri yüklendi (%1$d yazıcı) ✓</string>
+    <string name="backup_import_not_found">Yedek dosyası bulunamadı: %1$s</string>
+    <string name="backup_import_error">Yedek yüklenemedi</string>
+
+    <!-- Block 24: GitHub Projeleri Tarayıcısı (Android TV) -->
+    <string name="github_browser_not_found">Tarayıcı bulunamadı: %1$s</string>
+    <string name="github_projects_title">GitHub Projeleri (%1$s)</string>
+    <string name="github_loading_projects">GitHub projeleri yükleniyor (%1$s)…</string>
+    <string name="github_no_projects">Herkese açık proje bulunamadı.</string>
+    <string name="github_no_description">Açıklama girilmemiş.</string>
+    <string name="github_error_no_connection">Bağlantı yok</string>
+    <string name="github_error_load_projects">Projeler yüklenirken hata oluştu:\n%1$s</string>
+    <string name="github_loading_release">%1$s için son sürüm yükleniyor…</string>
+    <string name="github_no_release">%1$s için henüz yayınlanmış bir sürüm yok.</string>
+    <string name="github_current_version">Son sürüm: %1$s</string>
+    <string name="github_no_assets">Bu sürümde indirilebilir dosya yok.</string>
+    <string name="github_download_and_install">İndir ve yükle (%1$s)</string>
+    <string name="github_download_file">İndir (%1$s)</string>
+    <string name="github_error_unknown">Bilinmeyen hata</string>
+    <string name="github_error_load_release">Sürüm yüklenemedi:\n%1$s</string>
+    <string name="github_download_title">İndirme</string>
+    <string name="github_downloading_progress">%1$s indiriliyor… (%% %2$d)</string>
+    <string name="github_downloading_indeterminate">%1$s indiriliyor…</string>
+    <string name="github_download_complete_title">İndirme tamamlandı</string>
+    <string name="github_download_saved_at">Kaydedilen konum:\n%1$s</string>
+    <string name="github_download_failed_title">İndirme başarısız</string>
+    <string name="github_error_download_unknown">İndirme sırasında bilinmeyen hata.</string>
+    <string name="github_apk_downloaded_title">APK indirildi</string>
+    <string name="github_apk_launch_fallback">Dosya kaydedildi ancak doğrudan başlatılamadı.\n\nYol:\n%1$s</string>
+    <string name="github_size_unknown">Bilinmeyen boyut</string>
+    <string name="github_btn_close">Kapat</string>
+    <string name="github_btn_back">Geri</string>
+    <string name="github_btn_ok">Tamam</string>
 
 </resources>

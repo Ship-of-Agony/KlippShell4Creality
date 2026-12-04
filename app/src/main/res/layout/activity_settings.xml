@@ -166,6 +166,20 @@
                 app:cornerRadius="100dp" />
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnBackupRestore"
+                style="@style/Widget.Material3.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:paddingTop="14dp"
+                android:paddingBottom="14dp"
+                android:text="@string/btn_backup_restore"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                app:cornerRadius="100dp" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnResetApp"
                 style="@style/Widget.Material3.Button"
                 android:layout_width="match_parent"
@@ -449,6 +463,36 @@
                 android:textAllCaps="false"
                 android:textSize="16sp"
                 app:cornerRadius="100dp" />
+
+            <LinearLayout
+                android:id="@+id/layoutScreensaverDimContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:orientation="vertical"
+                android:padding="14dp"
+                android:clipChildren="false"
+                android:clipToPadding="false">
+
+                <TextView
+                    android:id="@+id/tvScreensaverDimLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:gravity="center_horizontal"
+                    android:text="@string/screensaver_dim_label"
+                    android:textColor="?android:attr/textColorPrimary"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <SeekBar
+                    android:id="@+id/seekBarScreensaverDim"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:focusable="true"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp" />
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
 

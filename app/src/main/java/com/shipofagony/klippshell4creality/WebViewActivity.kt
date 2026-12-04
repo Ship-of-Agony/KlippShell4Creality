@@ -138,6 +138,8 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
     private var hasTrig90 = false
     private var hasTrig100 = false
     private var hasTrigOffline = false
+    private var hasTrigError = false
+    private var hasTrigPaused = false
     private var consecutiveOfflineCount = 0
     private val offlineThreshold = 3
 
@@ -264,7 +266,7 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
         val config = Configuration(newBase.resources.configuration)
 
         if (savedLang != "system") {
-            val locale = Locale(savedLang)
+            val locale = Locale.forLanguageTag(savedLang)
             Locale.setDefault(locale)
             config.setLocale(locale)
         }
@@ -288,39 +290,6 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
             val id = resources.getIdentifier(key, "string", packageName)
             if (id != 0) getString(id) else fallback
         } catch (_: Exception) { fallback }
-    }
-
-    private fun cleanPrintObjectName(rawFilename: String): String {
-        if (rawFilename.isBlank()) return ""
-        var name = rawFilename.substringAfterLast('/').substringAfterLast('\\').trim()
-
-        // 1. G-Code-Endung entfernen
-        name = name.replace(Regex("\\.(gcode|gco|g)$", RegexOption.IGNORE_CASE), "")
-
-        // 2. Falls .stl / .3mf / .obj im Namen vorkommt (auch vor Unterstrichen wie Modell1.stl_pla), ab dort abschneiden
-        val meshExtMatch = Regex("\\.(stl|3mf|obj)(?=$|[^a-zA-Z0-9]|_)", RegexOption.IGNORE_CASE).find(name)
-        if (meshExtMatch != null && meshExtMatch.range.first > 0) {
-            name = name.substring(0, meshExtMatch.range.first)
-        }
-
-        // 3. Typische Slicer-Anhänge (Material, Zeit, Schichthöhe, Düse, Drucker) ab dem ersten Tag abschneiden
-        val slicerTagRegex = Regex(
-            "(?:[\\s_\\-]+)(?:(?:hyper[\\s_\\-]*)?(?:pla|petg|abs|asa|tpu|tpe|pa\\d*|nylon|pc|hips|pva|pet)(?:[\\s_\\-]*(?:cf|gf|silk|matte|plus|pro|hf|glow))?|\\d+h\\d*m?|\\d+m\\d*s?|\\d+(?:\\.\\d+)?mm|k1(?:c|max|se)?|k2(?:plus|pro|se)?|ender\\d*|cr\\d*)(?:$|[^a-zA-Z0-9].*)",
-            RegexOption.IGNORE_CASE
-        )
-        val tagMatch = slicerTagRegex.find(name)
-        if (tagMatch != null && tagMatch.range.first > 0) {
-            name = name.substring(0, tagMatch.range.first)
-        }
-
-        // 4. Übrige Trennzeichen am Rand bereinigen
-        name = name.trim(' ', '_', '-', '.')
-        return name.ifEmpty {
-            rawFilename.substringAfterLast('/').substringAfterLast('\\')
-                .replace(Regex("\\.(gcode|gco|g)$", RegexOption.IGNORE_CASE), "")
-                .replace(Regex("\\.(stl|3mf|obj)$", RegexOption.IGNORE_CASE), "")
-                .trim()
-        }
     }
 
     private fun startThumbMarqueeCycle() {
@@ -352,7 +321,7 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
         val tv = tvThumbPrintName ?: return
         val isInPiP = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) isInPictureInPictureMode else false
         if (isActivePrint && filename.isNotBlank() && isThumbnailEnabled && isCameraMode && !isInPiP) {
-            val cleaned = cleanPrintObjectName(filename)
+            val cleaned = PrinterAssetHelper.cleanPrintObjectName(filename)
             if (cleaned.isNotEmpty()) {
                 val textChanged = tv.text.toString() != cleaned
                 val wasHidden = tv.visibility != View.VISIBLE
@@ -427,22 +396,25 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
         0.0
     }
 
-    private fun triggerPopup(key: String, titleDef: String, msgDef: String) {
+    private fun triggerPopup(key: String, titleDef: String, msgDef: String, customMessage: String? = null) {
         try {
-            val tId = resources.getIdentifier("notify_title_$key", "string", packageName).takeIf { it != 0 } ?: resources.getIdentifier("osd_position_title", "string", packageName)
+            val tId = resources.getIdentifier("notify_title_$key", "string", packageName).takeIf { it != 0 }
+                ?: resources.getIdentifier("osd_position_title", "string", packageName)
             val mId = resources.getIdentifier("notify_msg_$key", "string", packageName).takeIf { it != 0 } ?: tId
 
             val finalizedTitle = getString(tId)
-            val finalizedMessage = getString(mId)
+            val finalizedMessage = if (!customMessage.isNullOrBlank()) customMessage else getString(mId)
 
-            NotificationManager.showLivePopup(this, "popup_$key", tId, mId, thumbnailBitmap)
+            NotificationManager.showLivePopup(this, "popup_$key", tId, mId, thumbnailBitmap, customMessage)
 
-            val targetChannelId = if (key == "offline" || key == "error") channelErrorsId else channelInfoId
+            val targetChannelId = if (key == "offline" || key == "error" || key == "paused") channelErrorsId else channelInfoId
             sendNativeSystemNotification(finalizedTitle, finalizedMessage, targetChannelId, thumbnailBitmap)
         } catch (e: Exception) {
             Log.e("KlippShell", "Error triggering alerts", e)
         }
-        SoundManager.playLiveNotification("sound_$key")
+        if (prefs.getBoolean("sound_$key", true)) {
+            SoundManager.playLiveNotification("sound_$key")
+        }
     }
 
     private fun registerNotificationChannels() {
@@ -1338,7 +1310,8 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
         stopThumbnailPulseAnimation()
         stopThumbMarqueeCycle()
         hasInitializedPrintState = false
-        hasTrigFirstLayer = false; hasTrig50 = false; hasTrig75 = false; hasTrig90 = false; hasTrig100 = false; hasTrigOffline = false
+        hasTrigFirstLayer = false; hasTrig50 = false; hasTrig75 = false; hasTrig90 = false; hasTrig100 = false
+        hasTrigOffline = false; hasTrigError = false; hasTrigPaused = false
         consecutiveOfflineCount = 0
         estimatedPrintTimeSeconds = 0.0
         estimatedTimeRetryCount = 0
@@ -1371,7 +1344,9 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
         progress: Double,
         duration: Int,
         currentLayer: Int,
-        gcodeZ: Double
+        gcodeZ: Double,
+        isKlipperError: Boolean,
+        isPaused: Boolean
     ) {
         val isCompleted = currentState == "complete" || progress >= 0.999
         hasTrigFirstLayer = hasReachedFirstLayer(currentState, progress, duration, currentLayer, gcodeZ)
@@ -1379,6 +1354,8 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
         hasTrig75 = isCompleted || progress >= 0.75
         hasTrig90 = isCompleted || progress >= 0.90
         hasTrig100 = isCompleted
+        hasTrigError = isKlipperError
+        hasTrigPaused = isPaused
     }
 
     private fun sendLightCommand(turnOn: Boolean) {
@@ -1562,9 +1539,9 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
 
             val displayStatus = status.optJSONObject("display_status")
             var progress = displayStatus?.optDouble("progress", 0.0) ?: 0.0
-            val displayMessage = displayStatus?.optString("message", "") ?: ""
+            val displayMessage = displayStatus?.optString("message", "")?.trim().orEmpty()
 
-            if (progress == 0.0 && !displayMessage.isNullOrEmpty()) {
+            if (progress == 0.0 && displayMessage.isNotEmpty()) {
                 try {
                     val match = java.util.regex.Pattern.compile("(\\d+(?:\\.\\d+)?)").matcher(displayMessage)
                     if (match.find()) { val parsedNum = match.group(1)?.toDoubleOrNull(); if (parsedNum != null && parsedNum <= 100.0) progress = parsedNum / 100.0 }
@@ -1573,6 +1550,7 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
 
             val printStats = status.optJSONObject("print_stats")
             val currentState = printStats?.optString("state", "") ?: ""
+            val printMessage = printStats?.optString("message", "")?.trim().orEmpty()
             val filename = printStats?.optString("filename", "") ?: ""
             val duration = printStats?.optInt("print_duration", 0) ?: 0
             val printInfo = printStats?.optJSONObject("info")
@@ -1581,7 +1559,25 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
             val gcodePos = status.optJSONObject("gcode_move")?.optJSONArray("gcode_position")
             val gcodeZ = gcodePos?.optDouble(2, 0.0) ?: 0.0
 
-            // Genauere Fortschrittsberechnung (verhindert Hängenbleiben bei ~95% durch Slicer-Kommentare am Dateiende)
+            val webhooks = status.optJSONObject("webhooks")
+            val webhooksState = webhooks?.optString("state", "") ?: ""
+            val webhooksMessage = webhooks?.optString("state_message", "")?.trim().orEmpty()
+            val isPausedFlag = status.optJSONObject("pause_resume")?.optBoolean("is_paused", false) ?: false
+
+            val loadAi = status.optJSONObject("load_ai")
+            val aiResults = loadAi?.optString("ai_results", "[]")?.trim().orEmpty()
+            val aiMaxProb = loadAi?.optDouble("max_re_prob", 0.0) ?: 0.0
+            val aiDetected = loadAi != null && ((aiResults.isNotEmpty() && aiResults != "[]" && aiResults != "null") || aiMaxProb > 0.0)
+
+            val filamentSensorKey = moonrakerPollManager.knownFilamentSensor
+            val filamentSensorObj = if (!filamentSensorKey.isNullOrBlank()) status.optJSONObject(filamentSensorKey) else null
+            val filamentRunout = filamentSensorObj != null &&
+                    filamentSensorObj.optBoolean("enabled", false) &&
+                    !filamentSensorObj.optBoolean("filament_detected", true)
+
+            val isKlipperError = (currentState == "error") || (webhooksState == "shutdown") || (webhooksState == "error")
+            val isPrintPaused = (currentState == "paused") || (isPausedFlag && currentState != "printing")
+
             if (currentState == "complete") {
                 progress = 1.0
             } else if (currentState == "printing" && totalLayers > 0 && currentLayer > 0) {
@@ -1644,12 +1640,52 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
             if (!hasInitializedPrintState) {
                 hasInitializedPrintState = true
                 lastPrintState = currentState
-                syncInitialMilestoneTriggers(currentState, progress, duration, currentLayer, gcodeZ)
+                syncInitialMilestoneTriggers(currentState, progress, duration, currentLayer, gcodeZ, isKlipperError, isPrintPaused)
             } else {
-                if (currentState == "printing" && (lastPrintState in listOf("standby", "complete", "cancelled", "error") || lastPrintState.isEmpty())) {
-                    hasTrigFirstLayer = false; hasTrig50 = false; hasTrig75 = false; hasTrig90 = false; hasTrig100 = false
+                if (currentState == "printing") {
+                    if (lastPrintState in listOf("standby", "complete", "cancelled", "error") || lastPrintState.isEmpty()) {
+                        hasTrigFirstLayer = false; hasTrig50 = false; hasTrig75 = false; hasTrig90 = false; hasTrig100 = false
+                    }
+                    hasTrigError = false
+                    hasTrigPaused = false
                 }
                 lastPrintState = currentState
+
+                if (isKlipperError && !hasTrigError) {
+                    hasTrigError = true
+                    val directError = printMessage.ifEmpty {
+                        if (webhooksState == "shutdown" || webhooksState == "error") webhooksMessage else ""
+                    }
+                    if (directError.isNotEmpty()) {
+                        triggerPopup("error", "Error", "Error", directError)
+                    } else {
+                        lifecycleScope.launch {
+                            val consoleMsg = moonrakerPollManager.fetchLastConsoleMessage()
+                            if (!this@WebViewActivity.isFinishing && !this@WebViewActivity.isDestroyed) {
+                                triggerPopup("error", "Error", "Error", consoleMsg.ifBlank { null })
+                            }
+                        }
+                    }
+                } else if (isPrintPaused && !hasTrigPaused) {
+                    hasTrigPaused = true
+                    val pauseReason = when {
+                        aiDetected -> getSafeString("notify_reason_spaghetti", "KI / Spaghetti-Erkennung hat ausgelöst")
+                        filamentRunout -> getSafeString("notify_reason_filament", "Filament leer oder unterbrochen")
+                        printMessage.isNotEmpty() -> printMessage
+                        displayMessage.isNotEmpty() && !displayMessage.matches(Regex("^\\d+(?:\\.\\d+)?%?$")) -> displayMessage
+                        else -> ""
+                    }
+                    if (pauseReason.isNotEmpty()) {
+                        triggerPopup("paused", "Paused", "Paused", pauseReason)
+                    } else {
+                        lifecycleScope.launch {
+                            val consoleMsg = moonrakerPollManager.fetchLastConsoleMessage()
+                            if (!this@WebViewActivity.isFinishing && !this@WebViewActivity.isDestroyed) {
+                                triggerPopup("paused", "Paused", "Paused", consoleMsg.ifBlank { null })
+                            }
+                        }
+                    }
+                }
 
                 if (currentState == "printing" || currentState == "complete") {
                     if (!hasTrigFirstLayer && hasReachedFirstLayer(currentState, progress, duration, currentLayer, gcodeZ)) {
@@ -1669,7 +1705,7 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
             val isInPiP = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) isInPictureInPictureMode else false
             val shouldShowThumb = isThumbnailEnabled && isCameraMode && !isInPiP
 
-            if (currentState == "printing" || currentState == "complete") {
+            if (currentState == "printing" || currentState == "complete" || currentState == "paused") {
                 val steppedLevel = (((progress.coerceIn(0.0, 1.0) * 10.0).toInt() / 10.0) * 10000).toInt()
                 clipDrawable?.level = steppedLevel
                 if (tView != null) { tView.visibility = if (shouldShowThumb) View.VISIBLE else View.GONE; if (stateChanged && thumbnailBitmap == null) setupProgressThumbnailDrawables(null) }

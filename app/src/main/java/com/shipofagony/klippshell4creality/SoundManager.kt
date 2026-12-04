@@ -63,11 +63,14 @@ object SoundManager {
     }
 
     /**
-     * FALL 2: Der echte Druckbetrieb (Meilenstein = 1x, Kritisch/Fehler = 3x).
+     * FALL 2: Der echte Druckbetrieb (Meilenstein = 1x, Kritisch/Fehler/Pause = 3x).
      */
     fun playLiveNotification(prefKey: String) {
         stopAllSounds()
-        val isCriticalEvent = prefKey.contains("error") || prefKey.contains("offline") || prefKey.contains("100")
+        val isCriticalEvent = prefKey.contains("error") ||
+                prefKey.contains("offline") ||
+                prefKey.contains("paused") ||
+                prefKey.contains("100")
 
         if (isCriticalEvent) {
             playCount = 0
@@ -84,6 +87,9 @@ object SoundManager {
             when {
                 prefKey.contains("error") -> {
                     generator.startTone(ToneGenerator.TONE_CDMA_EMERGENCY_RINGBACK, 500)
+                }
+                prefKey.contains("paused") -> {
+                    generator.startTone(ToneGenerator.TONE_SUP_CONGESTION, 350)
                 }
                 prefKey.contains("offline") -> {
                     generator.startTone(ToneGenerator.TONE_SUP_DIAL, 400)

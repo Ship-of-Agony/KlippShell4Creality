@@ -173,6 +173,10 @@
     <string name="notify_btn_error">Chiudi</string>
     <string name="notify_btn_success">Ottimo</string>
     <string name="notify_btn_default">OK</string>
+    <string name="notify_title_paused">Stampa in pausa</string>
+    <string name="notify_msg_paused">La stampa è stata messa in pausa inaspettatamente. Controlla la stampante.</string>
+    <string name="notify_reason_spaghetti">Rilevamento IA / spaghetti attivato</string>
+    <string name="notify_reason_filament">Filamento esaurito o sensore attivato</string>
 
     <!-- BLOCK 10: COMPANION & NETZWERK-FERNBEDIENUNG -->
     <string name="settings_role_title">Sezione Companion</string>
@@ -251,6 +255,7 @@ Oppure usa semplicemente lo strumento KlippShellHelper:<br>
     <string name="screensaver_90">90 minuti</string>
     <string name="screensaver_120">120 minuti</string>
     <string name="screensaver_off">Disattivato</string>
+    <string name="screensaver_dim_label">Oscuramento sfondo: %1$d%%</string>
 
     <!-- BLOCK 14: DATENSCHUTZ- & ERSTEINRICHTUNGS-RATIONALE -->
     <string name="perm_dialog_title">Rete e privacy</string>
@@ -389,5 +394,47 @@ Oppure usa semplicemente lo strumento KlippShellHelper:<br>
     <string name="color_pink">Rosa</string>
     <string name="color_brown">Marrone</string>
     <string name="color_beige">Beige</string>
+
+    <!-- BLOCK 23: BACKUP & RESTORE -->
+    <string name="btn_backup_restore">Backup e ripristino</string>
+    <string name="backup_restore_title">Backup e ripristino</string>
+    <string name="backup_export_btn">Esporta configurazione</string>
+    <string name="backup_import_btn">Importa configurazione</string>
+    <string name="backup_export_success">Backup salvato ✓</string>
+    <string name="backup_export_fallback_success">Backup salvato: %1$s</string>
+    <string name="backup_export_error">Impossibile salvare il backup</string>
+    <string name="backup_import_success">Backup ripristinato (%1$d stampanti) ✓</string>
+    <string name="backup_import_not_found">File di backup non trovato: %1$s</string>
+    <string name="backup_import_error">Impossibile caricare il backup</string>
+
+    <!-- Block 24: Browser progetti GitHub (Android TV) -->
+    <string name="github_browser_not_found">Nessun browser trovato: %1$s</string>
+    <string name="github_projects_title">Progetti GitHub (%1$s)</string>
+    <string name="github_loading_projects">Caricamento progetti da GitHub (%1$s)…</string>
+    <string name="github_no_projects">Nessun progetto pubblico trovato.</string>
+    <string name="github_no_description">Nessuna descrizione fornita.</string>
+    <string name="github_error_no_connection">Nessuna connessione</string>
+    <string name="github_error_load_projects">Errore nel caricamento dei progetti:\n%1$s</string>
+    <string name="github_loading_release">Caricamento ultima versione per %1$s…</string>
+    <string name="github_no_release">Nessuna versione pubblicata disponibile per %1$s al momento.</string>
+    <string name="github_current_version">Ultima versione: %1$s</string>
+    <string name="github_no_assets">Nessun file scaricabile in questa versione.</string>
+    <string name="github_download_and_install">Scarica e installa (%1$s)</string>
+    <string name="github_download_file">Scarica (%1$s)</string>
+    <string name="github_error_unknown">Errore sconosciuto</string>
+    <string name="github_error_load_release">Impossibile caricare la versione:\n%1$s</string>
+    <string name="github_download_title">Download</string>
+    <string name="github_downloading_progress">Download di %1$s… (%2$d %%)</string>
+    <string name="github_downloading_indeterminate">Download di %1$s…</string>
+    <string name="github_download_complete_title">Download completato</string>
+    <string name="github_download_saved_at">Salvato in:\n%1$s</string>
+    <string name="github_download_failed_title">Download non riuscito</string>
+    <string name="github_error_download_unknown">Errore sconosciuto durante il download.</string>
+    <string name="github_apk_downloaded_title">APK scaricato</string>
+    <string name="github_apk_launch_fallback">Il file è stato salvato, ma non è stato possibile avviarlo direttamente.\n\nPercorso:\n%1$s</string>
+    <string name="github_size_unknown">Dimensione sconosciuta</string>
+    <string name="github_btn_close">Chiudi</string>
+    <string name="github_btn_back">Indietro</string>
+    <string name="github_btn_ok">OK</string>
 
 </resources>

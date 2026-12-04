@@ -173,6 +173,10 @@
     <string name="notify_btn_error">Zavřít</string>
     <string name="notify_btn_success">Super</string>
     <string name="notify_btn_default">OK</string>
+    <string name="notify_title_paused">Tisk pozastaven</string>
+    <string name="notify_msg_paused">Tisk byl neočekávaně pozastaven. Zkontrolujte tiskárnu.</string>
+    <string name="notify_reason_spaghetti">Spuštěna detekce AI / špaget</string>
+    <string name="notify_reason_filament">Došel filament nebo sepnul senzor</string>
 
     <!-- BLOCK 10: COMPANION & NETZWERK-FERNBEDIENUNG -->
     <string name="settings_role_title">Režim Companion</string>
@@ -251,6 +255,7 @@ Nebo jednoduše použijte rozšíření KlippShellHelper:<br>
     <string name="screensaver_90">90 minutách</string>
     <string name="screensaver_120">120 minutách</string>
     <string name="screensaver_off">Vypnuto</string>
+    <string name="screensaver_dim_label">Ztmavení pozadí: %1$d%%</string>
 
     <!-- BLOCK 14: DATENSCHUTZ- & ERSTEINRICHTUNGS-RATIONALE -->
     <string name="perm_dialog_title">Síť a ochrana soukromí</string>
@@ -389,5 +394,47 @@ Nebo jednoduše použijte rozšíření KlippShellHelper:<br>
     <string name="color_pink">Růžová</string>
     <string name="color_brown">Hnědá</string>
     <string name="color_beige">Béžová</string>
+
+    <!-- BLOCK 23: BACKUP & RESTORE -->
+    <string name="btn_backup_restore">Záloha a obnovení</string>
+    <string name="backup_restore_title">Záloha a obnovení</string>
+    <string name="backup_export_btn">Exportovat konfiguraci</string>
+    <string name="backup_import_btn">Importovat konfiguraci</string>
+    <string name="backup_export_success">Záloha uložena ✓</string>
+    <string name="backup_export_fallback_success">Záloha uložena: %1$s</string>
+    <string name="backup_export_error">Zálohu se nepodařilo uložit</string>
+    <string name="backup_import_success">Záloha obnovena (%1$d tiskáren) ✓</string>
+    <string name="backup_import_not_found">Soubor zálohy nenalezen: %1$s</string>
+    <string name="backup_import_error">Zálohu se nepodařilo načíst</string>
+
+    <!-- Block 24: Prohlížeč projektů GitHub (Android TV) -->
+    <string name="github_browser_not_found">Prohlížeč nebyl nalezen: %1$s</string>
+    <string name="github_projects_title">Projekty GitHub (%1$s)</string>
+    <string name="github_loading_projects">Načítání projektů z GitHubu (%1$s)…</string>
+    <string name="github_no_projects">Nebyly nalezeny žádné veřejné projekty.</string>
+    <string name="github_no_description">Popis není k dispozici.</string>
+    <string name="github_error_no_connection">Žádné připojení</string>
+    <string name="github_error_load_projects">Chyba při načítání projektů:\n%1$s</string>
+    <string name="github_loading_release">Načítání nejnovějšího vydání pro %1$s…</string>
+    <string name="github_no_release">Pro %1$s zatím neexistuje žádné publikované vydání.</string>
+    <string name="github_current_version">Nejnovější verze: %1$s</string>
+    <string name="github_no_assets">Toto vydání neobsahuje žádné soubory ke stažení.</string>
+    <string name="github_download_and_install">Stáhnout a nainstalovat (%1$s)</string>
+    <string name="github_download_file">Stáhnout (%1$s)</string>
+    <string name="github_error_unknown">Neznámá chyba</string>
+    <string name="github_error_load_release">Nepodařilo se načíst vydání:\n%1$s</string>
+    <string name="github_download_title">Stahování</string>
+    <string name="github_downloading_progress">Stahování %1$s… (%2$d %%)</string>
+    <string name="github_downloading_indeterminate">Stahování %1$s…</string>
+    <string name="github_download_complete_title">Stahování dokončeno</string>
+    <string name="github_download_saved_at">Uloženo v:\n%1$s</string>
+    <string name="github_download_failed_title">Stahování selhalo</string>
+    <string name="github_error_download_unknown">Neznámá chyba při stahování.</string>
+    <string name="github_apk_downloaded_title">APK staženo</string>
+    <string name="github_apk_launch_fallback">Soubor byl uložen, ale nepodařilo se jej spustit přímo.\n\nCesta:\n%1$s</string>
+    <string name="github_size_unknown">Neznámá velikost</string>
+    <string name="github_btn_close">Zavřít</string>
+    <string name="github_btn_back">Zpět</string>
+    <string name="github_btn_ok">OK</string>
 
 </resources>

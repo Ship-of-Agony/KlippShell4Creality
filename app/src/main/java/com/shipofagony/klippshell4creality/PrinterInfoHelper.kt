@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.net.Uri
 import android.util.Base64
 import android.util.Log
+import android.util.LruCache
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -108,9 +109,16 @@ class PrinterInfoHelper(
         private const val TAG = "KlippShellInfo"
         private const val ASSET_DB_FILENAME = "material_database.json"
         private const val LOCAL_DB_PREFIX = "material_db_"
+        private const val THUMB_CACHE_MAX_KB = 4096
 
         private val remoteDbCacheByIp = ConcurrentHashMap<String, Map<String, String>>()
         private val remoteDbHashByIp = ConcurrentHashMap<String, String>()
+
+        private val thumbnailLruCache = object : LruCache<String, Bitmap>(THUMB_CACHE_MAX_KB) {
+            override fun sizeOf(key: String, value: Bitmap): Int {
+                return (value.byteCount / 1024).coerceAtLeast(1)
+            }
+        }
 
         @Volatile
         private var assetBaseDbCache: Map<String, String>? = null
@@ -532,8 +540,16 @@ class PrinterInfoHelper(
         return decodeSmallBitmap(preferredBytes)
     }
 
-    private fun fetchThumbnailFromGcodeHeader(ip: String, portsToTry: List<Int>, gcodePath: String): Bitmap? {
+    private fun fetchThumbnailFromGcodeHeader(
+        ip: String,
+        portsToTry: List<Int>,
+        gcodePath: String,
+        modified: Double
+    ): Bitmap? {
         val normalized = normalizeGcodePath(gcodePath)
+        val cacheKey = "$ip|$normalized|$modified"
+        thumbnailLruCache.get(cacheKey)?.takeIf { !it.isRecycled }?.let { return it }
+
         val encodedPath = encodePathSegments(normalized)
 
         for (port in portsToTry) {
@@ -542,6 +558,7 @@ class PrinterInfoHelper(
             val headerText = String(headerBytes, Charsets.ISO_8859_1)
             val bmp = extractThumbnailBitmapFromGcodeHeader(headerText)
             if (bmp != null) {
+                thumbnailLruCache.put(cacheKey, bmp)
                 return bmp
             }
         }
@@ -563,8 +580,7 @@ class PrinterInfoHelper(
     }
 
     private fun cleanDisplayName(path: String): String {
-        return path.substringAfterLast("/")
-            .replace(Regex("\\.(gcode|gco|g)$", RegexOption.IGNORE_CASE), "")
+        return PrinterAssetHelper.cleanPrintObjectName(path)
     }
 
     private fun extractSameMaterialMaps(boxObj: JSONObject?): SameMaterialMaps {
@@ -895,7 +911,7 @@ class PrinterInfoHelper(
         return foundFiles
             .take(limit)
             .map { file ->
-                val bmp = fetchThumbnailFromGcodeHeader(ip, orderedPorts, file.path)
+                val bmp = fetchThumbnailFromGcodeHeader(ip, orderedPorts, file.path, file.modified)
                 file.copy(thumbnailBitmap = bmp)
             }
     }

@@ -173,6 +173,10 @@
     <string name="notify_btn_error">Закрыть</string>
     <string name="notify_btn_success">Отлично</string>
     <string name="notify_btn_default">OK</string>
+    <string name="notify_title_paused">Печать на паузе</string>
+    <string name="notify_msg_paused">Печать была неожиданно приостановлена. Проверьте принтер.</string>
+    <string name="notify_reason_spaghetti">Сработало ИИ-обнаружение спагетти</string>
+    <string name="notify_reason_filament">Закончился филамент или сработал датчик</string>
 
     <!-- BLOCK 10: COMPANION & NETZWERK-FERNBEDIENUNG -->
     <string name="settings_role_title">Режим Companion</string>
@@ -251,6 +255,7 @@
     <string name="screensaver_90">90 минут</string>
     <string name="screensaver_120">120 минут</string>
     <string name="screensaver_off">Отключено</string>
+    <string name="screensaver_dim_label">Затемнение фона: %1$d%%</string>
 
     <!-- BLOCK 14: DATENSCHUTZ- & ERSTEINRICHTUNGS-RATIONALE -->
     <string name="perm_dialog_title">Сеть и конфиденциальность</string>
@@ -389,5 +394,47 @@
     <string name="color_pink">Розовый</string>
     <string name="color_brown">Коричневый</string>
     <string name="color_beige">Бежевый</string>
+
+    <!-- BLOCK 23: BACKUP & RESTORE -->
+    <string name="btn_backup_restore">Резервная копия и восстановление</string>
+    <string name="backup_restore_title">Резервная копия и восстановление</string>
+    <string name="backup_export_btn">Экспорт конфигурации</string>
+    <string name="backup_import_btn">Импорт конфигурации</string>
+    <string name="backup_export_success">Резервная копия сохранена ✓</string>
+    <string name="backup_export_fallback_success">Копия сохранена: %1$s</string>
+    <string name="backup_export_error">Не удалось сохранить копию</string>
+    <string name="backup_import_success">Копия восстановлена (принтеров: %1$d) ✓</string>
+    <string name="backup_import_not_found">Файл копии не найден: %1$s</string>
+    <string name="backup_import_error">Не удалось загрузить копию</string>
+
+    <!-- Block 24: Браузер проектов GitHub (Android TV) -->
+    <string name="github_browser_not_found">Браузер не найден: %1$s</string>
+    <string name="github_projects_title">Проекты GitHub (%1$s)</string>
+    <string name="github_loading_projects">Загрузка проектов с GitHub (%1$s)…</string>
+    <string name="github_no_projects">Публичные проекты не найдены.</string>
+    <string name="github_no_description">Описание отсутствует.</string>
+    <string name="github_error_no_connection">Нет подключения</string>
+    <string name="github_error_load_projects">Ошибка загрузки проектов:\n%1$s</string>
+    <string name="github_loading_release">Загрузка последнего релиза для %1$s…</string>
+    <string name="github_no_release">Для %1$s пока нет опубликованных релизов.</string>
+    <string name="github_current_version">Текущая версия: %1$s</string>
+    <string name="github_no_assets">В этом релизе нет файлов для скачивания.</string>
+    <string name="github_download_and_install">Скачать и установить (%1$s)</string>
+    <string name="github_download_file">Скачать (%1$s)</string>
+    <string name="github_error_unknown">Неизвестная ошибка</string>
+    <string name="github_error_load_release">Не удалось загрузить релиз:\n%1$s</string>
+    <string name="github_download_title">Загрузка</string>
+    <string name="github_downloading_progress">Загрузка %1$s… (%2$d %%)</string>
+    <string name="github_downloading_indeterminate">Загрузка %1$s…</string>
+    <string name="github_download_complete_title">Загрузка завершена</string>
+    <string name="github_download_saved_at">Сохранено в:\n%1$s</string>
+    <string name="github_download_failed_title">Ошибка загрузки</string>
+    <string name="github_error_download_unknown">Неизвестная ошибка при загрузке.</string>
+    <string name="github_apk_downloaded_title">APK загружен</string>
+    <string name="github_apk_launch_fallback">Файл сохранен, но его не удалось запустить напрямую.\n\nПуть:\n%1$s</string>
+    <string name="github_size_unknown">Размер неизвестен</string>
+    <string name="github_btn_close">Закрыть</string>
+    <string name="github_btn_back">Назад</string>
+    <string name="github_btn_ok">OK</string>
 
 </resources>

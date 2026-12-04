@@ -12,6 +12,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
 import android.os.Bundle
+import android.util.LruCache
 import android.view.View
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
@@ -37,6 +38,23 @@ class PrinterWidgetFactory(
     private val context: Context,
     private val appWidgetId: Int
 ) : RemoteViewsService.RemoteViewsFactory {
+
+    companion object {
+        private const val CUSTOM_IMG_CACHE_MAX_KB = 2048
+        private const val DOT_CACHE_MAX_KB = 256
+
+        private val customImageCache = object : LruCache<String, Bitmap>(CUSTOM_IMG_CACHE_MAX_KB) {
+            override fun sizeOf(key: String, value: Bitmap): Int {
+                return (value.byteCount / 1024).coerceAtLeast(1)
+            }
+        }
+
+        private val dotBitmapCache = object : LruCache<String, Bitmap>(DOT_CACHE_MAX_KB) {
+            override fun sizeOf(key: String, value: Bitmap): Int {
+                return (value.byteCount / 1024).coerceAtLeast(1)
+            }
+        }
+    }
 
     private var printerList = mutableListOf<JSONObject>()
     private var statusMap = mutableMapOf<String, PrinterInfoHelper.WidgetLiveSummary>()
@@ -70,41 +88,8 @@ class PrinterWidgetFactory(
         R.id.vWidgetSlotDiv4
     )
 
-    private fun cleanPrintObjectName(rawFilename: String): String {
-        if (rawFilename.isBlank()) return ""
-        var name = rawFilename.substringAfterLast('/').substringAfterLast('\\').trim()
-
-        // 1. G-Code-Endung entfernen
-        name = name.replace(Regex("\\.(gcode|gco|g)$", RegexOption.IGNORE_CASE), "")
-
-        // 2. Falls .stl / .3mf / .obj im Namen vorkommt (auch vor Unterstrichen wie Modell1.stl_pla), ab dort abschneiden
-        val meshExtMatch = Regex("\\.(stl|3mf|obj)(?=$|[^a-zA-Z0-9]|_)", RegexOption.IGNORE_CASE).find(name)
-        if (meshExtMatch != null && meshExtMatch.range.first > 0) {
-            name = name.substring(0, meshExtMatch.range.first)
-        }
-
-        // 3. Typische Slicer-Anhänge (Material, Zeit, Schichthöhe, Düse, Drucker) ab dem ersten Tag abschneiden
-        val slicerTagRegex = Regex(
-            "(?:[\\s_\\-]+)(?:(?:hyper[\\s_\\-]*)?(?:pla|petg|abs|asa|tpu|tpe|pa\\d*|nylon|pc|hips|pva|pet)(?:[\\s_\\-]*(?:cf|gf|silk|matte|plus|pro|hf|glow))?|\\d+h\\d*m?|\\d+m\\d*s?|\\d+(?:\\.\\d+)?mm|k1(?:c|max|se)?|k2(?:plus|pro|se)?|ender\\d*|cr\\d*)(?:$|[^a-zA-Z0-9].*)",
-            RegexOption.IGNORE_CASE
-        )
-        val tagMatch = slicerTagRegex.find(name)
-        if (tagMatch != null && tagMatch.range.first > 0) {
-            name = name.substring(0, tagMatch.range.first)
-        }
-
-        // 4. Übrige Trennzeichen am Rand bereinigen
-        name = name.trim(' ', '_', '-', '.')
-        return name.ifEmpty {
-            rawFilename.substringAfterLast('/').substringAfterLast('\\')
-                .replace(Regex("\\.(gcode|gco|g)$", RegexOption.IGNORE_CASE), "")
-                .replace(Regex("\\.(stl|3mf|obj)$", RegexOption.IGNORE_CASE), "")
-                .trim()
-        }
-    }
-
     /**
-     * Lädt ein eigenes Druckerbild kompakt (max. 128×128 px) mit abgerundeten Ecken für RemoteViews.
+     * Lädt ein eigenes Druckerbild kompakt (max. 128×128 px) mit abgerundeten Ecken für RemoteViews (mit LruCache).
      */
     private fun loadRoundedWidgetPrinterBitmap(customImagePath: String): Bitmap? {
         if (customImagePath.isBlank()) return null
@@ -113,6 +98,9 @@ class PrinterWidgetFactory(
             if (!file.exists()) return null
 
             val targetPx = (48 * context.resources.displayMetrics.density).toInt().coerceIn(72, 128)
+            val cacheKey = "${file.absolutePath}|${file.lastModified()}|$targetPx"
+            customImageCache.get(cacheKey)?.takeIf { !it.isRecycled }?.let { return it }
+
             val decoded = BitmapFactory.decodeFile(file.absolutePath) ?: return null
             val scaled = if (decoded.width != targetPx || decoded.height != targetPx) {
                 val s = Bitmap.createScaledBitmap(decoded, targetPx, targetPx, true)
@@ -130,6 +118,8 @@ class PrinterWidgetFactory(
             val radius = targetPx * 0.22f
             canvas.drawRoundRect(RectF(0f, 0f, targetPx.toFloat(), targetPx.toFloat()), radius, radius, paint)
             scaled.recycle()
+
+            customImageCache.put(cacheKey, output)
             output
         } catch (_: Exception) {
             null
@@ -138,6 +128,9 @@ class PrinterWidgetFactory(
 
     private fun createColorDotBitmap(colorHex: String): Bitmap {
         val sizePx = (16 * context.resources.displayMetrics.density).toInt().coerceAtLeast(20)
+        val cacheKey = "dot|$colorHex|$sizePx"
+        dotBitmapCache.get(cacheKey)?.takeIf { !it.isRecycled }?.let { return it }
+
         val bmp = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
         val radius = sizePx / 2f
@@ -159,14 +152,19 @@ class PrinterWidgetFactory(
 
         canvas.drawCircle(radius, radius, radius - strokePaint.strokeWidth, fillPaint)
         canvas.drawCircle(radius, radius, radius - strokePaint.strokeWidth, strokePaint)
+
+        dotBitmapCache.put(cacheKey, bmp)
         return bmp
     }
 
     /**
-     * Zeichnet das Leere-Spule-Symbol (Außenring, Mittelloch und kleine Aussparungen rundherum).
+     * Zeichnet das Leere-Spule-Symbol (Außenring, Mittelloch und kleine Aussparungen rundherum, mit LruCache).
      */
     private fun createEmptySpoolBitmap(): Bitmap {
         val sizePx = (18 * context.resources.displayMetrics.density).toInt().coerceAtLeast(24)
+        val cacheKey = "empty_spool|$sizePx"
+        dotBitmapCache.get(cacheKey)?.takeIf { !it.isRecycled }?.let { return it }
+
         val bmp = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
         val cx = sizePx / 2f
@@ -200,6 +198,7 @@ class PrinterWidgetFactory(
             canvas.drawCircle(dx, dy, cutoutDotRadius, dotPaint)
         }
 
+        dotBitmapCache.put(cacheKey, bmp)
         return bmp
     }
 
@@ -262,58 +261,11 @@ class PrinterWidgetFactory(
             if (customBitmap != null) {
                 setImageViewBitmap(R.id.ivWidgetPrinterIcon, customBitmap)
             } else {
-                val imageResId = when (model.lowercase()) {
-                    "cr-10", "cr10" -> R.drawable.printer_cr_10
-                    "cr-10 se", "cr10se" -> R.drawable.printer_cr_10se
-                    "cr-10 smart", "cr10smart" -> R.drawable.printer_cr_10smart
-                    "cr-10 smart pro", "cr10smartpro" -> R.drawable.printer_cr_10smartpro
-                    "cr-10s pro v2", "cr10sprov2" -> R.drawable.printer_cr_10sprov2
-                    "cr-20 pro", "cr20pro" -> R.drawable.printer_cr_20pro
-                    "cr-30", "cr30" -> R.drawable.printer_cr_30
-                    "cr-6 se", "cr6se" -> R.drawable.printer_cr_6se
-                    "cr-m4", "crm4" -> R.drawable.printer_cr_m4
-                    "cr-m4 se", "crm4se" -> R.drawable.printer_cr_m4se
-                    "custom printer", "custom", "custem" -> R.drawable.printer_custem
-                    "ender-2 pro", "ender2pro" -> R.drawable.printer_ender_2pro
-                    "ender-3", "ender3" -> R.drawable.printer_ender_3
-                    "ender-3 max", "ender3max" -> R.drawable.printer_ender_3max
-                    "ender-3 max neo", "ender3maxneo" -> R.drawable.printer_ender_3maxneo
-                    "ender-3 neo", "ender3neo" -> R.drawable.printer_ender_3neo
-                    "ender-3 s1", "ender3s1" -> R.drawable.printer_ender_3s1
-                    "ender-3 s1 plus", "ender3s1plus" -> R.drawable.printer_ender_3s1plus
-                    "ender-3 s1 pro", "ender3s1pro" -> R.drawable.printer_ender_3s1pro
-                    "ender-3 v2", "ender3v2" -> R.drawable.printer_ender_3v2
-                    "ender-3 v3", "ender3v3" -> R.drawable.printer_ender_3v3
-                    "ender-3 v3 ke", "ender3v3ke" -> R.drawable.printer_ender_3v3ke
-                    "ender-3 v3 plus", "ender3v3plus" -> R.drawable.printer_ender_3v3plus
-                    "ender-3 v3 se", "ender3v3se" -> R.drawable.printer_ender_3v3se
-                    "ender-3 v4", "ender3v4" -> R.drawable.printer_ender_3v4
-                    "ender-5 max", "ender5max" -> R.drawable.printer_ender_5max
-                    "ender-5 plus", "ender5plus" -> R.drawable.printer_ender_5plus
-                    "ender-5 s1", "ender5s1" -> R.drawable.printer_ender_5s1
-                    "k1" -> R.drawable.printer_k1
-                    "k1c", "k1 c" -> R.drawable.printer_k1c
-                    "k1 max", "k1max" -> R.drawable.printer_k1max
-                    "k1 se", "k1se" -> R.drawable.printer_k1se
-                    "k2" -> R.drawable.printer_k2
-                    "k2 plus", "k2plus" -> R.drawable.printer_k2plus
-                    "k2 pro", "k2pro" -> R.drawable.printer_k2pro
-                    "k2 se", "k2se" -> R.drawable.printer_k2se
-                    "k3", "creality k3" -> R.drawable.printer_k3
-                    "sermoon d3", "sermoond3" -> R.drawable.printer_sermoond3
-                    "sermoon d3 pro", "sermoond3pro" -> R.drawable.printer_sermoond3pro
-                    "sermoon m300", "sermoonm300" -> R.drawable.printer_sermoonm300
-                    "sermoon v1 pro", "sermoonv1pro" -> R.drawable.printer_sermoonv1pro
-                    "sonic ender-3 s1", "sonic ender3s1" -> R.drawable.printer_sonic_ender_3s1
-                    "sonic ender-5 s1", "sonic ender5s1" -> R.drawable.printer_sonic_ender_5s1
-                    "gs-01", "gs01" -> R.drawable.printer_gs_01
-                    "gs-02", "gs02" -> R.drawable.printer_gs_02
-                    "gs-03", "gs03" -> R.drawable.printer_gs_03
-                    "gs-04", "gs04" -> R.drawable.printer_gs_04
-                    "hi" -> R.drawable.printer_hi
-                    "sparkxi7", "sparkx i7" -> R.drawable.printer_sparkxi7
-                    else -> R.drawable.printer_k2plus
-                }
+                val imageResId = PrinterAssetHelper.resolvePrinterImageRes(
+                    context = context,
+                    modelName = model,
+                    fallbackRes = R.drawable.printer_k2plus
+                )
                 setImageViewResource(R.id.ivWidgetPrinterIcon, imageResId)
             }
 
@@ -362,7 +314,7 @@ class PrinterWidgetFactory(
                 setViewVisibility(R.id.tvWidgetPrintStatus, View.VISIBLE)
                 setTextViewText(R.id.tvWidgetPrintStatus, "${liveStatus.progressPercent}%")
 
-                val cleanedName = cleanPrintObjectName(liveStatus.filename)
+                val cleanedName = PrinterAssetHelper.cleanPrintObjectName(liveStatus.filename)
                 if (cleanedName.isNotEmpty()) {
                     setViewVisibility(R.id.tvWidgetPrintName, View.VISIBLE)
                     setTextViewText(R.id.tvWidgetPrintName, cleanedName)

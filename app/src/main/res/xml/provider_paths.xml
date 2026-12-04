@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<paths>
-    <cache-path name="apk_cache" path="." />
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <cache-path
+        name="apk_cache"
+        path="." />
+    <external-files-path
+        name="external_downloads"
+        path="Download/" />
+    <files-path
+        name="internal_files"
+        path="." />
 </paths>

@@ -173,6 +173,10 @@
     <string name="notify_btn_error">Sulje</string>
     <string name="notify_btn_success">Hienoa</string>
     <string name="notify_btn_default">OK</string>
+    <string name="notify_title_paused">Tulostus keskeytetty</string>
+    <string name="notify_msg_paused">Tulostus keskeytyi odottamatta. Tarkista tulostin.</string>
+    <string name="notify_reason_spaghetti">Tekoäly- / spagettitunnistus laukesi</string>
+    <string name="notify_reason_filament">Filamentti loppui tai anturi laukesi</string>
 
     <!-- BLOCK 10: COMPANION & NETZWERK-FERNBEDIENUNG -->
     <string name="settings_role_title">Companion-osio</string>
@@ -251,6 +255,7 @@ Tai käytä yksinkertaisesti KlippShellHelper-työkalua:<br>
     <string name="screensaver_90">90 minuuttia</string>
     <string name="screensaver_120">120 minuuttia</string>
     <string name="screensaver_off">Pois käytöstä</string>
+    <string name="screensaver_dim_label">Taustan himmennys: %1$d%%</string>
 
     <!-- BLOCK 14: DATENSCHUTZ- & ERSTEINRICHTUNGS-RATIONALE -->
     <string name="perm_dialog_title">Verkko &amp; tietosuoja</string>
@@ -389,5 +394,47 @@ Tai käytä yksinkertaisesti KlippShellHelper-työkalua:<br>
     <string name="color_pink">Vaaleanpunainen</string>
     <string name="color_brown">Ruskea</string>
     <string name="color_beige">Beige</string>
+
+    <!-- BLOCK 23: BACKUP & RESTORE -->
+    <string name="btn_backup_restore">Varmuuskopiointi ja palautus</string>
+    <string name="backup_restore_title">Varmuuskopiointi ja palautus</string>
+    <string name="backup_export_btn">Vie asetukset</string>
+    <string name="backup_import_btn">Tuo asetukset</string>
+    <string name="backup_export_success">Varmuuskopio tallennettu ✓</string>
+    <string name="backup_export_fallback_success">Varmuuskopio tallennettu: %1$s</string>
+    <string name="backup_export_error">Varmuuskopiota ei voitu tallentaa</string>
+    <string name="backup_import_success">Varmuuskopio palautettu (%1$d tulostinta) ✓</string>
+    <string name="backup_import_not_found">Varmuuskopiotiedostoa ei löytynyt: %1$s</string>
+    <string name="backup_import_error">Varmuuskopiota ei voitu ladata</string>
+
+    <!-- Block 24: GitHub-projektiselain (Android TV) -->
+    <string name="github_browser_not_found">Selainta ei löytynyt: %1$s</string>
+    <string name="github_projects_title">GitHub-projektit (%1$s)</string>
+    <string name="github_loading_projects">Ladataan projekteja GitHubista (%1$s)…</string>
+    <string name="github_no_projects">Julkisia projekteja ei löytynyt.</string>
+    <string name="github_no_description">Kuvausta ei ole annettu.</string>
+    <string name="github_error_no_connection">Ei yhteyttä</string>
+    <string name="github_error_load_projects">Projektien lataus epäonnistui:\n%1$s</string>
+    <string name="github_loading_release">Ladataan uusinta julkaisua kohteelle %1$s…</string>
+    <string name="github_no_release">Kohteelle %1$s ei ole vielä julkaistua versiota.</string>
+    <string name="github_current_version">Uusin versio: %1$s</string>
+    <string name="github_no_assets">Tässä julkaisussa ei ole ladattavia tiedostoja.</string>
+    <string name="github_download_and_install">Lataa ja asenna (%1$s)</string>
+    <string name="github_download_file">Lataa (%1$s)</string>
+    <string name="github_error_unknown">Tuntematon virhe</string>
+    <string name="github_error_load_release">Julkaisun lataus epäonnistui:\n%1$s</string>
+    <string name="github_download_title">Lataus</string>
+    <string name="github_downloading_progress">Ladataan %1$s… (%2$d %%)</string>
+    <string name="github_downloading_indeterminate">Ladataan %1$s…</string>
+    <string name="github_download_complete_title">Lataus valmis</string>
+    <string name="github_download_saved_at">Tallennettu sijaintiin:\n%1$s</string>
+    <string name="github_download_failed_title">Lataus epäonnistui</string>
+    <string name="github_error_download_unknown">Tuntematon virhe latauksen aikana.</string>
+    <string name="github_apk_downloaded_title">APK ladattu</string>
+    <string name="github_apk_launch_fallback">Tiedosto tallennettiin, mutta sitä ei voitu käynnistää suoraan.\n\nPolku:\n%1$s</string>
+    <string name="github_size_unknown">Tuntematon koko</string>
+    <string name="github_btn_close">Sulje</string>
+    <string name="github_btn_back">Takaisin</string>
+    <string name="github_btn_ok">OK</string>
 
 </resources>
