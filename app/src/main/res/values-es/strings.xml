@@ -173,6 +173,10 @@
     <string name="notify_btn_error">Cerrar</string>
     <string name="notify_btn_success">Genial</string>
     <string name="notify_btn_default">OK</string>
+    <string name="notify_title_paused">Impresión pausada</string>
+    <string name="notify_msg_paused">La impresión se pausó inesperadamente. Revisa la impresora.</string>
+    <string name="notify_reason_spaghetti">Detección de IA / espagueti activada</string>
+    <string name="notify_reason_filament">Filamento agotado o sensor activado</string>
 
     <!-- BLOCK 10: COMPANION & NETZWERK-FERNBEDIENUNG -->
     <string name="settings_role_title">Modo Companion</string>
@@ -251,6 +255,7 @@ O simplemente utiliza la extensión KlippShellHelper:<br>
     <string name="screensaver_90">90 minutos</string>
     <string name="screensaver_120">120 minutos</string>
     <string name="screensaver_off">Desactivado</string>
+    <string name="screensaver_dim_label">Atenuación del fondo: %1$d%%</string>
 
     <!-- BLOCK 14: DATENSCHUTZ- & ERSTEINRICHTUNGS-RATIONALE -->
     <string name="perm_dialog_title">Red y privacidad</string>
@@ -389,5 +394,47 @@ O simplemente utiliza la extensión KlippShellHelper:<br>
     <string name="color_pink">Rosa</string>
     <string name="color_brown">Marrón</string>
     <string name="color_beige">Beige</string>
+
+    <!-- BLOCK 23: BACKUP & RESTORE -->
+    <string name="btn_backup_restore">Copia de seguridad y restaurar</string>
+    <string name="backup_restore_title">Copia de seguridad y restaurar</string>
+    <string name="backup_export_btn">Exportar configuración</string>
+    <string name="backup_import_btn">Importar configuración</string>
+    <string name="backup_export_success">Copia de seguridad guardada ✓</string>
+    <string name="backup_export_fallback_success">Copia guardada: %1$s</string>
+    <string name="backup_export_error">No se pudo guardar la copia</string>
+    <string name="backup_import_success">Copia restaurada (%1$d impresoras) ✓</string>
+    <string name="backup_import_not_found">Archivo de copia no encontrado: %1$s</string>
+    <string name="backup_import_error">No se pudo cargar la copia</string>
+
+    <!-- Block 24: Explorador de proyectos de GitHub (Android TV) -->
+    <string name="github_browser_not_found">No se encontró ningún navegador: %1\$s</string>
+    <string name="github_projects_title">Proyectos de GitHub (%1\$s)</string>
+    <string name="github_loading_projects">Cargando proyectos de GitHub (%1\$s)…</string>
+    <string name="github_no_projects">No se encontraron proyectos públicos.</string>
+    <string name="github_no_description">Sin descripción.</string>
+    <string name="github_error_no_connection">Sin conexión</string>
+    <string name="github_error_load_projects">Error al cargar los proyectos:\n%1\$s</string>
+    <string name="github_loading_release">Cargando la última versión de %1\$s…</string>
+    <string name="github_no_release">Todavía no hay ninguna versión publicada para %1\$s.</string>
+    <string name="github_current_version">Última versión: %1\$s</string>
+    <string name="github_no_assets">No hay archivos descargables en esta versión.</string>
+    <string name="github_download_and_install">Descargar e instalar (%1\$s)</string>
+    <string name="github_download_file">Descargar (%1\$s)</string>
+    <string name="github_error_unknown">Error desconocido</string>
+    <string name="github_error_load_release">No se pudo cargar la versión:\n%1\$s</string>
+    <string name="github_download_title">Descarga</string>
+    <string name="github_downloading_progress">Descargando %1$s… (\%2$d %%)</string>
+    <string name="github_downloading_indeterminate">Descargando %1\$s…</string>
+    <string name="github_download_complete_title">Descarga completada</string>
+    <string name="github_download_saved_at">Guardado en:\n%1\$s</string>
+    <string name="github_download_failed_title">Error de descarga</string>
+    <string name="github_error_download_unknown">Error desconocido durante la descarga.</string>
+    <string name="github_apk_downloaded_title">APK descargado</string>
+    <string name="github_apk_launch_fallback">El archivo se ha guardado, pero no se pudo iniciar directamente.\n\nRuta:\n%1\$s</string>
+    <string name="github_size_unknown">Tamaño desconocido</string>
+    <string name="github_btn_close">Cerrar</string>
+    <string name="github_btn_back">Atrás</string>
+    <string name="github_btn_ok">OK</string>
 
 </resources>

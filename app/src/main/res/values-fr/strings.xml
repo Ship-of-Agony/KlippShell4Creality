@@ -173,6 +173,10 @@
     <string name="notify_btn_error">Fermer</string>
     <string name="notify_btn_success">Super</string>
     <string name="notify_btn_default">OK</string>
+    <string name="notify_title_paused">Impression en pause</string>
+    <string name="notify_msg_paused">L\'impression a été mise en pause de manière inattendue. Veuillez vérifier l\'imprimante.</string>
+    <string name="notify_reason_spaghetti">Détection IA / spaghetti déclenchée</string>
+    <string name="notify_reason_filament">Filament épuisé ou capteur déclenché</string>
 
     <!-- BLOCK 10: COMPANION & NETZWERK-FERNBEDIENUNG -->
     <string name="settings_role_title">Mode Companion</string>
@@ -251,6 +255,7 @@ Ou utilisez simplement l\'extension KlippShellHelper :<br>
     <string name="screensaver_90">90 minutes</string>
     <string name="screensaver_120">120 minutes</string>
     <string name="screensaver_off">Désactivé</string>
+    <string name="screensaver_dim_label">Assombrissement de l\'arrière-plan : %1$d%%</string>
 
     <!-- BLOCK 14: DATENSCHUTZ- & ERSTEINRICHTUNGS-RATIONALE -->
     <string name="perm_dialog_title">Réseau et confidentialité</string>
@@ -389,5 +394,47 @@ Ou utilisez simplement l\'extension KlippShellHelper :<br>
     <string name="color_pink">Rose</string>
     <string name="color_brown">Marron</string>
     <string name="color_beige">Beige</string>
+
+    <!-- BLOCK 23: BACKUP & RESTORE -->
+    <string name="btn_backup_restore">Sauvegarde et restauration</string>
+    <string name="backup_restore_title">Sauvegarde et restauration</string>
+    <string name="backup_export_btn">Exporter la configuration</string>
+    <string name="backup_import_btn">Importer la configuration</string>
+    <string name="backup_export_success">Sauvegarde enregistrée ✓</string>
+    <string name="backup_export_fallback_success">Sauvegarde enregistrée : %1$s</string>
+    <string name="backup_export_error">Impossible d\'enregistrer la sauvegarde</string>
+    <string name="backup_import_success">Sauvegarde restaurée (%1$d imprimantes) ✓</string>
+    <string name="backup_import_not_found">Fichier de sauvegarde introuvable : %1$s</string>
+    <string name="backup_import_error">Impossible de charger la sauvegarde</string>
+
+    <!-- Block 24: Navigateur de projets GitHub (Android TV) -->
+    <string name="github_browser_not_found">Aucun navigateur trouvé : %1$s</string>
+    <string name="github_projects_title">Projets GitHub (%1$s)</string>
+    <string name="github_loading_projects">Chargement des projets depuis GitHub (%1$s)…</string>
+    <string name="github_no_projects">Aucun projet public trouvé.</string>
+    <string name="github_no_description">Aucune description disponible.</string>
+    <string name="github_error_no_connection">Aucune connexion</string>
+    <string name="github_error_load_projects">Erreur lors du chargement des projets :\n%1$s</string>
+    <string name="github_loading_release">Chargement de la dernière version de %1$s…</string>
+    <string name="github_no_release">Aucune version publiée disponible pour %1$s pour le moment.</string>
+    <string name="github_current_version">Dernière version : %1$s</string>
+    <string name="github_no_assets">Aucun fichier téléchargeable dans cette version.</string>
+    <string name="github_download_and_install">Télécharger et installer (%1$s)</string>
+    <string name="github_download_file">Télécharger (%1$s)</string>
+    <string name="github_error_unknown">Erreur inconnue</string>
+    <string name="github_error_load_release">Impossible de charger la version :\n%1$s</string>
+    <string name="github_download_title">Téléchargement</string>
+    <string name="github_downloading_progress">Téléchargement de %1$s… (%2$d %%)</string>
+    <string name="github_downloading_indeterminate">Téléchargement de %1$s…</string>
+    <string name="github_download_complete_title">Téléchargement terminé</string>
+    <string name="github_download_saved_at">Enregistré sous :\n%1$s</string>
+    <string name="github_download_failed_title">Échec du téléchargement</string>
+    <string name="github_error_download_unknown">Erreur inconnue lors du téléchargement.</string>
+    <string name="github_apk_downloaded_title">APK téléchargé</string>
+    <string name="github_apk_launch_fallback">Le fichier a été enregistré, mais n\'a pas pu être lancé directement.\n\nChemin :\n%1$s</string>
+    <string name="github_size_unknown">Taille inconnue</string>
+    <string name="github_btn_close">Fermer</string>
+    <string name="github_btn_back">Retour</string>
+    <string name="github_btn_ok">OK</string>
 
 </resources>

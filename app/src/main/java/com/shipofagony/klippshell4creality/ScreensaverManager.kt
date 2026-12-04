@@ -1,6 +1,8 @@
 package com.shipofagony.klippshell4creality
 
+import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.os.Handler
 import android.os.Looper
@@ -29,7 +31,7 @@ class ScreensaverManager(
 
     private var tvScreensaverProgress: TextView? = null
     private val screensaverHandler = Handler(Looper.getMainLooper())
-    
+
     private val startScreensaverRunnable = Runnable { activateScreensaver() }
 
     init {
@@ -63,9 +65,18 @@ class ScreensaverManager(
 
     fun isVisible(): Boolean = layoutScreensaver.visibility == View.VISIBLE
 
+    private fun applyBackgroundDimming() {
+        val prefs = layoutScreensaver.context.getSharedPreferences("KlippShellPrefs", Context.MODE_PRIVATE)
+        val dimPercent = prefs.getInt("screensaver_dim_percent", 85).coerceIn(20, 100)
+        val alphaInt = ((dimPercent / 100f) * 255f).toInt().coerceIn(0, 255)
+        layoutScreensaver.alpha = 1f
+        layoutScreensaver.setBackgroundColor(Color.argb(alphaInt, 0, 0, 0))
+    }
+
     fun activateScreensaver() {
         screensaverHandler.removeCallbacks(startScreensaverRunnable)
 
+        applyBackgroundDimming()
         layoutScreensaver.visibility = View.VISIBLE
         layoutScreensaver.bringToFront()
         layoutScreensaver.requestFocus()
@@ -73,7 +84,7 @@ class ScreensaverManager(
         if (tvScreensaverProgress == null) {
             tvScreensaverProgress = TextView(layoutScreensaver.context).apply {
                 textSize = 18f
-                setTextColor(android.graphics.Color.WHITE)
+                setTextColor(Color.WHITE)
                 gravity = android.view.Gravity.CENTER
                 setTypeface(null, android.graphics.Typeface.BOLD)
                 layoutParams = FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT)
@@ -82,13 +93,12 @@ class ScreensaverManager(
         }
 
         screensaverJob?.cancel()
-        // Nutzt den Scope der aufrufenden Komponente (wird über lifecycleScope der Activity laufen)
         screensaverJob = CoroutineScope(Dispatchers.Main + Job()).launch {
             var posX = 150f
             var posY = 150f
             var speedX = 0.4f
             var speedY = 0.3f
-            
+
             while (isActive) {
                 val sw = layoutScreensaver.width
                 val sh = layoutScreensaver.height
@@ -114,13 +124,13 @@ class ScreensaverManager(
                 if (sw > 0 && sh > 0 && lw > 0 && lh > 0) {
                     posX += speedX
                     posY += speedY
-                    if (posX <= 0 || posX + lw >= sw) { 
-                        speedX *= -1 
-                        posX = posX.coerceIn(0f, (sw - lw).toFloat()) 
+                    if (posX <= 0 || posX + lw >= sw) {
+                        speedX *= -1
+                        posX = posX.coerceIn(0f, (sw - lw).toFloat())
                     }
-                    if (posY <= 0 || posY + lh >= sh) { 
-                        speedY *= -1 
-                        posY = posY.coerceIn(0f, (sh - lh).toFloat()) 
+                    if (posY <= 0 || posY + lh >= sh) {
+                        speedY *= -1
+                        posY = posY.coerceIn(0f, (sh - lh).toFloat())
                     }
                     ivScreensaverLogo.x = posX
                     ivScreensaverLogo.y = posY

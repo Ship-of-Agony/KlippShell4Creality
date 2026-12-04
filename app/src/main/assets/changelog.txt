@@ -1,3 +1,16 @@
+v0.9.6.3.05122026-rc
+
+- Unified backup & restore folder to Download/KlippShell/ on all devices
+- Added Android 11+ storage access support for direct file explorer & USB backups
+- Added native Android TV GitHub projects browser with direct APK installer
+
+v0.9.6.2.03122026-rc
+
+- Added JSON backup & restore (with native TV backup picker)
+- Added screensaver background dimming slider (20%–100%)
+- Fixed clipped TV dialog buttons & D-Pad text scrolling
+- Expanded FAQ (Backup/ADB & Projectivy)
+
 v0.9.6.1.01122026-rc
 
 - Added 6 new languages (13 total)
@@ -99,3 +112,4 @@ v9.9.9.9.05042063
 - *** WOW, you found an Easter egg! ***
 - Impressive that you read all the way down here – congrats, and thank you for your attention and support for KlippShell!
 - „Live long and prosper.“
+```[cite: 38]

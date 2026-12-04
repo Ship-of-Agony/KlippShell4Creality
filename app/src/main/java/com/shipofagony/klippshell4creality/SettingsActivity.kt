@@ -1,6 +1,8 @@
 package com.shipofagony.klippshell4creality
 
+import android.Manifest
 import android.app.UiModeManager
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
@@ -10,9 +12,11 @@ import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.text.Html
 import android.text.method.LinkMovementMethod
 import android.text.util.Linkify
@@ -27,8 +31,10 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.SeekBar
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
@@ -39,7 +45,12 @@ import androidx.work.WorkManager
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.shape.CornerFamily
 import com.google.android.material.shape.ShapeAppearanceModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 
 class SettingsActivity : AppCompatActivity() {
@@ -47,6 +58,9 @@ class SettingsActivity : AppCompatActivity() {
     private companion object {
         const val HELPER_APP_URL = "https://github.com/Ship-of-Agony/KlippShell-Helper"
         const val MORE_PROJECTS_URL = "https://github.com/Ship-of-Agony?tab=repositories"
+        const val MIN_SCREENSAVER_DIM = 20
+        const val SCREENSAVER_DIM_STEP = 5
+        const val DEFAULT_SCREENSAVER_DIM = 85
     }
 
     private lateinit var scrollPanelSettings: ScrollView
@@ -66,6 +80,10 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var tvLicensesLink: TextView
     private lateinit var tvAboutContactLink: TextView
     private var tvMoreProjectsLink: TextView? = null
+
+    private var layoutScreensaverDimContainer: LinearLayout? = null
+    private var tvScreensaverDimLabel: TextView? = null
+    private var seekBarScreensaverDim: SeekBar? = null
 
     private var currentMenuLayer = 0
     private lateinit var prefs: SharedPreferences
@@ -89,8 +107,33 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var btnPillRoleMaster: MaterialButton
     private lateinit var btnPillRoleSlave: MaterialButton
 
-    // Unser neuer ausgelagerter Manager
     private lateinit var settingsHelper: SettingsHelper
+    private lateinit var backupRestoreHelper: BackupRestoreHelper
+    private var pendingBackupAction: (() -> Unit)? = null
+
+    private val manageStoragePermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        val action = pendingBackupAction
+        pendingBackupAction = null
+        if (backupRestoreHelper.hasStoragePermission()) {
+            action?.invoke()
+        } else {
+            showStoragePermissionMissingDialog()
+        }
+    }
+
+    private val legacyStoragePermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) {
+        val action = pendingBackupAction
+        pendingBackupAction = null
+        if (backupRestoreHelper.hasStoragePermission()) {
+            action?.invoke()
+        } else {
+            showStoragePermissionMissingDialog()
+        }
+    }
 
     private val targetBorderColor: Int
         get() {
@@ -100,6 +143,24 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun toPx(dp: Int): Int {
         return (dp * resources.displayMetrics.density).toInt()
+    }
+
+    private fun getSafeString(key: String, fallback: String): String {
+        return try {
+            val id = resources.getIdentifier(key, "string", packageName)
+            if (id != 0) getString(id) else fallback
+        } catch (_: Exception) {
+            fallback
+        }
+    }
+
+    private fun getSafeFormatString(key: String, fallback: String, vararg args: Any): String {
+        return try {
+            val id = resources.getIdentifier(key, "string", packageName)
+            if (id != 0) getString(id, *args) else String.format(Locale.getDefault(), fallback, *args)
+        } catch (_: Exception) {
+            String.format(Locale.getDefault(), fallback, *args)
+        }
     }
 
     private fun isAndroidTv(): Boolean {
@@ -114,14 +175,41 @@ class SettingsActivity : AppCompatActivity() {
             }
             startActivity(intent)
         } catch (e: Exception) {
-            showCenteredPillToast(getString(R.string.toast_update_browser_error))
+            if (isAndroidTv() && url.startsWith("https://github.com/Ship-of-Agony", ignoreCase = true)) {
+                GitHubProjectsHelper.openProjectsOrBrowser(this, url)
+            } else {
+                showCenteredPillToast(getString(R.string.toast_update_browser_error))
+            }
+        }
+    }
+
+    private fun applyDialogScrollBoxFocusStyle(scrollView: ScrollView) {
+        val isNight = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val fillCol = Color.parseColor(if (isNight) "#1AFFFFFF" else "#0D000000")
+        val restingStroke = Color.parseColor(if (isNight) "#40FFFFFF" else "#33000000")
+
+        fun updateBg(focused: Boolean) {
+            scrollView.background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = toPx(14).toFloat()
+                setColor(fillCol)
+                setStroke(if (focused) 8 else 3, if (focused) targetBorderColor else restingStroke)
+            }
+        }
+
+        scrollView.isFocusable = true
+        scrollView.isFocusableInTouchMode = false
+        updateBg(false)
+        scrollView.onFocusChangeListener = View.OnFocusChangeListener { v, hasFocus ->
+            v.animate().scaleX(if (hasFocus) 1.01f else 1.0f).scaleY(if (hasFocus) 1.01f else 1.0f).setDuration(120).start()
+            updateBg(hasFocus)
         }
     }
 
     override fun attachBaseContext(newBase: Context) {
         val prefs = newBase.getSharedPreferences("KlippShellPrefs", Context.MODE_PRIVATE)
         val savedLang = prefs.getString("app_lang", "system") ?: "system"
-        val config = android.content.res.Configuration(newBase.resources.configuration)
+        val config = Configuration(newBase.resources.configuration)
 
         if (savedLang != "system") {
             val locale = Locale.forLanguageTag(savedLang)
@@ -132,10 +220,10 @@ class SettingsActivity : AppCompatActivity() {
         val savedTheme = prefs.getInt("app_theme", AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
         when (savedTheme) {
             AppCompatDelegate.MODE_NIGHT_YES -> {
-                config.uiMode = (config.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv()) or android.content.res.Configuration.UI_MODE_NIGHT_YES
+                config.uiMode = (config.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or Configuration.UI_MODE_NIGHT_YES
             }
             AppCompatDelegate.MODE_NIGHT_NO -> {
-                config.uiMode = (config.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv()) or android.content.res.Configuration.UI_MODE_NIGHT_NO
+                config.uiMode = (config.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or Configuration.UI_MODE_NIGHT_NO
             }
         }
 
@@ -169,8 +257,8 @@ class SettingsActivity : AppCompatActivity() {
 
         setContentView(R.layout.activity_settings)
 
-        // Helper instanziieren
         settingsHelper = SettingsHelper(this)
+        backupRestoreHelper = BackupRestoreHelper(this)
 
         // Strikte Kopplung an das tatsächlich geladene XML-Layout (verhindert Panel-Überlagerungen)
         isDualScreenMode = findViewById<View>(R.id.guidelineCenter) != null
@@ -190,6 +278,10 @@ class SettingsActivity : AppCompatActivity() {
         panelRole = findViewById(R.id.panelRole)
         panelAbout = findViewById(R.id.panelAbout)
         containerLanguageButtons = findViewById(R.id.containerLanguageButtons)
+
+        layoutScreensaverDimContainer = findViewById(R.id.layoutScreensaverDimContainer)
+        tvScreensaverDimLabel = findViewById(R.id.tvScreensaverDimLabel)
+        seekBarScreensaverDim = findViewById(R.id.seekBarScreensaverDim)
 
         tvSettingsTitle = findViewById(R.id.tvSettingsTitle)
         tvSettingsTitle.gravity = Gravity.CENTER
@@ -211,6 +303,7 @@ class SettingsActivity : AppCompatActivity() {
         val btnRoleSelect = findViewById<MaterialButton>(R.id.btnRoleSelect)
         val btnPipAdbSelect = findViewById<MaterialButton>(R.id.btnPipAdbSelect)
         val btnAboutMenu = findViewById<MaterialButton>(R.id.btnAboutMenu)
+        val btnBackupRestore = findViewById<MaterialButton>(R.id.btnBackupRestore)
         val btnResetApp = findViewById<MaterialButton>(R.id.btnResetApp)
         val btnSettingsBack = findViewById<MaterialButton>(R.id.btnSettingsBack)
 
@@ -274,7 +367,7 @@ class SettingsActivity : AppCompatActivity() {
             val versionName = packageInfo.versionName
             findViewById<TextView>(R.id.tvAppVersion)?.text = "Version $versionName"
         } catch (e: Exception) {
-            findViewById<TextView>(R.id.tvAppVersion)?.text = "Version 0.9.3.261126-rc"
+            findViewById<TextView>(R.id.tvAppVersion)?.text = "Version 0.9.6.3"
         }
 
         btnThemeSelect.setOnClickListener {
@@ -323,9 +416,9 @@ class SettingsActivity : AppCompatActivity() {
 
         btnRoleSelect.setOnClickListener {
             showSubPanel(panelRole, 7, getString(R.string.settings_role_title))
-            btnCompanionToggleProgrammatic?.let { toggleBtn ->
-                refreshCompanionToggleAndPills(toggleBtn, btnPillRoleAuto, btnPillRoleMaster, btnPillRoleSlave)
-                toggleBtn.requestFocus()
+            btnCompanionToggleProgrammatic?.let { btn ->
+                refreshCompanionToggleAndPills(btn, btnPillRoleAuto, btnPillRoleMaster, btnPillRoleSlave)
+                btn.requestFocus()
             }
         }
 
@@ -357,7 +450,6 @@ class SettingsActivity : AppCompatActivity() {
             showSubPanel(panelAbout, 3, getString(R.string.btn_about_menu))
             loadChangelogFromAssets()
 
-            // 100% Fix für das Scrollen des inneren Kastens im Querformat / sw600dp
             scrollChangelogBox.setOnTouchListener { view, event ->
                 when (event.action and MotionEvent.ACTION_MASK) {
                     MotionEvent.ACTION_DOWN -> {
@@ -376,11 +468,16 @@ class SettingsActivity : AppCompatActivity() {
             btnSettingsFaq?.requestFocus() ?: btnCheckUpdates.requestFocus()
         }
 
+        btnBackupRestore.setOnClickListener {
+            showBackupRestoreDialog()
+        }
+
         btnResetApp.setOnClickListener {
             val options = arrayOf(getString(R.string.reset_app_yes), getString(R.string.reset_app_cancel))
             showTvDialog(getString(R.string.reset_app_title), options, arrayOf("#E53935", null)) { index ->
                 if (index == 0) {
                     prefs.edit().clear().apply()
+                    backupRestoreHelper.clearCustomPrinterImages()
                     removeAdvancedMenuViews()
                     initPillButtonStates()
                     val intent = packageManager.getLaunchIntentForPackage(packageName)
@@ -430,7 +527,7 @@ class SettingsActivity : AppCompatActivity() {
             val contactOptions = arrayOf("GitHub Repository", getString(R.string.about_contact_option))
             showTvDialog(getString(R.string.studio_name), contactOptions, arrayOf("#4CAF50", "#2196F3")) { choice ->
                 if (choice == 0) {
-                    openExternalUrl("https://github.com/Ship-of-Agony/KlippShell4Creality")
+                    GitHubProjectsHelper.openProjectsOrBrowser(this, "https://github.com/Ship-of-Agony/KlippShell4Creality")
                 } else {
                     val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
                         data = Uri.parse("mailto:")
@@ -453,6 +550,7 @@ class SettingsActivity : AppCompatActivity() {
         setupSaverPagePill(R.id.btnPillSaver90, 90 * 60 * 1000L)
         setupSaverPagePill(R.id.btnPillSaver120, 120 * 60 * 1000L)
         setupSaverPagePill(R.id.btnPillSaverOff, 0L)
+        setupScreensaverDimSlider()
 
         btnSettingsBack.setOnClickListener { handleBackNavigation() }
 
@@ -471,9 +569,9 @@ class SettingsActivity : AppCompatActivity() {
 
         arrayOf(
             btnChangeLanguage, btnThemeSelect, btnNotificationsMenu, btnAutoStartToggle, btnGlobalScreensaver, btnRoleSelect, btnPipAdbSelect,
-            btnAboutMenu, btnResetApp, btnSubMenuSounds, btnSubMenuPopups,
+            btnAboutMenu, btnBackupRestore, btnResetApp, btnSubMenuSounds, btnSubMenuPopups,
             btnPillThemeLight, btnPillThemeDark, btnPillThemeSystem, btnSettingsBack,
-            btnPillRoleAuto, btnPillRoleMaster, btnPillRoleSlave, btnSettingsFaq
+            btnPillRoleAuto, btnPillRoleMaster, btnPillRoleSlave, btnSettingsFaq, btnCheckUpdates
         ).forEach { btn ->
             btn?.onFocusChangeListener = View.OnFocusChangeListener { v, hasFocus ->
                 v.animate().scaleX(if (hasFocus) 1.03f else 1.0f).scaleY(if (hasFocus) 1.03f else 1.0f).setDuration(150).start()
@@ -515,12 +613,277 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
+    private fun setupScreensaverDimSlider() {
+        val seekBar = seekBarScreensaverDim ?: return
+        val container = layoutScreensaverDimContainer ?: return
+
+        val maxSteps = (100 - MIN_SCREENSAVER_DIM) / SCREENSAVER_DIM_STEP
+        seekBar.max = maxSteps
+        seekBar.keyProgressIncrement = 1
+        seekBar.isFocusable = true
+        seekBar.progressTintList = ColorStateList.valueOf(Color.parseColor("#4CAF50"))
+        seekBar.thumbTintList = ColorStateList.valueOf(Color.parseColor("#4CAF50"))
+
+        val isNight = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val restingFill = ContextCompat.getColor(this, R.color.pill_normal_inactive)
+        val restingStroke = Color.parseColor(if (isNight) "#33FFFFFF" else "#26000000")
+
+        fun updateSliderContainerBg(focused: Boolean) {
+            container.background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = toPx(20).toFloat()
+                setColor(restingFill)
+                setStroke(if (focused) 8 else 2, if (focused) targetBorderColor else restingStroke)
+            }
+        }
+
+        updateSliderContainerBg(false)
+
+        seekBar.onFocusChangeListener = View.OnFocusChangeListener { _, hasFocus ->
+            container.animate()
+                .scaleX(if (hasFocus) 1.03f else 1.0f)
+                .scaleY(if (hasFocus) 1.03f else 1.0f)
+                .setDuration(150)
+                .start()
+            updateSliderContainerBg(hasFocus)
+        }
+
+        seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
+                val percent = (MIN_SCREENSAVER_DIM + progress * SCREENSAVER_DIM_STEP).coerceIn(MIN_SCREENSAVER_DIM, 100)
+                updateScreensaverDimLabel(percent)
+                if (fromUser) {
+                    prefs.edit().putInt("screensaver_dim_percent", percent).apply()
+                }
+            }
+
+            override fun onStartTrackingTouch(sb: SeekBar?) {}
+            override fun onStopTrackingTouch(sb: SeekBar?) {}
+        })
+
+        refreshScreensaverDimSlider()
+    }
+
+    private fun updateScreensaverDimLabel(percent: Int) {
+        tvScreensaverDimLabel?.text = getSafeFormatString(
+            "screensaver_dim_label",
+            "Hintergrund-Abdunklung: %1\$d%%",
+            percent
+        )
+    }
+
+    private fun refreshScreensaverDimSlider() {
+        val seekBar = seekBarScreensaverDim ?: return
+        val savedPercent = prefs.getInt("screensaver_dim_percent", DEFAULT_SCREENSAVER_DIM)
+            .coerceIn(MIN_SCREENSAVER_DIM, 100)
+        val stepIndex = ((savedPercent - MIN_SCREENSAVER_DIM) / SCREENSAVER_DIM_STEP).coerceIn(0, seekBar.max)
+        seekBar.progress = stepIndex
+        updateScreensaverDimLabel(MIN_SCREENSAVER_DIM + stepIndex * SCREENSAVER_DIM_STEP)
+    }
+
+    private fun showBackupRestoreDialog() {
+        val options = arrayOf(
+            getSafeString("backup_export_btn", "Konfiguration exportieren"),
+            getSafeString("backup_import_btn", "Konfiguration importieren")
+        )
+        showTvDialog(
+            getSafeString("backup_restore_title", "Backup & Wiederherstellung"),
+            options,
+            arrayOf("#4CAF50", "#2196F3")
+        ) { index ->
+            if (index == 0) {
+                startBackupExport()
+            } else {
+                startBackupImport()
+            }
+        }
+    }
+
+    private fun requestStoragePermissionThen(onGranted: () -> Unit) {
+        if (backupRestoreHelper.hasStoragePermission()) {
+            onGranted()
+            return
+        }
+        pendingBackupAction = onGranted
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            try {
+                val intent = Intent(
+                    Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                    Uri.parse("package:$packageName")
+                )
+                manageStoragePermissionLauncher.launch(intent)
+            } catch (_: ActivityNotFoundException) {
+                try {
+                    manageStoragePermissionLauncher.launch(
+                        Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
+                    )
+                } catch (_: Exception) {
+                    pendingBackupAction = null
+                    showStoragePermissionMissingDialog()
+                }
+            } catch (_: Exception) {
+                pendingBackupAction = null
+                showStoragePermissionMissingDialog()
+            }
+        } else {
+            legacyStoragePermissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.READ_EXTERNAL_STORAGE,
+                    Manifest.permission.WRITE_EXTERNAL_STORAGE
+                )
+            )
+        }
+    }
+
+    private fun showStoragePermissionMissingDialog() {
+        val fallbackMsg = "Für den Zugriff auf Download/KlippShell wird die Berechtigung „Zugriff auf alle Dateien“ benötigt.\n\n" +
+                "Auf Android TV kann diese bei Bedarf auch per KlippShell Helper (ADB) freigeschaltet werden:\n" +
+                "adb shell appops set $packageName MANAGE_EXTERNAL_STORAGE allow"
+        showBackupInfoDialog(
+            title = getSafeString("backup_restore_title", "Backup & Wiederherstellung"),
+            message = getSafeString("backup_storage_permission_required", fallbackMsg)
+        )
+    }
+
+    private fun startBackupExport() {
+        // Auf Android 10+ funktioniert MediaStore auch ohne Vollzugriff; auf Android 7–9 ist die Berechtigung Pflicht
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q && !backupRestoreHelper.hasStoragePermission()) {
+            requestStoragePermissionThen { executeBackupExport() }
+            return
+        }
+        executeBackupExport()
+    }
+
+    private fun executeBackupExport() {
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) { backupRestoreHelper.exportToTimestampedBackup() }
+            if (result.success) {
+                showBackupInfoDialog(
+                    title = getSafeString("backup_export_success", "Backup erfolgreich gespeichert ✓"),
+                    message = getSafeFormatString(
+                        "backup_export_fallback_success",
+                        "Backup gespeichert: %1\$s",
+                        result.displayPath
+                    )
+                )
+            } else {
+                showCenteredPillToast(getSafeString("backup_export_error", "Backup konnte nicht gespeichert werden"))
+            }
+        }
+    }
+
+    private fun startBackupImport() {
+        requestStoragePermissionThen {
+            showBackupFilePickerDialog()
+        }
+    }
+
+    private fun showBackupFilePickerDialog() {
+        lifecycleScope.launch {
+            val files = withContext(Dispatchers.IO) { backupRestoreHelper.listBackupFiles() }
+            if (files.isEmpty()) {
+                val folderPath = backupRestoreHelper.getBackupDir().absolutePath
+                showBackupInfoDialog(
+                    title = getSafeString("backup_restore_title", "Backup & Wiederherstellung"),
+                    message = getSafeFormatString("backup_import_not_found", "Keine Backup-Datei gefunden: %1\$s", folderPath)
+                )
+                return@launch
+            }
+
+            val dateFormat = SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault())
+            val labels = files.map { file ->
+                val dateStr = dateFormat.format(Date(file.lastModified()))
+                "${file.name}\n($dateStr)"
+            }.toTypedArray()
+
+            showTvDialog(
+                title = getSafeString("backup_import_btn", "Konfiguration importieren"),
+                items = labels,
+                hexColors = Array(labels.size) { i -> if (i == 0) "#4CAF50" else null }
+            ) { selectedIndex ->
+                val chosenFile: File = files[selectedIndex]
+                lifecycleScope.launch {
+                    val result = withContext(Dispatchers.IO) { backupRestoreHelper.importFromFile(chosenFile) }
+                    handleImportResult(result)
+                }
+            }
+        }
+    }
+
+    private fun showBackupInfoDialog(title: String, message: String) {
+        val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_view, null)
+        val dialog = AlertDialog.Builder(this).setView(dialogView).create()
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+
+        dialogView.findViewById<TextView>(R.id.tvDialogTitle)?.text = title
+        val container = dialogView.findViewById<LinearLayout>(R.id.buttonContainer)
+        val isNight = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+
+        val tvMsg = TextView(this).apply {
+            text = message
+            textSize = 14f
+            setTextColor(if (isNight) Color.WHITE else Color.BLACK)
+            setPadding(toPx(12), toPx(8), toPx(12), toPx(16))
+            gravity = Gravity.CENTER
+        }
+        container?.addView(tvMsg)
+
+        val pVert = if (isDualScreenMode) toPx(22) else toPx(14)
+        val btnOk = MaterialButton(this).apply {
+            text = getString(R.string.notify_btn_default)
+            isAllCaps = false; textSize = 16f; isFocusable = true
+            shapeAppearanceModel = ShapeAppearanceModel.builder().setAllCorners(CornerFamily.ROUNDED, 100f).build()
+            setPadding(0, pVert, 0, pVert)
+            backgroundTintList = ColorStateList.valueOf(Color.parseColor("#4CAF50"))
+            setTextColor(Color.WHITE)
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                setMargins(toPx(10), toPx(8), toPx(10), toPx(4))
+            }
+            onFocusChangeListener = View.OnFocusChangeListener { v, hasFocus ->
+                v.animate().scaleX(if (hasFocus) 1.03f else 1.0f).scaleY(if (hasFocus) 1.03f else 1.0f).setDuration(100).start()
+                if (v is MaterialButton) {
+                    v.strokeWidth = if (hasFocus) 8 else 0
+                    v.strokeColor = if (hasFocus) ColorStateList.valueOf(targetBorderColor) else null
+                }
+            }
+            setOnClickListener {
+                dialog.dismiss()
+                findViewById<MaterialButton>(R.id.btnBackupRestore)?.requestFocus()
+            }
+        }
+        container?.addView(btnOk)
+
+        dialog.setOnDismissListener { KlippShellApp.instance?.registerActiveDialog(null) }
+        dialog.show()
+        KlippShellApp.instance?.registerActiveDialog(dialog)
+        btnOk.requestFocus()
+    }
+
+    private fun handleImportResult(result: BackupRestoreHelper.ImportResult) {
+        if (result.success) {
+            KlippShellApp.instance?.restartCompanionServer()
+            showCenteredPillToast(
+                getSafeFormatString("backup_import_success", "Backup wiederhergestellt (%1\$d Drucker) ✓", result.printerCount)
+            )
+            Handler(Looper.getMainLooper()).postDelayed({
+                val intent = packageManager.getLaunchIntentForPackage(packageName)?.apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                }
+                if (intent != null) {
+                    startActivity(intent)
+                    finish()
+                }
+            }, 900L)
+        } else {
+            showCenteredPillToast(getSafeString("backup_import_error", "Backup konnte nicht geladen werden"))
+        }
+    }
+
     private fun injectMoreProjectsLink() {
         val parent = tvAboutContactLink.parent as? ViewGroup ?: return
         val contactIndex = parent.indexOfChild(tvAboutContactLink)
         if (contactIndex == -1) return
 
-        // Abstände der angrenzenden Links sanft angleichen, damit alle drei Zeilen harmonisch wirken
         (tvAboutContactLink.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
             if (lp.bottomMargin > toPx(8)) {
                 lp.bottomMargin = toPx(6)
@@ -557,7 +920,7 @@ class SettingsActivity : AppCompatActivity() {
                 setMargins(0, toPx(4), 0, toPx(4))
             }
             setOnClickListener {
-                openExternalUrl(MORE_PROJECTS_URL)
+                GitHubProjectsHelper.openProjectsOrBrowser(this@SettingsActivity, MORE_PROJECTS_URL)
             }
             onFocusChangeListener = View.OnFocusChangeListener { v, hasFocus ->
                 v.animate().scaleX(if (hasFocus) 1.08f else 1.0f).scaleY(if (hasFocus) 1.08f else 1.0f).setDuration(150).start()
@@ -567,7 +930,6 @@ class SettingsActivity : AppCompatActivity() {
 
         parent.addView(linkView, contactIndex + 1)
 
-        // Falls im XML feste D-Pad-Fokusketten definiert sind, den neuen Link sauber dazwischenhängen
         if (tvAboutContactLink.nextFocusDownId != View.NO_ID) {
             linkView.nextFocusDownId = tvAboutContactLink.nextFocusDownId
             tvAboutContactLink.nextFocusDownId = linkView.id
@@ -695,14 +1057,20 @@ class SettingsActivity : AppCompatActivity() {
 
         dialogView.findViewById<TextView>(R.id.tvDialogTitle).text = getString(R.string.dialog_pip_adb_guide_title)
         val container = dialogView.findViewById<LinearLayout>(R.id.buttonContainer)
+        container?.clipChildren = false
+        container?.clipToPadding = false
 
         val isNight = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         val textColor = if (isNight) Color.WHITE else Color.BLACK
 
         val scrollView = ScrollView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, toPx(220))
-            setPadding(12, 12, 12, 12)
-            background = ContextCompat.getDrawable(this@SettingsActivity, R.drawable.bg_input_rounded)
+            id = View.generateViewId()
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, toPx(220)).apply {
+                setMargins(toPx(6), 0, toPx(6), 0)
+            }
+            setPadding(toPx(14), toPx(12), toPx(14), toPx(12))
+            isVerticalScrollBarEnabled = true
+            applyDialogScrollBoxFocusStyle(this)
         }
 
         val tvContent = TextView(this).apply {
@@ -718,9 +1086,10 @@ class SettingsActivity : AppCompatActivity() {
         scrollView.addView(tvContent)
         container?.addView(scrollView)
 
-        val pVert = if (isDualScreenMode) toPx(30) else toPx(14)
+        val pVert = if (isDualScreenMode) toPx(22) else toPx(14)
 
         val helperBtn = MaterialButton(this).apply {
+            id = View.generateViewId()
             text = "KlippShell Helper (GitHub)"
             isAllCaps = false; textSize = 16f; isFocusable = true
             shapeAppearanceModel = ShapeAppearanceModel.builder().setAllCorners(CornerFamily.ROUNDED, 100f).build()
@@ -728,11 +1097,11 @@ class SettingsActivity : AppCompatActivity() {
             backgroundTintList = ColorStateList.valueOf(Color.parseColor("#2196F3"))
             setTextColor(Color.WHITE)
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                setMargins(0, toPx(14), 0, 0)
+                setMargins(toPx(10), toPx(14), toPx(10), 0)
             }
             onFocusChangeListener = View.OnFocusChangeListener { v, hasFocus ->
                 if (hasFocus) {
-                    v.animate().scaleX(1.04f).scaleY(1.04f).setDuration(100).start()
+                    v.animate().scaleX(1.03f).scaleY(1.03f).setDuration(100).start()
                     (v as MaterialButton).strokeWidth = 8
                     v.strokeColor = ColorStateList.valueOf(targetBorderColor)
                 } else {
@@ -740,10 +1109,13 @@ class SettingsActivity : AppCompatActivity() {
                     (v as MaterialButton).strokeWidth = 0
                 }
             }
-            setOnClickListener { openExternalUrl(HELPER_APP_URL) }
+            setOnClickListener {
+                GitHubProjectsHelper.openProjectsOrBrowser(this@SettingsActivity, HELPER_APP_URL)
+            }
         }
 
         val closeBtn = MaterialButton(this).apply {
+            id = View.generateViewId()
             text = getString(R.string.notify_btn_default)
             isAllCaps = false; textSize = 16f; isFocusable = true
             shapeAppearanceModel = ShapeAppearanceModel.builder().setAllCorners(CornerFamily.ROUNDED, 100f).build()
@@ -751,11 +1123,11 @@ class SettingsActivity : AppCompatActivity() {
             backgroundTintList = ColorStateList.valueOf(Color.parseColor("#4CAF50"))
             setTextColor(Color.WHITE)
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                setMargins(0, toPx(10), 0, 0)
+                setMargins(toPx(10), toPx(10), toPx(10), toPx(4))
             }
             onFocusChangeListener = View.OnFocusChangeListener { v, hasFocus ->
                 if (hasFocus) {
-                    v.animate().scaleX(1.04f).scaleY(1.04f).setDuration(100).start()
+                    v.animate().scaleX(1.03f).scaleY(1.03f).setDuration(100).start()
                     (v as MaterialButton).strokeWidth = 8
                     v.strokeColor = ColorStateList.valueOf(targetBorderColor)
                 } else {
@@ -769,12 +1141,16 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
 
+        helperBtn.nextFocusUpId = scrollView.id
+        helperBtn.nextFocusDownId = closeBtn.id
+        closeBtn.nextFocusUpId = helperBtn.id
+
         container?.addView(helperBtn)
         container?.addView(closeBtn)
         dialog.setOnDismissListener { KlippShellApp.instance?.registerActiveDialog(null) }
         dialog.show()
         KlippShellApp.instance?.registerActiveDialog(dialog)
-        closeBtn.requestFocus()
+        scrollView.requestFocus()
     }
 
     private fun showSubPanel(activePanel: View, layer: Int, title: String) {
@@ -945,7 +1321,6 @@ class SettingsActivity : AppCompatActivity() {
             }
             setOnClickListener {
                 val currentMode = prefs.getInt("layout_mode_override", 0)
-                // Auf Android TV überspringen wir Modus 1 (Hochformat), damit die UI niemals einfriert
                 val nextMode = if (isAndroidTv()) {
                     if (currentMode == 2) 0 else 2
                 } else {
@@ -1030,11 +1405,19 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun showSoundsConfigurationDialog() {
-        val soundKeys = arrayOf("sound_offline", "sound_first_layer", "sound_50", "sound_75", "sound_90", "sound_100")
+        val soundKeys = arrayOf(
+            "sound_error", "sound_paused", "sound_offline",
+            "sound_first_layer", "sound_50", "sound_75", "sound_90", "sound_100"
+        )
         val soundTitles = arrayOf(
-            getString(R.string.notify_title_offline), getString(R.string.notify_title_first_layer),
-            getString(R.string.notify_title_50), getString(R.string.notify_title_75),
-            getString(R.string.notify_title_90), getString(R.string.notify_title_100)
+            getString(R.string.notify_title_error),
+            getSafeString("notify_title_paused", "Druck pausiert"),
+            getString(R.string.notify_title_offline),
+            getString(R.string.notify_title_first_layer),
+            getString(R.string.notify_title_50),
+            getString(R.string.notify_title_75),
+            getString(R.string.notify_title_90),
+            getString(R.string.notify_title_100)
         )
 
         val options = Array(soundKeys.size) { i ->
@@ -1050,27 +1433,35 @@ class SettingsActivity : AppCompatActivity() {
 
             if (newVal) {
                 this@SettingsActivity.showCenteredPillToast(getString(R.string.toast_sound_enabled, soundTitles[index]))
-                try { SoundManager.playLiveNotification(targetKey) } catch (e: Exception) { Log.e("KlippShell", "SoundManager Preview trigger failed", e) }
+                try { SoundManager.playPreview(targetKey) } catch (e: Exception) { Log.e("KlippShell", "SoundManager Preview trigger failed", e) }
             }
             showSoundsConfigurationDialog()
         }
     }
 
     private fun showPopupsConfigurationDialog() {
-        val popupKeys = arrayOf("popup_offline", "popup_first_layer", "popup_50", "popup_75", "popup_90", "popup_100")
+        val popupKeys = arrayOf(
+            "popup_error", "popup_paused", "popup_offline",
+            "popup_first_layer", "popup_50", "popup_75", "popup_90", "popup_100"
+        )
         val popupTitles = arrayOf(
-            getString(R.string.notify_title_offline), getString(R.string.notify_title_first_layer),
-            getString(R.string.notify_title_50), getString(R.string.notify_title_75),
-            getString(R.string.notify_title_90), getString(R.string.notify_title_100)
+            getString(R.string.notify_title_error),
+            getSafeString("notify_title_paused", "Druck pausiert"),
+            getString(R.string.notify_title_offline),
+            getString(R.string.notify_title_first_layer),
+            getString(R.string.notify_title_50),
+            getString(R.string.notify_title_75),
+            getString(R.string.notify_title_90),
+            getString(R.string.notify_title_100)
         )
         val popupMessages = arrayOf(
-            R.string.notify_msg_offline, R.string.notify_msg_first_layer,
-            R.string.notify_msg_50, R.string.notify_msg_75,
+            R.string.notify_msg_error, R.string.notify_msg_paused, R.string.notify_msg_offline,
+            R.string.notify_msg_first_layer, R.string.notify_msg_50, R.string.notify_msg_75,
             R.string.notify_msg_90, R.string.notify_msg_100
         )
         val popupTitleIds = arrayOf(
-            R.string.notify_title_offline, R.string.notify_title_first_layer,
-            R.string.notify_title_50, R.string.notify_title_75,
+            R.string.notify_title_error, R.string.notify_title_paused, R.string.notify_title_offline,
+            R.string.notify_title_first_layer, R.string.notify_title_50, R.string.notify_title_75,
             R.string.notify_title_90, R.string.notify_title_100
         )
 
@@ -1088,26 +1479,35 @@ class SettingsActivity : AppCompatActivity() {
         val oldContainer = dialogView.findViewById<LinearLayout>(R.id.buttonContainer)
 
         val dialogScrollView = ScrollView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, toPx(210)).apply { setMargins(0, toPx(4), 0, toPx(4)) }
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, toPx(260)).apply {
+                setMargins(0, toPx(4), 0, toPx(4))
+            }
             isVerticalScrollBarEnabled = true
+            clipToPadding = false
+            clipChildren = false
         }
 
-        val scrollContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val scrollContainer = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(toPx(12), toPx(6), toPx(12), toPx(6))
+            clipToPadding = false
+            clipChildren = false
+        }
         dialogScrollView.addView(scrollContainer)
 
         var firstBtn: MaterialButton? = null
         val defaultBgColor = ContextCompat.getColor(this, R.color.pill_normal_inactive)
         val defaultTxtColor = ContextCompat.getColor(this, R.color.pill_normal_inactive_text)
 
-        val pVert = if (isDualScreenMode) toPx(30) else toPx(14)
-        val pVertClose = if (isDualScreenMode) toPx(26) else toPx(14)
+        val pVert = if (isDualScreenMode) toPx(22) else toPx(14)
+        val pVertClose = if (isDualScreenMode) toPx(22) else toPx(14)
 
         options.forEachIndexed { index, itemText ->
             val customHex = hexColors.getOrNull(index)
             val btn = MaterialButton(this).apply {
                 text = itemText; isAllCaps = false; textSize = 16f; isFocusable = true
                 shapeAppearanceModel = ShapeAppearanceModel.builder().setAllCorners(CornerFamily.ROUNDED, 100f).build()
-                setPadding(0, pVert, 0, pVert)
+                setPadding(toPx(12), pVert, toPx(12), pVert)
 
                 if (customHex != null) {
                     backgroundTintList = ColorStateList.valueOf(Color.parseColor(customHex))
@@ -1117,10 +1517,12 @@ class SettingsActivity : AppCompatActivity() {
                     setTextColor(defaultTxtColor)
                 }
 
-                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, toPx(8), 0, toPx(8)) }
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    setMargins(0, toPx(8), 0, toPx(8))
+                }
                 onFocusChangeListener = View.OnFocusChangeListener { v, hasFocus ->
                     if (hasFocus) {
-                        v.animate().scaleX(1.04f).scaleY(1.04f).setDuration(100).start()
+                        v.animate().scaleX(1.03f).scaleY(1.03f).setDuration(100).start()
                         (v as MaterialButton).strokeWidth = 8
                         v.strokeColor = ColorStateList.valueOf(targetBorderColor)
                     } else { v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(100).start(); (v as MaterialButton).strokeWidth = 0 }
@@ -1133,9 +1535,13 @@ class SettingsActivity : AppCompatActivity() {
                     dialog.dismiss()
 
                     if (newVal) {
-                        NotificationManager.showLivePopup(this@SettingsActivity, targetKey, popupTitleIds[index], popupMessages[index]) {
-                            showPopupsConfigurationDialog()
-                        }
+                        NotificationManager.showLivePopup(
+                            context = this@SettingsActivity,
+                            prefKey = targetKey,
+                            titleResId = popupTitleIds[index],
+                            messageResId = popupMessages[index],
+                            onDismiss = { showPopupsConfigurationDialog() }
+                        )
                     } else { showPopupsConfigurationDialog() }
                 }
             }
@@ -1147,13 +1553,15 @@ class SettingsActivity : AppCompatActivity() {
             text = getString(R.string.notify_btn_default)
             isAllCaps = false; textSize = 16f; isFocusable = true
             shapeAppearanceModel = ShapeAppearanceModel.builder().setAllCorners(CornerFamily.ROUNDED, 100f).build()
-            setPadding(0, pVertClose, 0, pVertClose)
+            setPadding(toPx(12), pVertClose, toPx(12), pVertClose)
             backgroundTintList = ColorStateList.valueOf(Color.parseColor("#2196F3"))
             setTextColor(Color.WHITE)
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, toPx(16), 0, toPx(8)) }
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                setMargins(0, toPx(16), 0, toPx(8))
+            }
             onFocusChangeListener = View.OnFocusChangeListener { v, hasFocus ->
                 if (hasFocus) {
-                    v.animate().scaleX(1.04f).scaleY(1.04f).setDuration(100).start()
+                    v.animate().scaleX(1.03f).scaleY(1.03f).setDuration(100).start()
                     (v as MaterialButton).strokeWidth = 8
                     v.strokeColor = ColorStateList.valueOf(targetBorderColor)
                 } else { v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(100).start(); (v as MaterialButton).strokeWidth = 0 }
@@ -1260,6 +1668,7 @@ class SettingsActivity : AppCompatActivity() {
         updateSubpagePillColor(findViewById(R.id.btnPillSaver90), activeTimeout == 90 * 60 * 1000L)
         updateSubpagePillColor(findViewById(R.id.btnPillSaver120), activeTimeout == 120 * 60 * 1000L)
         updateSubpagePillColor(findViewById(R.id.btnPillSaverOff), activeTimeout == 0L)
+        refreshScreensaverDimSlider()
     }
 
     private fun handleBackNavigation() {
@@ -1309,15 +1718,20 @@ class SettingsActivity : AppCompatActivity() {
         val oldContainer = dialogView.findViewById<LinearLayout>(R.id.buttonContainer)
 
         val dialogScrollView = ScrollView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, toPx(210)).apply { setMargins(0, toPx(4), 0, toPx(4)) }
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, toPx(260)).apply {
+                setMargins(0, toPx(4), 0, toPx(4))
+            }
             isVerticalScrollBarEnabled = true
-            clipToPadding = false; clipChildren = false
+            clipToPadding = false
+            clipChildren = false
         }
 
         val scrollContainer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            clipToPadding = false; clipChildren = false
+            setPadding(toPx(12), toPx(6), toPx(12), toPx(6))
+            clipToPadding = false
+            clipChildren = false
         }
         dialogScrollView.addView(scrollContainer)
 
@@ -1325,15 +1739,15 @@ class SettingsActivity : AppCompatActivity() {
         val defaultBgColor = ContextCompat.getColor(this, R.color.pill_normal_inactive)
         val defaultTxtColor = ContextCompat.getColor(this, R.color.pill_normal_inactive_text)
 
-        val pVert = if (isDualScreenMode) toPx(30) else toPx(14)
-        val pVertClose = if (isDualScreenMode) toPx(26) else toPx(14)
+        val pVert = if (isDualScreenMode) toPx(22) else toPx(14)
+        val pVertClose = if (isDualScreenMode) toPx(22) else toPx(14)
 
         items.forEachIndexed { index, itemText ->
             val customHex = hexColors?.getOrNull(index)
             val btn = MaterialButton(this).apply {
                 text = itemText; isAllCaps = false; textSize = 16f; isFocusable = true
                 shapeAppearanceModel = ShapeAppearanceModel.builder().setAllCorners(CornerFamily.ROUNDED, 100f).build()
-                setPadding(0, pVert, 0, pVert)
+                setPadding(toPx(12), pVert, toPx(12), pVert)
 
                 if (customHex != null) {
                     backgroundTintList = ColorStateList.valueOf(Color.parseColor(customHex))
@@ -1343,10 +1757,12 @@ class SettingsActivity : AppCompatActivity() {
                     setTextColor(defaultTxtColor)
                 }
 
-                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, toPx(8), 0, toPx(8)) }
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    setMargins(0, toPx(8), 0, toPx(8))
+                }
                 onFocusChangeListener = View.OnFocusChangeListener { v, hasFocus ->
                     if (hasFocus) {
-                        v.animate().scaleX(1.04f).scaleY(1.04f).setDuration(100).start()
+                        v.animate().scaleX(1.03f).scaleY(1.03f).setDuration(100).start()
                         (v as MaterialButton).strokeWidth = 8
                         v.strokeColor = ColorStateList.valueOf(targetBorderColor)
                     } else { v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(100).start(); (v as MaterialButton).strokeWidth = 0 }
@@ -1360,13 +1776,15 @@ class SettingsActivity : AppCompatActivity() {
         val closeBtn = MaterialButton(this).apply {
             text = getString(R.string.notify_btn_default); isAllCaps = false; textSize = 16f; isFocusable = true
             shapeAppearanceModel = ShapeAppearanceModel.builder().setAllCorners(CornerFamily.ROUNDED, 100f).build()
-            setPadding(0, pVertClose, 0, pVertClose)
+            setPadding(toPx(12), pVertClose, toPx(12), pVertClose)
             backgroundTintList = ColorStateList.valueOf(Color.parseColor("#2196F3"))
             setTextColor(Color.WHITE)
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, toPx(16), 0, toPx(8)) }
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                setMargins(0, toPx(16), 0, toPx(8))
+            }
             onFocusChangeListener = View.OnFocusChangeListener { v, hasFocus ->
                 if (hasFocus) {
-                    v.animate().scaleX(1.04f).scaleY(1.04f).setDuration(100).start()
+                    v.animate().scaleX(1.03f).scaleY(1.03f).setDuration(100).start()
                     (v as MaterialButton).strokeWidth = 8
                     v.strokeColor = ColorStateList.valueOf(targetBorderColor)
                 } else { v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(100).start(); (v as MaterialButton).strokeWidth = 0 }
@@ -1412,7 +1830,11 @@ class SettingsActivity : AppCompatActivity() {
             addView(pillView, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.CENTER_HORIZONTAL })
         }
         rootLayout.addView(container)
-        Handler(Looper.getMainLooper()).postDelayed({ rootLayout.removeView(container) }, 2200)
+        Handler(Looper.getMainLooper()).postDelayed({
+            if (!isFinishing && !isDestroyed) {
+                try { rootLayout.removeView(container) } catch (_: Exception) {}
+            }
+        }, 2600)
     }
 
     private fun showFaqDialog() {
@@ -1424,22 +1846,21 @@ class SettingsActivity : AppCompatActivity() {
             dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
 
             dialogView.findViewById<TextView>(R.id.tvDialogTitle).text = "FAQ"
-            val oldContainer = dialogView.findViewById<LinearLayout>(R.id.buttonContainer)
-
-            val dialogScrollView = ScrollView(this@SettingsActivity).apply {
-                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, toPx(220)).apply { setMargins(0, toPx(4), 0, toPx(4)) }
-                isVerticalScrollBarEnabled = true
-                clipToPadding = false; clipChildren = false
-            }
-
-            val scrollContainer = LinearLayout(this@SettingsActivity).apply {
-                orientation = LinearLayout.VERTICAL
-                layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                clipToPadding = false; clipChildren = false
-            }
-            dialogScrollView.addView(scrollContainer)
+            val container = dialogView.findViewById<LinearLayout>(R.id.buttonContainer)
+            container?.clipChildren = false
+            container?.clipToPadding = false
 
             val isNight = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+            val scrollView = ScrollView(this@SettingsActivity).apply {
+                id = View.generateViewId()
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, toPx(220)).apply {
+                    setMargins(toPx(6), 0, toPx(6), 0)
+                }
+                setPadding(toPx(14), toPx(12), toPx(14), toPx(12))
+                isVerticalScrollBarEnabled = true
+                applyDialogScrollBoxFocusStyle(this)
+            }
+
             val tvContent = TextView(this@SettingsActivity).apply {
                 text = content.ifEmpty { getString(R.string.error_faq_load) }
                 setTextColor(if (isNight) Color.WHITE else Color.BLACK)
@@ -1448,40 +1869,49 @@ class SettingsActivity : AppCompatActivity() {
                 Linkify.addLinks(this, Linkify.WEB_URLS)
                 movementMethod = LinkMovementMethod.getInstance()
             }
-            scrollContainer.addView(tvContent)
+            scrollView.addView(tvContent)
+            container?.addView(scrollView)
 
-            val pVertClose = if (isDualScreenMode) toPx(26) else toPx(14)
+            val pVertClose = if (isDualScreenMode) toPx(22) else toPx(14)
 
             val helperBtn = MaterialButton(this@SettingsActivity).apply {
+                id = View.generateViewId()
                 text = "KlippShell Helper (GitHub)"
                 isAllCaps = false; textSize = 16f; isFocusable = true
                 shapeAppearanceModel = ShapeAppearanceModel.builder().setAllCorners(CornerFamily.ROUNDED, 100f).build()
                 setPadding(0, pVertClose, 0, pVertClose)
                 backgroundTintList = ColorStateList.valueOf(Color.parseColor("#2196F3"))
                 setTextColor(Color.WHITE)
-                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, toPx(16), 0, toPx(4)) }
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    setMargins(toPx(10), toPx(14), toPx(10), toPx(4))
+                }
                 onFocusChangeListener = View.OnFocusChangeListener { v, hasFocus ->
                     if (hasFocus) {
-                        v.animate().scaleX(1.04f).scaleY(1.04f).setDuration(100).start()
+                        v.animate().scaleX(1.03f).scaleY(1.03f).setDuration(100).start()
                         (v as MaterialButton).strokeWidth = 8
                         v.strokeColor = ColorStateList.valueOf(targetBorderColor)
                     } else { v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(100).start(); (v as MaterialButton).strokeWidth = 0 }
                 }
-                setOnClickListener { openExternalUrl(HELPER_APP_URL) }
+                setOnClickListener {
+                    GitHubProjectsHelper.openProjectsOrBrowser(this@SettingsActivity, HELPER_APP_URL)
+                }
             }
-            scrollContainer.addView(helperBtn)
+            container?.addView(helperBtn)
 
             val closeBtn = MaterialButton(this@SettingsActivity).apply {
+                id = View.generateViewId()
                 text = getString(R.string.notify_btn_default)
                 isAllCaps = false; textSize = 16f; isFocusable = true
                 shapeAppearanceModel = ShapeAppearanceModel.builder().setAllCorners(CornerFamily.ROUNDED, 100f).build()
                 setPadding(0, pVertClose, 0, pVertClose)
                 backgroundTintList = ColorStateList.valueOf(Color.parseColor("#4CAF50"))
                 setTextColor(Color.WHITE)
-                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, toPx(8), 0, toPx(8)) }
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    setMargins(toPx(10), toPx(8), toPx(10), toPx(4))
+                }
                 onFocusChangeListener = View.OnFocusChangeListener { v, hasFocus ->
                     if (hasFocus) {
-                        v.animate().scaleX(1.04f).scaleY(1.04f).setDuration(100).start()
+                        v.animate().scaleX(1.03f).scaleY(1.03f).setDuration(100).start()
                         (v as MaterialButton).strokeWidth = 8
                         v.strokeColor = ColorStateList.valueOf(targetBorderColor)
                     } else { v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(100).start(); (v as MaterialButton).strokeWidth = 0 }
@@ -1491,18 +1921,17 @@ class SettingsActivity : AppCompatActivity() {
                     findViewById<MaterialButton>(R.id.btnSettingsFaq)?.requestFocus()
                 }
             }
-            scrollContainer.addView(closeBtn)
+            container?.addView(closeBtn)
 
-            oldContainer?.parent?.let { parent ->
-                val group = parent as ViewGroup
-                val idx = group.indexOfChild(oldContainer)
-                if (idx != -1) { group.removeViewAt(idx); group.addView(dialogScrollView, idx) }
-            }
+            helperBtn.nextFocusUpId = scrollView.id
+            helperBtn.nextFocusDownId = closeBtn.id
+            closeBtn.nextFocusUpId = helperBtn.id
+
             dialog.setOnCancelListener { if (isDualScreenMode) handleBackNavigation() else initPillButtonStates() }
             dialog.setOnDismissListener { KlippShellApp.instance?.registerActiveDialog(null) }
             dialog.show()
             KlippShellApp.instance?.registerActiveDialog(dialog)
-            closeBtn.requestFocus()
+            scrollView.requestFocus()
         }
     }
 
@@ -1515,7 +1944,7 @@ class SettingsActivity : AppCompatActivity() {
         arrayOf(
             R.id.btnChangeLanguage, R.id.btnThemeSelect, R.id.btnNotificationsMenu, R.id.btnAutoStartToggle,
             R.id.btnGlobalScreensaver, R.id.btnRoleSelect, R.id.btnPipAdbSelect,
-            R.id.btnAboutMenu, R.id.btnSubMenuSounds, R.id.btnSubMenuPopups, R.id.btnResetApp
+            R.id.btnAboutMenu, R.id.btnBackupRestore, R.id.btnSubMenuSounds, R.id.btnSubMenuPopups, R.id.btnResetApp
         ).forEach { id -> updatePillVisuals(findViewById(id)) }
 
         updatePillVisuals(findViewById(R.id.btnCheckUpdates))
@@ -1523,6 +1952,7 @@ class SettingsActivity : AppCompatActivity() {
         updateAutoStartButtonVisuals(findViewById(R.id.btnAutoStartToggle))
 
         refreshThemeSubpagePills()
+        refreshScreensaverDimSlider()
 
         btnCompanionToggleProgrammatic?.let { toggleBtn ->
             refreshCompanionToggleAndPills(toggleBtn, btnPillRoleAuto, btnPillRoleMaster, btnPillRoleSlave)
@@ -1611,82 +2041,47 @@ class SettingsActivity : AppCompatActivity() {
 
             dialogView.findViewById<TextView>(R.id.tvDialogTitle).text = getString(R.string.license_link_text)
             val container = dialogView.findViewById<LinearLayout>(R.id.buttonContainer)
+            container?.clipChildren = false
+            container?.clipToPadding = false
 
             val isNight = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
             val scrollView = ScrollView(this@SettingsActivity).apply {
-                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, toPx(230))
-                setPadding(12, 12, 12, 12)
-                background = ContextCompat.getDrawable(this@SettingsActivity, R.drawable.bg_input_rounded)
+                id = View.generateViewId()
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, toPx(230)).apply {
+                    setMargins(toPx(6), 0, toPx(6), 0)
+                }
+                setPadding(toPx(14), toPx(12), toPx(14), toPx(12))
+                isVerticalScrollBarEnabled = true
+                applyDialogScrollBoxFocusStyle(this)
             }
 
             val tvContent = TextView(this@SettingsActivity).apply { text = licenseText; setTextColor(if (isNight) Color.WHITE else Color.BLACK); textSize = 14f }
             scrollView.addView(tvContent); container?.addView(scrollView)
 
-            val pVertClose = if (isDualScreenMode) toPx(30) else toPx(14)
+            val pVertClose = if (isDualScreenMode) toPx(22) else toPx(14)
 
             val closeBtn = MaterialButton(this@SettingsActivity).apply {
+                id = View.generateViewId()
                 text = getString(R.string.notify_btn_default); isAllCaps = false; textSize = 16f; isFocusable = true
                 shapeAppearanceModel = ShapeAppearanceModel.builder().setAllCorners(CornerFamily.ROUNDED, 100f).build()
                 setPadding(0, pVertClose, 0, pVertClose); backgroundTintList = ColorStateList.valueOf(Color.parseColor("#4CAF50")); setTextColor(Color.WHITE)
-                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, 16, 0, 0) }
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    setMargins(toPx(10), toPx(14), toPx(10), toPx(4))
+                }
                 onFocusChangeListener = View.OnFocusChangeListener { v, hasFocus ->
                     if (hasFocus) {
-                        v.animate().scaleX(1.04f).scaleY(1.04f).setDuration(100).start()
+                        v.animate().scaleX(1.03f).scaleY(1.03f).setDuration(100).start()
                         (v as MaterialButton).strokeWidth = 8; v.strokeColor = ColorStateList.valueOf(targetBorderColor)
                     } else { v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(100).start(); (v as MaterialButton).strokeWidth = 0 }
                 }
                 setOnClickListener { dialog.dismiss(); tvLicensesLink.requestFocus() }
             }
+            closeBtn.nextFocusUpId = scrollView.id
             container?.addView(closeBtn)
             dialog.setOnDismissListener { KlippShellApp.instance?.registerActiveDialog(null) }
             dialog.show()
             KlippShellApp.instance?.registerActiveDialog(dialog)
-            closeBtn.requestFocus()
+            scrollView.requestFocus()
         }
-    }
-
-    private fun applyUnifiedButtonShapesAndFocus() {
-        arrayOf(
-            findViewById<MaterialButton>(R.id.btnChangeLanguage), findViewById<MaterialButton>(R.id.btnThemeSelect),
-            findViewById<MaterialButton>(R.id.btnNotificationsMenu), findViewById<MaterialButton>(R.id.btnAutoStartToggle),
-            findViewById<MaterialButton>(R.id.btnGlobalScreensaver), findViewById<MaterialButton>(R.id.btnRoleSelect),
-            findViewById<MaterialButton>(R.id.btnPipAdbSelect), findViewById<MaterialButton>(R.id.btnAboutMenu),
-            findViewById<MaterialButton>(R.id.btnResetApp), findViewById<MaterialButton>(R.id.btnSettingsBack)
-        ).forEach { btn ->
-            btn?.let {
-                it.shapeAppearanceModel = ShapeAppearanceModel.builder().setAllCorners(CornerFamily.ROUNDED, 100f).build()
-                it.onFocusChangeListener = View.OnFocusChangeListener { v, hasFocus ->
-                    v.animate().scaleX(if (hasFocus) 1.04f else 1.0f).scaleY(if (hasFocus) 1.04f else 1.0f).setDuration(100).start()
-                    if (v is MaterialButton) {
-                        if (hasFocus) {
-                            v.strokeWidth = 8
-                            v.strokeColor = ColorStateList.valueOf(targetBorderColor)
-                        } else {
-                            v.strokeWidth = 0
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    private fun triggerAppRestart() {
-        val handler = Handler(Looper.getMainLooper())
-        handler.postDelayed({
-            val packageManager = packageManager
-            val intent = packageManager.getLaunchIntentForPackage(packageName)
-            val componentName = intent?.component
-            val mainIntent = Intent.makeRestartActivityTask(componentName)
-            startActivity(mainIntent)
-            Runtime.getRuntime().exit(0)
-        }, 300)
-    }
-
-    override fun onPause() {
-        super.onPause()
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
     }
 }

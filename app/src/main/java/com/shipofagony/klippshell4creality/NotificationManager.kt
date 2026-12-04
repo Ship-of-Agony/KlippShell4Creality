@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.util.Log
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -15,6 +16,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.cardview.widget.CardView
 import com.google.android.material.button.MaterialButton
 import java.lang.ref.WeakReference
 
@@ -25,10 +27,18 @@ object NotificationManager {
     private var currentDismissCallback: (() -> Unit)? = null
 
     /**
-     * Schiebt eine unübersehbare Kachel in den Bildschirm.
-     * JETZT ERWEITERT: Unterstützt die direkte Injektion des 3D-Modell-Vorschaubildes (Thumbnail)
+     * Schiebt eine moderne, semi-transparente Kachel in den Bildschirm.
+     * Gilt einheitlich für Einstellungen (Vorschau), Live-Druck (WebViewActivity) und Hintergrund-Worker.
      */
-    fun showLivePopup(context: Context, prefKey: String, titleResId: Int, messageResId: Int, thumbnail: Bitmap? = null, onDismiss: (() -> Unit)? = null) {
+    fun showLivePopup(
+        context: Context,
+        prefKey: String,
+        titleResId: Int,
+        messageResId: Int,
+        thumbnail: Bitmap? = null,
+        customMessage: String? = null,
+        onDismiss: (() -> Unit)? = null
+    ) {
         if (context is Activity && (context.isFinishing || context.isDestroyed)) {
             return
         }
@@ -55,12 +65,11 @@ object NotificationManager {
                     activePopupViewRef = WeakReference(notifyView)
                     activeContainerRef = WeakReference(webContainer)
 
-                    setupPopupContent(context, notifyView, prefKey, titleResId, messageResId, thumbnail)
+                    setupPopupContent(context, notifyView, prefKey, titleResId, messageResId, thumbnail, customMessage)
 
                     webContainer.removeAllViews()
                     webContainer.addView(notifyView)
 
-                    // Container selbst ganz nach vorne über WebView, OSD, Buttons & Cursor holen
                     webContainer.visibility = View.VISIBLE
                     webContainer.elevation = 60.toPx(context).toFloat()
                     webContainer.translationZ = 60.toPx(context).toFloat()
@@ -87,7 +96,7 @@ object NotificationManager {
                 activePopupViewRef = WeakReference(notifyView)
                 activeContainerRef = null
 
-                setupPopupContent(context, notifyView, prefKey, titleResId, messageResId, thumbnail)
+                setupPopupContent(context, notifyView, prefKey, titleResId, messageResId, thumbnail, customMessage)
 
                 val lp = FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT,
@@ -140,7 +149,33 @@ object NotificationManager {
         }
     }
 
-    private fun setupPopupContent(context: Context, view: View, prefKey: String, titleResId: Int, messageResId: Int, thumbnail: Bitmap?) {
+    private fun applyGlassBackground(context: Context, rootView: View, container: LinearLayout, colorHexWithAlpha: String) {
+        (rootView as? CardView)?.apply {
+            setCardBackgroundColor(Color.TRANSPARENT)
+            cardElevation = 0f
+        }
+        (container.parent as? CardView)?.apply {
+            setCardBackgroundColor(Color.TRANSPARENT)
+            cardElevation = 0f
+        }
+
+        container.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 18.toPx(context).toFloat()
+            setColor(Color.parseColor(colorHexWithAlpha))
+            setStroke(2.toPx(context), Color.parseColor("#4DFFFFFF"))
+        }
+    }
+
+    private fun setupPopupContent(
+        context: Context,
+        view: View,
+        prefKey: String,
+        titleResId: Int,
+        messageResId: Int,
+        thumbnail: Bitmap?,
+        customMessage: String?
+    ) {
         val container = view.findViewById<LinearLayout>(R.id.containerNotification)
         val ivIcon = view.findViewById<ImageView>(R.id.ivNotifyIcon)
         val tvTitle = view.findViewById<TextView>(R.id.tvNotifyTitle)
@@ -148,35 +183,44 @@ object NotificationManager {
         val btnDismiss = view.findViewById<MaterialButton>(R.id.btnNotifyDismiss)
 
         tvTitle.text = context.getString(titleResId)
-        tvMessage.text = context.getString(messageResId)
+        tvMessage.text = if (!customMessage.isNullOrBlank()) customMessage else context.getString(messageResId)
 
-        // ZUWEISUNG: Wenn ein Modell-Thumbnail existiert und es ein Fortschritts-Popup ist, zeige das echte Bild an!
+        val bgColorHex = when {
+            prefKey.contains("error") -> "#C7B71C1C"
+            prefKey.contains("paused") -> "#C7E65100"
+            prefKey.contains("offline") -> "#C7F57C00"
+            prefKey.contains("100") -> "#C71B5E20"
+            else -> "#C70D47A1"
+        }
+        applyGlassBackground(context, view, container, bgColorHex)
+
         if (thumbnail != null && (prefKey.contains("50") || prefKey.contains("75") || prefKey.contains("90") || prefKey.contains("100") || prefKey.contains("first_layer"))) {
             ivIcon.setImageBitmap(thumbnail)
-            // Optional: Die quadratische Form für Modellbilder optimieren
             ivIcon.scaleType = ImageView.ScaleType.CENTER_CROP
-            container.setBackgroundColor(Color.parseColor("#0D47A1")) // Edles Klipper-Blau für Modellbenachrichtigungen
-            btnDismiss.text = context.getString(R.string.notify_btn_default)
+            btnDismiss.text = if (prefKey.contains("100")) {
+                context.getString(R.string.notify_btn_success)
+            } else {
+                context.getString(R.string.notify_btn_default)
+            }
         } else {
-            // Fallback auf die klassischen System-Icons für Offline- oder Fehlermeldungen
             when {
                 prefKey.contains("error") -> {
-                    container.setBackgroundColor(Color.parseColor("#B71C1C"))
                     ivIcon.setImageResource(android.R.drawable.ic_delete)
                     btnDismiss.text = context.getString(R.string.notify_btn_error)
                 }
+                prefKey.contains("paused") -> {
+                    ivIcon.setImageResource(android.R.drawable.ic_dialog_alert)
+                    btnDismiss.text = context.getString(R.string.notify_btn_offline)
+                }
                 prefKey.contains("offline") -> {
-                    container.setBackgroundColor(Color.parseColor("#F57C00"))
                     ivIcon.setImageResource(android.R.drawable.ic_dialog_alert)
                     btnDismiss.text = context.getString(R.string.notify_btn_offline)
                 }
                 prefKey.contains("100") -> {
-                    container.setBackgroundColor(Color.parseColor("#1B5E20"))
                     ivIcon.setImageResource(android.R.drawable.ic_dialog_info)
                     btnDismiss.text = context.getString(R.string.notify_btn_success)
                 }
                 else -> {
-                    container.setBackgroundColor(Color.parseColor("#0D47A1"))
                     ivIcon.setImageResource(android.R.drawable.ic_dialog_info)
                     btnDismiss.text = context.getString(R.string.notify_btn_default)
                 }

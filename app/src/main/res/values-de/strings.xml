@@ -173,6 +173,10 @@
     <string name="notify_btn_error">Schließen</string>
     <string name="notify_btn_success">Super</string>
     <string name="notify_btn_default">OK</string>
+    <string name="notify_title_paused">Druck pausiert</string>
+    <string name="notify_msg_paused">Der Druck wurde unerwartet pausiert. Bitte prüfe den Drucker.</string>
+    <string name="notify_reason_spaghetti">KI / Spaghetti-Erkennung hat ausgelöst</string>
+    <string name="notify_reason_filament">Filament leer oder Sensor hat ausgelöst</string>
 
     <!-- BLOCK 10: COMPANION & NETZWERK-FERNBEDIENUNG -->
     <string name="settings_role_title">Companion Bereich</string>
@@ -251,6 +255,7 @@ Oder nutze einfach die KlippShellHelper Erweiterung:<br>
     <string name="screensaver_90">90 Minuten</string>
     <string name="screensaver_120">120 Minuten</string>
     <string name="screensaver_off">Deaktiviert</string>
+    <string name="screensaver_dim_label">Hintergrund-Abdunklung: %1$d%%</string>
 
     <!-- BLOCK 14: DATENSCHUTZ- & ERSTEINRICHTUNGS-RATIONALE -->
     <string name="perm_dialog_title">Netzwerk &amp; Datenschutz</string>
@@ -389,5 +394,47 @@ Oder nutze einfach die KlippShellHelper Erweiterung:<br>
     <string name="color_pink">Pink</string>
     <string name="color_brown">Braun</string>
     <string name="color_beige">Beige</string>
+
+    <!-- BLOCK 23: BACKUP & WIEDERHERSTELLUNG -->
+    <string name="btn_backup_restore">Backup &amp; Wiederherstellung</string>
+    <string name="backup_restore_title">Backup &amp; Wiederherstellung</string>
+    <string name="backup_export_btn">Konfiguration exportieren</string>
+    <string name="backup_import_btn">Konfiguration importieren</string>
+    <string name="backup_export_success">Backup erfolgreich gespeichert ✓</string>
+    <string name="backup_export_fallback_success">Backup gespeichert: %1$s</string>
+    <string name="backup_export_error">Backup konnte nicht gespeichert werden</string>
+    <string name="backup_import_success">Backup wiederhergestellt (%1$d Drucker) ✓</string>
+    <string name="backup_import_not_found">Keine Backup-Datei gefunden: %1$s</string>
+    <string name="backup_import_error">Backup konnte nicht geladen werden</string>
+
+    <!-- Block 24: GitHub-Projekte-Browser (Android TV) -->
+    <string name="github_browser_not_found">Kein Browser gefunden: %1$s</string>
+    <string name="github_projects_title">GitHub-Projekte (%1$s)</string>
+    <string name="github_loading_projects">Lade Projekte von GitHub (%1$s)…</string>
+    <string name="github_no_projects">Keine öffentlichen Projekte gefunden.</string>
+    <string name="github_no_description">Keine Beschreibung hinterlegt.</string>
+    <string name="github_error_no_connection">Keine Verbindung</string>
+    <string name="github_error_load_projects">Fehler beim Laden der Projekte:\n%1$s</string>
+    <string name="github_loading_release">Lade aktuelles Release für %1$s…</string>
+    <string name="github_no_release">Für %1$s gibt es aktuell noch kein veröffentlichtes Release.</string>
+    <string name="github_current_version">Aktuelle Version: %1$s</string>
+    <string name="github_no_assets">Keine Download-Dateien im Release enthalten.</string>
+    <string name="github_download_and_install">Herunterladen &amp; installieren (%1$s)</string>
+    <string name="github_download_file">Herunterladen (%1$s)</string>
+    <string name="github_error_unknown">Unbekannter Fehler</string>
+    <string name="github_error_load_release">Release konnte nicht geladen werden:\n%1$s</string>
+    <string name="github_download_title">Download</string>
+    <string name="github_downloading_progress">Lade %1$s herunter… (%2$d %%)</string>
+    <string name="github_downloading_indeterminate">Lade %1$s herunter…</string>
+    <string name="github_download_complete_title">Download abgeschlossen</string>
+    <string name="github_download_saved_at">Gespeichert unter:\n%1$s</string>
+    <string name="github_download_failed_title">Download fehlgeschlagen</string>
+    <string name="github_error_download_unknown">Unbekannter Fehler beim Herunterladen.</string>
+    <string name="github_apk_downloaded_title">APK heruntergeladen</string>
+    <string name="github_apk_launch_fallback">Die Datei wurde gespeichert, konnte aber nicht direkt gestartet werden.\n\nPfad:\n%1$s</string>
+    <string name="github_size_unknown">Größe unbekannt</string>
+    <string name="github_btn_close">Schließen</string>
+    <string name="github_btn_back">Zurück</string>
+    <string name="github_btn_ok">OK</string>
 
 </resources>

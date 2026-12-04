@@ -173,6 +173,10 @@
     <string name="notify_btn_error">Sluiten</string>
     <string name="notify_btn_success">Geweldig</string>
     <string name="notify_btn_default">OK</string>
+    <string name="notify_title_paused">Print gepauzeerd</string>
+    <string name="notify_msg_paused">De print is onverwacht gepauzeerd. Controleer de printer.</string>
+    <string name="notify_reason_spaghetti">AI / spaghetti-detectie geactiveerd</string>
+    <string name="notify_reason_filament">Filament op of sensor geactiveerd</string>
 
     <!-- BLOCK 10: COMPANION & NETZWERK-FERNBEDIENUNG -->
     <string name="settings_role_title">Companion-gedeelte</string>
@@ -251,6 +255,7 @@ Of gebruik eenvoudig de KlippShellHelper-uitbreiding:<br>
     <string name="screensaver_90">90 minuten</string>
     <string name="screensaver_120">120 minuten</string>
     <string name="screensaver_off">Uitgeschakeld</string>
+    <string name="screensaver_dim_label">Achtergrond dimmen: %1$d%%</string>
 
     <!-- BLOCK 14: DATENSCHUTZ- & ERSTEINRICHTUNGS-RATIONALE -->
     <string name="perm_dialog_title">Netwerk &amp; privacy</string>
@@ -389,5 +394,47 @@ Of gebruik eenvoudig de KlippShellHelper-uitbreiding:<br>
     <string name="color_pink">Roze</string>
     <string name="color_brown">Bruin</string>
     <string name="color_beige">Beige</string>
+
+    <!-- BLOCK 23: BACKUP & RESTORE -->
+    <string name="btn_backup_restore">Back-up &amp; herstel</string>
+    <string name="backup_restore_title">Back-up &amp; herstel</string>
+    <string name="backup_export_btn">Configuratie exporteren</string>
+    <string name="backup_import_btn">Configuratie importeren</string>
+    <string name="backup_export_success">Back-up opgeslagen ✓</string>
+    <string name="backup_export_fallback_success">Back-up opgeslagen: %1$s</string>
+    <string name="backup_export_error">Back-up kon niet worden opgeslagen</string>
+    <string name="backup_import_success">Back-up hersteld (%1$d printers) ✓</string>
+    <string name="backup_import_not_found">Geen back-upbestand gevonden: %1$s</string>
+    <string name="backup_import_error">Back-up kon niet worden geladen</string>
+
+    <!-- Block 24: GitHub-projectenbrowser (Android TV) -->
+    <string name="github_browser_not_found">Geen browser gevonden: %1$s</string>
+    <string name="github_projects_title">GitHub-projecten (%1$s)</string>
+    <string name="github_loading_projects">Projecten laden van GitHub (%1$s)…</string>
+    <string name="github_no_projects">Geen openbare projecten gevonden.</string>
+    <string name="github_no_description">Geen beschrijving opgegeven.</string>
+    <string name="github_error_no_connection">Geen verbinding</string>
+    <string name="github_error_load_projects">Fout bij het laden van projecten:\n%1$s</string>
+    <string name="github_loading_release">Nieuwste release laden voor %1$s…</string>
+    <string name="github_no_release">Er is nog geen gepubliceerde release voor %1$s.</string>
+    <string name="github_current_version">Nieuwste versie: %1$s</string>
+    <string name="github_no_assets">Geen downloadbare bestanden in deze release.</string>
+    <string name="github_download_and_install">Downloaden &amp; installeren (%1$s)</string>
+    <string name="github_download_file">Downloaden (%1$s)</string>
+    <string name="github_error_unknown">Onbekende fout</string>
+    <string name="github_error_load_release">Kan release niet laden:\n%1$s</string>
+    <string name="github_download_title">Download</string>
+    <string name="github_downloading_progress">%1$s downloaden… (%2$d %%)</string>
+    <string name="github_downloading_indeterminate">%1$s downloaden…</string>
+    <string name="github_download_complete_title">Download voltooid</string>
+    <string name="github_download_saved_at">Opgeslagen in:\n%1$s</string>
+    <string name="github_download_failed_title">Download mislukt</string>
+    <string name="github_error_download_unknown">Onbekende fout tijdens het downloaden.</string>
+    <string name="github_apk_downloaded_title">APK gedownload</string>
+    <string name="github_apk_launch_fallback">Het bestand is opgeslagen, maar kon niet direct worden gestart.\n\nPad:\n%1$s</string>
+    <string name="github_size_unknown">Onbekende grootte</string>
+    <string name="github_btn_close">Sluiten</string>
+    <string name="github_btn_back">Terug</string>
+    <string name="github_btn_ok">OK</string>
 
 </resources>

@@ -129,26 +129,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var printerStorageHelper: PrinterStorageHelper
     private lateinit var printerInfoHelper: PrinterInfoHelper
 
-    private val printerMap = mapOf(
-        "CR-10" to "cr_10", "CR-10 SE" to "cr_10se", "CR-10 Smart" to "cr_10smart",
-        "CR-10 Smart Pro" to "cr_10smartpro", "CR-10S Pro V2" to "cr_10sprov2",
-        "CR-20 Pro" to "cr_20pro", "CR-30" to "cr_30", "CR-6 SE" to "cr_6se",
-        "CR-M4" to "cr_m4", "CR-M4 SE" to "cr_m4se", "Custom Printer" to "custem",
-        "Ender 2 Pro" to "ender_2pro", "Ender 3" to "ender_3", "Ender 3 Max" to "ender_3max",
-        "Ender 3 Max Neo" to "ender_3maxneo", "Ender 3 Neo" to "ender_3neo", "Ender 3 S1" to "ender_3s1",
-        "Ender 3 S1 Plus" to "ender_3s1plus", "Ender 3 S1 Pro" to "ender_3s1pro", "Ender 3 V2" to "ender_3v2",
-        "Ender 3 V3" to "ender_3v3", "Ender 3 V3 KE" to "ender_3v3ke", "Ender 3 V3 Plus" to "ender_3v3plus",
-        "Ender 3 V3 SE" to "ender_3v3se", "Ender 4" to "ender_3v4", "Ender 5 Max" to "ender_5max",
-        "Ender 5 Plus" to "ender_5plus", "Ender 5 S1" to "ender_5s1", "GS-01" to "gs_01",
-        "GS-02" to "gs_02", "GS-03" to "gs_03", "GS-04" to "gs_04", "HI" to "hi",
-        "K1" to "k1", "K1C" to "k1c", "K1 Max" to "k1max", "K1 SE" to "k1se",
-        "K2" to "k2", "K2 Plus" to "k2plus", "K2 Pro" to "k2pro", "K2 SE" to "k2se",
-        "K3" to "k3",
-        "Sermoon D3" to "sermoond3", "Sermoon D3 Pro" to "sermoond3pro", "Sermoon M300" to "sermoonm300",
-        "Sermoon V1 Pro" to "sermoonv1pro", "Sonic Pad (Ender 3 S1)" to "sonic_ender_3s1",
-        "Sonic Pad (Ender 5 S1)" to "sonic_ender_5s1", "Spark Xi7" to "sparkxi7"
-    )
-
     private val requestNotificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { isGranted: Boolean ->
@@ -332,10 +312,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun getPrinterImageResource(modelName: String): Int {
-        val mappedName = printerMap[modelName] ?: modelName.lowercase(Locale.getDefault()).replace(" ", "").replace("-", "_")
-        val resourceName = "printer_$mappedName"
-        val resId = resources.getIdentifier(resourceName, "drawable", packageName)
-        return if (resId != 0) resId else R.mipmap.ic_launcher
+        return PrinterAssetHelper.resolvePrinterImageRes(this, modelName)
     }
 
     private fun registerNotificationChannels() {
@@ -363,7 +340,7 @@ class MainActivity : AppCompatActivity() {
         val config = Configuration(newBase.resources.configuration)
 
         if (savedLang != "system") {
-            val locale = Locale(savedLang)
+            val locale = Locale.forLanguageTag(savedLang)
             Locale.setDefault(locale)
             config.setLocale(locale)
         }
@@ -455,6 +432,7 @@ class MainActivity : AppCompatActivity() {
                 tempPickedImagePath = ""
                 pendingCustomImagePath = ""
                 updateCustomImagePreview()
+                btnChoosePrinterImage.requestFocus()
             }
             updateCustomImagePreview()
         }
@@ -492,7 +470,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        val models = printerMap.keys.toTypedArray()
+        val models = PrinterAssetHelper.supportedModels
         actvMainPrinterModel.isFocusable = true; actvMainPrinterModel.isFocusableInTouchMode = false; actvMainPrinterModel.inputType = InputType.TYPE_NULL
         val openModelGridMenu = {
             showModelSelectionSearchDialog(getString(R.string.printer_model_hint), models) {
@@ -512,6 +490,7 @@ class MainActivity : AppCompatActivity() {
             val isVisible = containerAddPrinterForm.visibility == View.VISIBLE
             if (isVisible) {
                 resetPrinterForm()
+                headerAddPrinter.requestFocus()
             } else {
                 containerAddPrinterForm.visibility = View.VISIBLE
                 tvAddPrinterTitle.text = getString(if (editingPrinterIndex != null) R.string.edit_printer_title else R.string.add_printer_up)
@@ -613,21 +592,26 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        val isNightModeInit = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val addCardRestingStrokeColor = if (isNightModeInit) Color.parseColor("#4DFFFFFF") else Color.parseColor("#33000000")
+        val addPrinterCard = headerAddPrinter.parent as? LinearLayout
+        addPrinterCard?.background = addPrinterCard?.background?.mutate()
+        (addPrinterCard?.background as? GradientDrawable)?.setStroke(2, addCardRestingStrokeColor)
+
         headerAddPrinter.isFocusable = true
-        headerAddPrinter.onFocusChangeListener = View.OnFocusChangeListener { v, hasFocus ->
-            val borderCol = targetFocusBorderColor
-            val fillCol = targetFocusFillColor
-            v.animate().scaleX(if (hasFocus) 1.02f else 1.0f).scaleY(if (hasFocus) 1.02f else 1.0f).setDuration(150).start()
+        headerAddPrinter.background = null
+        headerAddPrinter.onFocusChangeListener = View.OnFocusChangeListener { _, hasFocus ->
+            val card = addPrinterCard ?: return@OnFocusChangeListener
+            val drawable = card.background as? GradientDrawable
             if (hasFocus) {
-                v.background = GradientDrawable().apply {
-                    shape = GradientDrawable.RECTANGLE
-                    cornerRadius = toPx(24).toFloat()
-                    setColor(fillCol)
-                    setStroke(toPx(3), borderCol)
-                }
+                card.animate().scaleX(1.02f).scaleY(1.02f).translationZ(8f).setDuration(150).start()
+                card.backgroundTintList = null
+                drawable?.setStroke(8, targetFocusBorderColor)
                 tvAddPrinterTitle.setTextColor(defaultHeaderTextColor)
             } else {
-                v.background = null
+                card.animate().scaleX(1.0f).scaleY(1.0f).translationZ(0f).setDuration(150).start()
+                card.backgroundTintList = null
+                drawable?.setStroke(2, addCardRestingStrokeColor)
                 tvAddPrinterTitle.setTextColor(defaultHeaderTextColor)
             }
         }
@@ -1642,6 +1626,7 @@ class MainActivity : AppCompatActivity() {
             for (idx in mainActionViews.indices) {
                 mainActionViews[idx].nextFocusDownId = infoPillViews[idx].id
                 infoPillViews[idx].nextFocusUpId = mainActionViews[idx].id
+                infoPillViews[idx].nextFocusDownId = R.id.btnExitApp
             }
             if (mainActionViews.size == 2) {
                 mainActionViews[0].nextFocusRightId = mainActionViews[1].id
@@ -1661,6 +1646,9 @@ class MainActivity : AppCompatActivity() {
                     mainActionViews[idx + 1].nextFocusUpId = mainActionViews[idx].id
                     infoPillViews[idx].nextFocusDownId = infoPillViews[idx + 1].id
                     infoPillViews[idx + 1].nextFocusUpId = infoPillViews[idx].id
+                } else {
+                    mainActionViews[idx].nextFocusDownId = R.id.btnExitApp
+                    infoPillViews[idx].nextFocusDownId = R.id.btnExitApp
                 }
             }
         }

@@ -173,6 +173,10 @@
     <string name="notify_btn_error">Close</string>
     <string name="notify_btn_success">Awesome</string>
     <string name="notify_btn_default">OK</string>
+    <string name="notify_title_paused">Print paused</string>
+    <string name="notify_msg_paused">The print was paused unexpectedly. Please check the printer.</string>
+    <string name="notify_reason_spaghetti">AI / Spaghetti detection triggered</string>
+    <string name="notify_reason_filament">Filament runout or sensor triggered</string>
 
     <!-- BLOCK 10: COMPANION & NETZWERK-FERNBEDIENUNG -->
     <string name="settings_role_title">Companion Mode</string>
@@ -251,6 +255,7 @@ Or simply use the KlippShellHelper extension:<br>
     <string name="screensaver_90">90 Minutes</string>
     <string name="screensaver_120">120 Minutes</string>
     <string name="screensaver_off">Disabled</string>
+    <string name="screensaver_dim_label">Background dimming: %1$d%%</string>
 
     <!-- BLOCK 14: DATENSCHUTZ- & ERSTEINRICHTUNGS-RATIONALE -->
     <string name="perm_dialog_title">Network &amp; Privacy</string>
@@ -389,5 +394,47 @@ Or simply use the KlippShellHelper extension:<br>
     <string name="color_pink">Pink</string>
     <string name="color_brown">Brown</string>
     <string name="color_beige">Beige</string>
+
+    <!-- BLOCK 23: BACKUP & RESTORE -->
+    <string name="btn_backup_restore">Backup &amp; Restore</string>
+    <string name="backup_restore_title">Backup &amp; Restore</string>
+    <string name="backup_export_btn">Export configuration</string>
+    <string name="backup_import_btn">Import configuration</string>
+    <string name="backup_export_success">Backup saved successfully ✓</string>
+    <string name="backup_export_fallback_success">Backup saved: %1$s</string>
+    <string name="backup_export_error">Could not save backup</string>
+    <string name="backup_import_success">Backup restored (%1$d printers) ✓</string>
+    <string name="backup_import_not_found">No backup file found: %1$s</string>
+    <string name="backup_import_error">Could not load backup</string>
+
+    <!-- Block 24: GitHub Projects Browser (Android TV) -->
+    <string name="github_browser_not_found">No browser found: %1\$s</string>
+    <string name="github_projects_title">GitHub Projects (%1\$s)</string>
+    <string name="github_loading_projects">Loading projects from GitHub (%1\$s)…</string>
+    <string name="github_no_projects">No public projects found.</string>
+    <string name="github_no_description">No description provided.</string>
+    <string name="github_error_no_connection">No connection</string>
+    <string name="github_error_load_projects">Failed to load projects:\n%1\$s</string>
+    <string name="github_loading_release">Loading latest release for %1\$s…</string>
+    <string name="github_no_release">No published release available for %1\$s yet.</string>
+    <string name="github_current_version">Latest version: %1\$s</string>
+    <string name="github_no_assets">No downloadable files in this release.</string>
+    <string name="github_download_and_install">Download &amp; install (%1\$s)</string>
+    <string name="github_download_file">Download (%1\$s)</string>
+    <string name="github_error_unknown">Unknown error</string>
+    <string name="github_error_load_release">Failed to load release:\n%1\$s</string>
+    <string name="github_download_title">Download</string>
+    <string name="github_downloading_progress">Downloading %1$s… (\%2$d %%)</string>
+    <string name="github_downloading_indeterminate">Downloading %1\$s…</string>
+    <string name="github_download_complete_title">Download complete</string>
+    <string name="github_download_saved_at">Saved to:\n%1\$s</string>
+    <string name="github_download_failed_title">Download failed</string>
+    <string name="github_error_download_unknown">Unknown error while downloading.</string>
+    <string name="github_apk_downloaded_title">APK downloaded</string>
+    <string name="github_apk_launch_fallback">The file was saved, but could not be launched directly.\n\nPath:\n%1\$s</string>
+    <string name="github_size_unknown">Unknown size</string>
+    <string name="github_btn_close">Close</string>
+    <string name="github_btn_back">Back</string>
+    <string name="github_btn_ok">OK</string>
 
 </resources>
