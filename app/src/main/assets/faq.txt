@@ -23,9 +23,9 @@ Problem: No video signal / Webcam stream not showing
 -------------------------------------------------------
 Solution:
 1. In the KlippShell camera settings, cycle through the following 3 display modes to find the one compatible with your stream type:
-   - Web View
-   - Stream Port (8080)
-   - Webcam Path
+  - Web View
+  - Stream Port (8080)
+  - Webcam Path
 
 2. Apply the camera fix from DnG Crafts (Creality K2 Plus):
    For more details and installation instructions, visit:
@@ -34,44 +34,58 @@ Solution:
 
 -------------------------------------------------------
 
-Problem: Connection to printer failed
+Problem: Connection to printer failed / Switching between Creality OS (4408) and Klipper (7125)
 -------------------------------------------------------
 Solution:
 1. Make sure your device and your 3D printer are connected to the same local network (Wi-Fi / LAN).
-2. Depending on your printer model and network configuration, you may need to manually adjust the port (Creality OS usually uses 4408, standard Klipper/Moonraker uses 7125) and camera sub-paths to guarantee a flawless connection.
+2. Depending on your printer model and network configuration, you may need to adjust the port (Creality OS usually uses 4408, standard Klipper/Moonraker uses 7125).
+3. Quick Switch in Live Camera View:
+  - Short-press the switch button ("⇄") in the bottom bar to toggle between the live camera view and the printer web interface.
+  - Press and hold (long-press) the switch button ("⇄") while in camera view to quickly switch the dashboard port between Creality OS (4408) and Standard Klipper (7125).
+
+-------------------------------------------------------
+
+Problem: How to change the position of the OSD (Compact Box or Flexible Bar)?
+-------------------------------------------------------
+Solution:
+1. Open the live camera view and enable the On-Screen Display (Menu -> Show OSD).
+2. Under Menu -> OSD Style, choose between "Compact Box" and "Flexible Bar".
+3. Press and hold (long-press) the Menu button ("≡") in the bottom-left corner of the screen to open the OSD Position selector and move the overlay to your preferred edge or corner.
+
+-------------------------------------------------------
+
+Problem: 3D model thumbnail is not showing or how to hide it
+-------------------------------------------------------
+Solution:
+1. Open the live camera menu ("≡") and toggle the 3D thumbnail overlay on or off.
+2. Make sure your slicer (e.g., Creality Print or OrcaSlicer) is configured to embed G-Code preview thumbnails inside the exported .gcode file header. If no embedded thumbnail is found, KlippShell displays a clean 3D Benchy fallback icon during active prints.
 
 -------------------------------------------------------
 
 Problem: How to backup and restore my configuration (Smartphone, Tablet & Android TV)?
 -------------------------------------------------------
 Solution:
-KlippShell can export and restore your entire printer list, app/printer settings, and custom printer images as a single JSON file.
+KlippShell uses a unified public folder on all devices (Smartphone, Tablet, and Android TV) so you can easily access, copy, or share your backup files with any standard file explorer or USB drive:
 
-1. Smartphone & Tablet:
-   - Go to Settings -> Backup & Restore.
-   - Select "Export configuration" to save the backup (default: klippshell_backup.json) via the standard Android file dialog.
-   - Select "Import configuration" to load any previously saved JSON backup. The app will automatically restart and apply all settings and printer images.
+   /sdcard/Download/KlippShell/
 
-2. Android TV (Automatic App Folder & Multiple Backups):
-   Android TV does not provide a standard system file picker. Therefore, KlippShell automatically saves backups with a timestamp (klippshell_backup_YYYY-MM-DD_HH-mm-ss.json) directly inside the app folder without requiring extra storage permissions:
+1. Exporting a Backup:
+  - Go to Settings -> Backup & Restore -> Export configuration.
+  - KlippShell automatically saves a timestamped JSON file (klippshell_backup_YYYY-MM-DD_HH-mm-ss.json) containing your printer list, app/printer settings, and custom printer images directly into /sdcard/Download/KlippShell/.
 
-   /sdcard/Android/data/com.shipofagony.klippshell4creality/files/
+2. Importing / Restoring a Backup:
+  - Place your .json backup file into /sdcard/Download/KlippShell/ (or keep an existing backup there).
+  - Go to Settings -> Backup & Restore -> Import configuration.
+  - On Android 11+, grant the "All files access" permission when prompted so KlippShell can read externally copied or USB-transferred backup files in that folder. (On Android TV, you can also unlock this with one click via KlippShell Helper Suite 2.0).
+  - Select the desired backup file from the list (newest at the top). The app will automatically restart and apply all settings and printer images.
 
-   - To restore on Android TV, go to Settings -> Backup & Restore -> Import configuration. KlippShell will display a TV-friendly list of all available .json backup files in that folder (newest at the top).
-
-3. Transferring Backups to/from Android TV via ADB (PC):
-   You can easily copy backups between your PC, smartphone, and Android TV using ADB (enable "ADB Debugging" in TV Developer Options first):
-
-   - Connect to your TV:
-     adb connect [YOUR_TV_IP]:5555
-
-   - Copy all backups from TV to your PC:
-     adb pull /sdcard/Android/data/com.shipofagony.klippshell4creality/files/ ./klippshell_backups
-
-   - Copy a backup file from your PC (e.g. exported from your smartphone) to your TV:
-     adb push klippshell_backup.json /sdcard/Android/data/com.shipofagony.klippshell4creality/files/
-
-   After pushing the file, open Settings -> Backup & Restore -> Import configuration on your TV and select the file from the list.
+3. Transferring Backups via Windows PC (KlippShell Helper Suite 2.0 / ADB):
+  - You can pull backups from your device or push backups directly into /sdcard/Download/KlippShell/ using our Windows desktop utility "KlippShell Helper Suite 2.0" (recommended via ADB on port 5555):
+    https://github.com/Ship-of-Agony/KlippShell-Helper/tree/main
+  - Or manually via ADB:
+    adb connect [YOUR_TV_IP]:5555
+    adb pull /sdcard/Download/KlippShell/ ./klippshell_backups
+    adb push klippshell_backup.json /sdcard/Download/KlippShell/
 
 -------------------------------------------------------
 
@@ -103,28 +117,37 @@ Solution:
 
 -------------------------------------------------------
 
+Problem: KlippShell Helper Suite 2.0 cannot connect to my TV over Wi-Fi
+-------------------------------------------------------
+Solution:
+1. Enable Developer Options on your TV (Settings -> About -> Click "Build Number" 7 times) and turn on "ADB Debugging" (and "Network / Wireless Debugging" if listed separately).
+2. Make sure your Windows PC and your TV are in the exact same local network / subnet. Wireless ADB works best on standard port 5555.
+3. Watch your TV screen during the first connection attempt and confirm the "Allow USB/Network debugging?" prompt (check "Always allow from this computer").
+4. Download the latest version of KlippShell Helper Suite 2.0 here:
+   https://github.com/Ship-of-Agony/KlippShell-Helper/tree/main
+
+-------------------------------------------------------
+
 Problem: No Picture-in-Picture (PiP) available on the TV
 -------------------------------------------------------
 Solution:
-Some TV manufacturers block Picture-in-Picture (PiP) by default. Follow these steps to unlock it permanently:
+Note: Even though KlippShell supports Picture-in-Picture (PiP) and provides ADB unlock commands, not every Smart TV or streaming device supports PiP at the firmware/hardware level (some stripped-down Android TV / Google TV builds omit the system PiP feature entirely).
+
+On devices that do support PiP, manufacturers often block it by default. Follow these steps to unlock it permanently:
 
 1. Enable Developer Options on your TV (Go to TV System Settings -> About -> Click "Build Number" 7 times).
-2. Enable "ADB Debugging" inside the newly unlocked Developer Options.
-3. Open a command prompt on your PC and connect to your TV:
+2. Enable "ADB Debugging" inside the newly unlocked Developer Options (wireless ADB works best on standard port 5555).
+3. Recommended: Use our Windows companion utility "KlippShell Helper Suite 2.0" (connects via port 5555) to unlock PiP, overlays, and storage permissions automatically with one click:
+   https://github.com/Ship-of-Agony/KlippShell-Helper/tree/main
+
+4. Or run the ADB commands manually from a command prompt on your PC:
    adb connect [YOUR_TV_IP]:5555
-
-4. Copy and execute the following commands exactly as written:
-
    adb shell appops set com.shipofagony.klippshell4creality PICTURE_IN_PICTURE allow
-
    adb shell appops set com.shipofagony.klippshell4creality SYSTEM_ALERT_WINDOW allow
-
+   adb shell appops set com.shipofagony.klippshell4creality MANAGE_EXTERNAL_STORAGE allow
    adb shell dumpsys deviceidle whitelist +com.shipofagony.klippshell4creality
 
-5. Restart the KlippShell app on your TV. PiP is now permanently ready for use!
-
-Or simply use the KlippShell-Helper tool:
-https://github.com/Ship-of-Agony/KlippShell-Helper
+5. Restart the KlippShell app on your TV.
 
 -------------------------------------------------------
 

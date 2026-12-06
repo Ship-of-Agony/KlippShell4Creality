@@ -51,6 +51,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.ImageView
+import androidx.activity.OnBackPressedCallback
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
 import androidx.constraintlayout.widget.ConstraintLayout
@@ -292,6 +293,19 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
         } catch (_: Exception) { fallback }
     }
 
+    private fun isNotificationPopupVisible(): Boolean {
+        return containerWebNotification?.visibility == View.VISIBLE || NotificationManager.hasActivePopup()
+    }
+
+    private fun dismissNotificationPopupIfVisible(): Boolean {
+        if (!isNotificationPopupVisible()) return false
+        NotificationManager.dismissActivePopupWithCallback()
+        containerWebNotification?.visibility = View.GONE
+        showButtons()
+        btnToggle.post { btnToggle.requestFocus() }
+        return true
+    }
+
     private fun startThumbMarqueeCycle() {
         val tv = tvThumbPrintName ?: return
         val isInPiP = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) isInPictureInPictureMode else false
@@ -320,7 +334,7 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
     private fun updateThumbPrintName(filename: String, isActivePrint: Boolean) {
         val tv = tvThumbPrintName ?: return
         val isInPiP = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) isInPictureInPictureMode else false
-        if (isActivePrint && filename.isNotBlank() && isThumbnailEnabled && isCameraMode && !isInPiP) {
+        if (isActivePrint && filename.isNotBlank() && isThumbnailEnabled && isCameraMode && !isInPiP && !screensaverManager.isVisible()) {
             val cleaned = PrinterAssetHelper.cleanPrintObjectName(filename)
             if (cleaned.isNotEmpty()) {
                 val textChanged = tv.text.toString() != cleaned
@@ -405,7 +419,17 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
             val finalizedTitle = getString(tId)
             val finalizedMessage = if (!customMessage.isNullOrBlank()) customMessage else getString(mId)
 
-            NotificationManager.showLivePopup(this, "popup_$key", tId, mId, thumbnailBitmap, customMessage)
+            NotificationManager.showLivePopup(this, "popup_$key", tId, mId, thumbnailBitmap, customMessage) {
+                if (!isFinishing && !isDestroyed && !screensaverManager.isVisible()) {
+                    showButtons()
+                    btnToggle.post { btnToggle.requestFocus() }
+                }
+            }
+
+            if (screensaverManager.isVisible()) {
+                layoutScreensaver.bringToFront()
+                layoutScreensaver.requestFocus()
+            }
 
             val targetChannelId = if (key == "offline" || key == "error" || key == "paused") channelErrorsId else channelInfoId
             sendNativeSystemNotification(finalizedTitle, finalizedMessage, targetChannelId, thumbnailBitmap)
@@ -490,7 +514,9 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
             btnClose.nextFocusUpId = R.id.btnWebClose
             btnClose.nextFocusDownId = R.id.btnWebClose
 
-            btnToggle.post { btnToggle.requestFocus() }
+            if (!isNotificationPopupVisible()) {
+                btnToggle.post { btnToggle.requestFocus() }
+            }
         } else {
             webView?.isFocusable = true
             webView?.isFocusableInTouchMode = true
@@ -622,6 +648,19 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
         prefs = getSharedPreferences("KlippShellPrefs", Context.MODE_PRIVATE)
         registerNotificationChannels()
 
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (screensaverManager.isVisible()) {
+                    deactivateScreensaver()
+                    return
+                }
+                if (dismissNotificationPopupIfVisible()) {
+                    return
+                }
+                finish()
+            }
+        })
+
         val rootLayout = findViewById<ConstraintLayout>(R.id.rootLayout)
         webView = findViewById(R.id.webView)
         layoutOsd = findViewById(R.id.layoutOsd)
@@ -729,7 +768,16 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
         ivVirtualCursor?.bringToFront()
 
         thumbnailRenderHelper = ThumbnailRenderHelper { hostIp }
-        screensaverManager = ScreensaverManager(layoutScreensaver, ivScreensaverLogo, defaultScreensaverDrawable, { thumbnailBitmap }, { lastPrintState }, { lastProgressPercent }, { currentGCodeFilename }, { deactivateScreensaver() })
+        screensaverManager = ScreensaverManager(
+            layoutScreensaver,
+            ivScreensaverLogo,
+            defaultScreensaverDrawable,
+            { thumbnailBitmap ?: getOrCreateFallbackBenchyBitmap() },
+            { lastPrintState },
+            { lastProgressPercent },
+            { currentGCodeFilename },
+            { deactivateScreensaver() }
+        )
         moonrakerPollManager = MoonrakerPollManager({ hostIp }, { currentActiveUrl }, { response -> handleMoonrakerResponse(response) })
 
         webViewMenuHelper = WebViewMenuHelper(this, prefs, { hostIp }, { isOsdEnabled }, { isThumbnailEnabled }) { action ->
@@ -774,7 +822,7 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
                     isThumbnailEnabled = action.newState
                     prefs.edit().putBoolean("thumbnail_enabled_$hostIp", isThumbnailEnabled).apply()
                     val tView = findViewById<View>(thumbContainerId)
-                    if (isThumbnailEnabled && isCameraMode) {
+                    if (isThumbnailEnabled && isCameraMode && !screensaverManager.isVisible()) {
                         tView?.visibility = View.VISIBLE
                         setupProgressThumbnailDrawables(thumbnailBitmap)
                         updateThumbPrintName(currentGCodeFilename, lastPrintState == "printing" || lastPrintState == "complete")
@@ -1001,7 +1049,22 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
             }
             resetInactivityTimer()
 
-            if (containerWebNotification?.visibility == View.VISIBLE) {
+            if (isNotificationPopupVisible()) {
+                if (event.keyCode == KeyEvent.KEYCODE_BACK || event.keyCode == KeyEvent.KEYCODE_ESCAPE) {
+                    dismissNotificationPopupIfVisible()
+                    return true
+                }
+                val isDpadNavKey = event.keyCode in listOf(
+                    KeyEvent.KEYCODE_DPAD_UP,
+                    KeyEvent.KEYCODE_DPAD_DOWN,
+                    KeyEvent.KEYCODE_DPAD_LEFT,
+                    KeyEvent.KEYCODE_DPAD_RIGHT
+                )
+                val popupBtn = containerWebNotification?.findViewById<View>(R.id.btnNotifyDismiss)
+                if (popupBtn != null && currentFocus !== popupBtn) {
+                    NotificationManager.focusActivePopup()
+                    if (isDpadNavKey) return true
+                }
                 return super.dispatchKeyEvent(event)
             }
 
@@ -1113,7 +1176,11 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
             try { pipReceiver?.let { unregisterReceiver(it) } } catch (e: Exception) {}
             pipReceiver = null
 
-            layoutWebButtons.visibility = View.VISIBLE; containerWebNotification?.visibility = View.VISIBLE
+            layoutWebButtons.visibility = View.VISIBLE
+            if (NotificationManager.hasActivePopup()) {
+                containerWebNotification?.visibility = View.VISIBLE
+                NotificationManager.focusActivePopup()
+            }
             layoutScrollRight.visibility = if (isCameraMode) View.GONE else View.VISIBLE
 
             if (isOsdEnabled && isCameraMode) {
@@ -1156,7 +1223,11 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
             if (tvThumbPrintName?.visibility == View.VISIBLE) {
                 startThumbMarqueeCycle()
             }
-            btnToggle.post { btnToggle.requestFocus() }
+            if (!screensaverManager.isVisible() && isNotificationPopupVisible()) {
+                NotificationManager.focusActivePopup()
+            } else {
+                btnToggle.post { btnToggle.requestFocus() }
+            }
         }
     }
 
@@ -1180,6 +1251,10 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
         val isInPiP = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) isInPictureInPictureMode else false
         if (isInPiP) return super.onKeyDown(keyCode, event)
         if (screensaverManager.isVisible()) { deactivateScreensaver(); return true }
+        if (isNotificationPopupVisible() && (keyCode == KeyEvent.KEYCODE_BACK || keyCode == KeyEvent.KEYCODE_ESCAPE)) {
+            dismissNotificationPopupIfVisible()
+            return true
+        }
         resetInactivityTimer()
         if (keyCode in listOf(KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_DPAD_CENTER)) showButtons()
         return super.onKeyDown(keyCode, event)
@@ -1194,6 +1269,7 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
 
         layoutWebButtons.visibility = View.GONE; layoutOsd.visibility = View.GONE; layoutOsdBanner.visibility = View.GONE
         layoutScrollRight.visibility = View.GONE; findViewById<View>(thumbContainerId)?.visibility = View.GONE
+        updateThumbPrintName("", false)
         ivVirtualCursor?.visibility = View.GONE
 
         screensaverManager.activateScreensaver()
@@ -1210,10 +1286,17 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
         if (!isCameraMode) layoutScrollRight.visibility = View.VISIBLE
         if (isThumbnailEnabled && isCameraMode) {
             findViewById<View>(thumbContainerId)?.visibility = View.VISIBLE
-            updateThumbPrintName(currentGCodeFilename, lastPrintState == "printing" || lastPrintState == "complete")
+            setupProgressThumbnailDrawables(thumbnailBitmap)
+            updateThumbPrintName(currentGCodeFilename, lastPrintState == "printing" || lastPrintState == "complete" || lastPrintState == "paused")
             updateThumbnailPulseState()
         }
-        showButtons(); btnToggle.requestFocus()
+        showButtons()
+
+        if (isNotificationPopupVisible()) {
+            NotificationManager.focusActivePopup()
+        } else {
+            btnToggle.requestFocus()
+        }
     }
 
     private fun showCenteredPillToast(message: String) {
@@ -1464,7 +1547,7 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
         }
         clip.level = (fillProgress * 10000).toInt()
 
-        if (isThumbnailEnabled && isCameraMode && !isInPiP) {
+        if (isThumbnailEnabled && isCameraMode && !isInPiP && !screensaverManager.isVisible()) {
             tView?.visibility = View.VISIBLE
             updateThumbnailPulseState()
         } else {
@@ -1703,13 +1786,17 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
 
             val tView = findViewById<View>(thumbContainerId)
             val isInPiP = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) isInPictureInPictureMode else false
-            val shouldShowThumb = isThumbnailEnabled && isCameraMode && !isInPiP
+            val isScreensaverActive = screensaverManager.isVisible()
+            val shouldShowThumb = isThumbnailEnabled && isCameraMode && !isInPiP && !isScreensaverActive
 
             if (currentState == "printing" || currentState == "complete" || currentState == "paused") {
                 val steppedLevel = (((progress.coerceIn(0.0, 1.0) * 10.0).toInt() / 10.0) * 10000).toInt()
                 clipDrawable?.level = steppedLevel
-                if (tView != null) { tView.visibility = if (shouldShowThumb) View.VISIBLE else View.GONE; if (stateChanged && thumbnailBitmap == null) setupProgressThumbnailDrawables(null) }
-                updateThumbPrintName(filename.ifEmpty { currentGCodeFilename }, true)
+                if (tView != null) {
+                    tView.visibility = if (shouldShowThumb) View.VISIBLE else View.GONE
+                    if (stateChanged && thumbnailBitmap == null) setupProgressThumbnailDrawables(null)
+                }
+                updateThumbPrintName(filename.ifEmpty { currentGCodeFilename }, !isScreensaverActive)
             } else {
                 currentGCodeFilename = ""
                 estimatedPrintTimeSeconds = 0.0
@@ -1722,7 +1809,7 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
                 updateThumbPrintName("", false)
             }
 
-            if (!isInPictureInPictureMode && isActivityInForeground && isOsdEnabled) {
+            if (!isInPictureInPictureMode && !isScreensaverActive && isActivityInForeground && isOsdEnabled) {
                 if (!staticOsdIconsApplied) applyStaticOsdIconsAndColors()
 
                 val osdStyle = prefs.getString("osd_style_$hostIp", "box") ?: "box"
@@ -1814,8 +1901,9 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
         val osdStyle = prefs.getString("osd_style_$hostIp", "box") ?: "box"
         val osdBannerFlow = findViewById<androidx.constraintlayout.helper.widget.Flow>(R.id.osdBannerFlow)
         val isPhone = isSmartphoneMode()
+        val isScreensaverActive = screensaverManager.isVisible()
 
-        if (isOsdEnabled && isCameraMode) {
+        if (isOsdEnabled && isCameraMode && !isScreensaverActive) {
             if (osdStyle == "banner") { layoutOsd.visibility = View.GONE; layoutOsdBanner.visibility = View.VISIBLE }
             else { layoutOsd.visibility = View.VISIBLE; layoutOsdBanner.visibility = View.GONE }
         } else { layoutOsd.visibility = View.GONE; layoutOsdBanner.visibility = View.GONE }
@@ -1851,7 +1939,7 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
             }
         }
 
-        if (isThumbnailEnabled && isCameraMode) {
+        if (isThumbnailEnabled && isCameraMode && !isScreensaverActive) {
             val thumbSize = if (isPhone) toPx(84) else toPx(120)
             thumbImageFrame?.layoutParams = LinearLayout.LayoutParams(thumbSize, thumbSize)
             constraintSet.constrainWidth(thumbContainerId, thumbSize)
@@ -2067,7 +2155,11 @@ class WebViewActivity : AppCompatActivity(), KlippShellApp.CompanionCommandHandl
                     sendLocalKeyEvent(KeyEvent.KEYCODE_DPAD_CENTER)
                 }
             }
-            "BACK" -> sendLocalKeyEvent(KeyEvent.KEYCODE_BACK)
+            "BACK" -> {
+                if (!dismissNotificationPopupIfVisible()) {
+                    sendLocalKeyEvent(KeyEvent.KEYCODE_BACK)
+                }
+            }
 
             "ZOOM_IN" -> webView?.zoomIn()
             "ZOOM_OUT" -> webView?.zoomOut()

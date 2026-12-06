@@ -55,7 +55,7 @@ Special thanks go to DnG for the tireless support, as well as for all the other 
 ---
 
 8. Development Support
-Google Gemini (AI) - for assistance in error analysis, code refactoring, and resolving complex crashes.
+Development Support: Google Gemini – for assistance in error analysis.
 
 ---
 

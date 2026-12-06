@@ -315,6 +315,12 @@ class SettingsActivity : AppCompatActivity() {
         btnPillRoleMaster = findViewById(R.id.btnPillRoleMaster)
         btnPillRoleSlave = findViewById(R.id.btnPillRoleSlave)
 
+        val btnPillSaver30 = findViewById<MaterialButton>(R.id.btnPillSaver30)
+        val btnPillSaver60 = findViewById<MaterialButton>(R.id.btnPillSaver60)
+        val btnPillSaver90 = findViewById<MaterialButton>(R.id.btnPillSaver90)
+        val btnPillSaver120 = findViewById<MaterialButton>(R.id.btnPillSaver120)
+        val btnPillSaverOff = findViewById<MaterialButton>(R.id.btnPillSaverOff)
+
         val btnSubMenuSounds = findViewById<MaterialButton>(R.id.btnSubMenuSounds)
         val btnSubMenuPopups = findViewById<MaterialButton>(R.id.btnSubMenuPopups)
 
@@ -404,7 +410,7 @@ class SettingsActivity : AppCompatActivity() {
         btnGlobalScreensaver.setOnClickListener {
             showSubPanel(panelScreensaver, 4, getString(R.string.menu_screensaver))
             refreshScreensaverSubpagePills()
-            findViewById<MaterialButton>(R.id.btnPillSaver30)?.requestFocus()
+            btnPillSaver30?.requestFocus()
         }
 
         btnAutoStartToggle.setOnClickListener {
@@ -571,7 +577,9 @@ class SettingsActivity : AppCompatActivity() {
             btnChangeLanguage, btnThemeSelect, btnNotificationsMenu, btnAutoStartToggle, btnGlobalScreensaver, btnRoleSelect, btnPipAdbSelect,
             btnAboutMenu, btnBackupRestore, btnResetApp, btnSubMenuSounds, btnSubMenuPopups,
             btnPillThemeLight, btnPillThemeDark, btnPillThemeSystem, btnSettingsBack,
-            btnPillRoleAuto, btnPillRoleMaster, btnPillRoleSlave, btnSettingsFaq, btnCheckUpdates
+            btnPillRoleAuto, btnPillRoleMaster, btnPillRoleSlave,
+            btnPillSaver30, btnPillSaver60, btnPillSaver90, btnPillSaver120, btnPillSaverOff,
+            btnSettingsFaq, btnCheckUpdates
         ).forEach { btn ->
             btn?.onFocusChangeListener = View.OnFocusChangeListener { v, hasFocus ->
                 v.animate().scaleX(if (hasFocus) 1.03f else 1.0f).scaleY(if (hasFocus) 1.03f else 1.0f).setDuration(150).start()

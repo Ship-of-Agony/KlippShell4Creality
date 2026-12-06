@@ -26,6 +26,36 @@ object NotificationManager {
     private var activeContainerRef: WeakReference<ViewGroup>? = null
     private var currentDismissCallback: (() -> Unit)? = null
 
+    fun hasActivePopup(): Boolean {
+        val view = activePopupViewRef?.get() ?: return false
+        val container = activeContainerRef?.get()
+        return if (container != null) {
+            container.visibility == View.VISIBLE && view.parent === container
+        } else {
+            view.isShown
+        }
+    }
+
+    fun focusActivePopup(): Boolean {
+        val view = activePopupViewRef?.get() ?: return false
+        val container = activeContainerRef?.get()
+        if (container != null) {
+            if (container.visibility != View.VISIBLE) return false
+            container.elevation = 60.toPx(container.context).toFloat()
+            container.translationZ = 60.toPx(container.context).toFloat()
+            container.bringToFront()
+        } else if (!view.isShown) {
+            return false
+        }
+        view.elevation = 60.toPx(view.context).toFloat()
+        view.translationZ = 60.toPx(view.context).toFloat()
+        view.bringToFront()
+
+        val btnDismiss = view.findViewById<MaterialButton>(R.id.btnNotifyDismiss) ?: return false
+        applyTvFocusLock(btnDismiss)
+        return true
+    }
+
     /**
      * Schiebt eine moderne, semi-transparente Kachel in den Bildschirm.
      * Gilt einheitlich für Einstellungen (Vorschau), Live-Druck (WebViewActivity) und Hintergrund-Worker.
@@ -232,24 +262,27 @@ object NotificationManager {
         btnDismiss.cornerRadius = 100
 
         btnDismiss.setOnClickListener {
-            val callback = currentDismissCallback
-            dismissActivePopup()
-            callback?.invoke()
+            dismissActivePopupWithCallback()
         }
+    }
+
+    fun dismissActivePopupWithCallback() {
+        val callback = currentDismissCallback
+        dismissActivePopup()
+        callback?.invoke()
     }
 
     fun dismissActivePopup() {
         try {
+            val view = activePopupViewRef?.get()
+            view?.clearAnimation()
             val webContainer = activeContainerRef?.get()
             if (webContainer != null) {
                 webContainer.visibility = View.GONE
                 webContainer.removeAllViews()
-            } else {
-                val view = activePopupViewRef?.get()
-                if (view != null) {
-                    val parent = view.parent as? ViewGroup
-                    parent?.removeView(view)
-                }
+            } else if (view != null) {
+                val parent = view.parent as? ViewGroup
+                parent?.removeView(view)
             }
         } catch (e: Exception) {
             Log.e("KlippShell", "Fehler beim Entfernen der Popup-View", e)

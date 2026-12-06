@@ -1,3 +1,9 @@
+v0.9.6.4.06122026-rc
+
+- Shortened & centered screensaver print title (cleaned object name + progress only)
+- Hidden duplicate bottom-left model progress thumbnail while screensaver is active
+- Fixed missing focus border on screensaver timeout buttons
+
 v0.9.6.3.05122026-rc
 
 - Unified backup & restore folder to Download/KlippShell/ on all devices
