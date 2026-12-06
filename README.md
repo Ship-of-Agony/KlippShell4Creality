@@ -92,11 +92,11 @@ To unlock the full potential of KlippShell on hardware-restricted Android TV or 
 
 ---
 
-## ✅ Recent Fixes & Improvements (v0.9.6.3)
+## ✅ Recent Fixes & Improvements (v0.9.6.4)
 
-- **Unified backup & restore folder to Download/KlippShell/ on all devices**
-- **Added Android 11+ storage access support for direct file explorer & USB backups**
-- **Added native Android TV GitHub projects browser with direct APK installer**
+- **Shortened & centered screensaver print title (cleaned object name + progress only)**
+- **Hidden duplicate bottom-left model progress thumbnail while screensaver is active**
+- **Fixed missing focus border on screensaver timeout buttons**
 
 ---
 
